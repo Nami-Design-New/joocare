@@ -7,13 +7,6 @@ export const OTHER_OPTION_VALUE = '__other__';
 
 export const JOB_SEARCH_DEBOUNCE_MS = 400;
 
-// Preview list until the jobs API returns recruiters.
-export const RECRUITER_FILTER_PREVIEW = [
-  'Sara Al-Qahtani',
-  'Omar Farouk',
-  'Nora Al-Otaibi',
-];
-
 export const JOB_CANDIDATES_TABS = ['pipeline', 'ai-match'] as const;
 export const AI_MATCH_TAB = 'ai-match';
 
@@ -26,39 +19,45 @@ export const CANDIDATE_AVATAR_FALLBACK =
 // Chat isn't built yet; this is the route it will live on.
 export const COMPANY_INBOX_PATH = '/company/inbox';
 
+// Pipeline filters use the applications API query names, so the URL maps 1:1 to the request.
 export const PIPELINE_FILTER_KEYS = [
-  'search',
+  'name',
   'email',
-  'country',
-  'nationality',
+  'country_id',
+  'nationality_id',
   'medical_license',
-  'recruiter',
-  'starred',
-  'min_score',
-  'max_score',
+  'recruiter_id',
+  'only_pinned',
+  'min_ai_score',
+  'max_ai_score',
   'assessment_status',
   'assessment_id',
-  'min_assessment_score',
-  'max_assessment_score',
+  'min_score_percent',
+  'max_score_percent',
 ] as const;
 
 // Display names for id-based filters, kept in the URL for the filter chips only.
 export const PIPELINE_FILTER_LABEL_KEYS = {
-  country: 'country_label',
-  nationality: 'nationality_label',
+  country_id: 'country_label',
+  nationality_id: 'nationality_label',
+  recruiter_id: 'recruiter_label',
+  assessment_id: 'assessment_label',
 } as const;
 
 export const STARRED_FILTER_VALUE = '1';
-export const LIST_SEPARATOR = ',';
 
-export const MEDICAL_LICENSE_VALUES = ['1', '0'] as const;
+export const MEDICAL_LICENSE_VALUES = [
+  'with_medical_license',
+  'without_medical_license',
+] as const;
 
+// The applications API takes one of these per request.
 export const ASSESSMENT_STATUS_FILTERS = [
   'passed',
   'failed',
   'absent',
-  'grace-period',
-  'not-assigned',
+  'pending',
+  'under_review',
 ] as const;
 
 export const AI_MATCH_ORDERS = ['newest', 'oldest'] as const;

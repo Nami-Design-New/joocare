@@ -10,11 +10,18 @@ import type {
 
 // Each score range is one filter (one chip).
 const RANGE_PAIRS: [PipelineFilterKey, PipelineFilterKey][] = [
-  ['min_score', 'max_score'],
-  ['min_assessment_score', 'max_assessment_score'],
+  ['min_ai_score', 'max_ai_score'],
+  ['min_score_percent', 'max_score_percent'],
 ];
 const RANGE_KEYS = RANGE_PAIRS.flat();
-const LABELLED_KEYS = ['country', 'nationality'] as const;
+const LABELLED_KEYS = Object.keys(
+  PIPELINE_FILTER_LABEL_KEYS,
+) as (keyof typeof PIPELINE_FILTER_LABEL_KEYS)[];
+
+export type PipelineFilterLabels = Record<
+  keyof typeof PIPELINE_FILTER_LABEL_KEYS,
+  string
+>;
 
 export type PipelineFilterChip = {
   id: PipelineFilterKey;
@@ -68,10 +75,9 @@ export function usePipelineFilters() {
 
   return {
     filters,
-    labels: {
-      country: get(PIPELINE_FILTER_LABEL_KEYS.country),
-      nationality: get(PIPELINE_FILTER_LABEL_KEYS.nationality),
-    },
+    labels: Object.fromEntries(
+      LABELLED_KEYS.map((key) => [key, get(PIPELINE_FILTER_LABEL_KEYS[key])]),
+    ) as PipelineFilterLabels,
     chips,
     page: getPage(),
     setPage: (page: number) => update({ page }),

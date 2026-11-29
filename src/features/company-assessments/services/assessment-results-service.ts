@@ -102,9 +102,9 @@ function mapResultDetails(
   };
 }
 
-// Assessments of one category for the results filter.
+// Assessments of one category for the results filter, or all of them when no category is given.
 export async function getAssessmentListOptions(
-  categoryId: string,
+  categoryId: string | null,
   page: number,
   limitPerPage: number,
   { token, locale }: AssessmentResultRequestOptions,
@@ -113,8 +113,8 @@ export async function getAssessmentListOptions(
     pagination: 'on',
     limit_per_page: String(limitPerPage),
     page: String(page),
-    category_id: categoryId,
   });
+  if (categoryId) params.set('category_id', categoryId);
   const { ok, data, message } = await apiFetch<AssessmentListPage['data']>(
     `${getCompanyApiUrl()}/assessments-list?${params.toString()}`,
     { token, locale, cache: 'no-store' },
