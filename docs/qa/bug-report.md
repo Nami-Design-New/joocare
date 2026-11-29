@@ -1,12 +1,12 @@
 # Bug Report
 
-- **Last updated:** 2026-11-29 (step 14: 5 approved fixes applied and retested)
+- **Last updated:** 2026-11-29 (extra scenarios: chat, demo request, language switch, post job UI, projects, assessments)
 - **Status:** QA-006, QA-008, QA-016 and QA-017 are fixed and retested. QA-018 is partly fixed. All other bugs are open. See `regression-report.md`.
 - Credentials, tokens and personal data are never included in this report.
 
 ## Summary
 
-21 confirmed bugs: **3 High, 9 Medium, 9 Low**. 17 possible issues need a decision or more testing (section 2).
+29 confirmed bugs: **4 High, 13 Medium, 12 Low**. 27 possible issues need a decision or more testing (section 2).
 
 | ID     | Title                                                                        | Category    | Severity | Priority | Fix in   |
 | ------ | ---------------------------------------------------------------------------- | ----------- | -------- | -------- | -------- |
@@ -31,6 +31,14 @@
 | QA-012 | Phone fields log an E.164 warning on load                                    | Functional  | Low      | P3       | Frontend |
 | QA-013 | The company profile page requests a broken URL                               | Functional  | Low      | P3       | Frontend |
 | QA-021 | Heading structure is broken on several public pages                          | UI          | Low      | P3       | Frontend |
+| QA-025 | A job with the title "Other" can never be posted                             | Functional  | High     | P1       | Both     |
+| QA-023 | A field marked "(Optional)" is required by the server                        | Functional  | Medium   | P2       | Both     |
+| QA-026 | Pausing a job does not update the job page                                   | Functional  | Medium   | P2       | Frontend |
+| QA-027 | "Create Project" from a candidate does not add the candidate                 | Functional  | Medium   | P2       | Frontend |
+| QA-028 | Chat does not update in real time                                            | Functional  | Medium   | P2       | Frontend |
+| QA-022 | Arabic job page title contains an English word                               | UI          | Low      | P3       | Frontend |
+| QA-024 | Post job shows a raw translation key                                         | UI          | Low      | P3       | Frontend |
+| QA-029 | Pagination shown for a single page                                           | UI          | Low      | P3       | Frontend |
 
 ## 1. Confirmed bugs
 
@@ -414,12 +422,156 @@ Each one was reproduced and has an automated test or a recorded manual check.
 | Suggested Fix      | Render one h1 per page (it can keep its current visual style)                           |
 | Status             | Open                                                                                    |
 
+### QA-025: A job with the title "Other" can never be posted
+
+| Field              | Details                                                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bug ID             | QA-025                                                                                                                                             |
+| Title              | Skills section is hidden for "Other" job titles, but the server requires skills                                                                    |
+| Page               | `/company/post-job` step 2                                                                                                                         |
+| Category           | Functional                                                                                                                                         |
+| Severity           | High                                                                                                                                               |
+| Priority           | P1                                                                                                                                                 |
+| Steps to Reproduce | 1. Post a job. 2. In step 1 choose Job Title "Other" and type a custom title. 3. Complete step 1 and fill the description in step 2. 4. Click Next |
+| Expected Result    | A skills field is shown, or the server accepts the step without skills                                                                             |
+| Actual Result      | No skills field on the page, and the server answers "Skills are required". The recruiter is stuck on step 2                                        |
+| Evidence           | Reproduced by hand with Playwright MCP on 2026-11-29                                                                                               |
+| Root Cause         | `JobPostStepTwo.tsx:44`: `showSkills = jobTitle && jobTitle !== OTHER_OPTION_VALUE`                                                                |
+| Suggested Fix      | Show the skills field for "Other" titles too (free search instead of recommendations), or make skills optional on the server for custom titles     |
+| Status             | Open                                                                                                                                               |
+
+### QA-023: A field marked "(Optional)" is required by the server
+
+| Field              | Details                                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Bug ID             | QA-023                                                                                                     |
+| Title              | "Mandatory Certifications (Optional)" is rejected when empty                                               |
+| Page               | `/company/post-job` step 1                                                                                 |
+| Category           | Functional                                                                                                 |
+| Severity           | Medium                                                                                                     |
+| Priority           | P2                                                                                                         |
+| Steps to Reproduce | Fill every step 1 field except Mandatory Certifications and click Next                                     |
+| Expected Result    | Step 1 saves, as the label says the field is optional                                                      |
+| Actual Result      | Toast "Mandatory certifications are required"; the form passes its own validation                          |
+| Evidence           | Reproduced by hand on 2026-11-29. Also seen through the API (step one returns 422 without certifications)  |
+| Root Cause         | The frontend schema and label treat the field as optional; the backend requires it                         |
+| Suggested Fix      | Agree on one rule: either drop "(Optional)" and validate it in the form, or make it optional on the server |
+| Status             | Open                                                                                                       |
+
+### QA-026: Pausing a job does not update the job page
+
+| Field              | Details                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Bug ID             | QA-026                                                                                                                                |
+| Title              | After Pause the page still shows "Open" and the Pause/Close buttons until reload                                                      |
+| Page               | `/company/job/[slug]`                                                                                                                 |
+| Category           | Functional                                                                                                                            |
+| Severity           | Medium                                                                                                                                |
+| Priority           | P2                                                                                                                                    |
+| Steps to Reproduce | 1. Open an open job. 2. Click Pause and confirm                                                                                       |
+| Expected Result    | Status becomes "Paused" and the Resume button appears (as it does after Close and Resume)                                             |
+| Actual Result      | Toast "Job status updated successfully" but the page keeps "Open" with Pause/Close. After reload it shows "Paused" with Resume/Delete |
+| Evidence           | Reproduced twice by hand on 2026-11-29; backend status checked by API                                                                 |
+| Root Cause         | The pause mutation probably does not invalidate or update the job query (close and resume do)                                         |
+| Suggested Fix      | Invalidate the job details query after the pause mutation, like the close mutation                                                    |
+| Status             | Open                                                                                                                                  |
+
+### QA-027: "Create Project" from a candidate does not add the candidate
+
+| Field              | Details                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bug ID             | QA-027                                                                                                                                                                          |
+| Title              | Creating a project from a candidate's actions menu creates an empty project                                                                                                     |
+| Page               | `/company/talent-database` → candidate actions → Create Project (also job pipeline tabs)                                                                                        |
+| Category           | Functional                                                                                                                                                                      |
+| Severity           | Medium                                                                                                                                                                          |
+| Priority           | P2                                                                                                                                                                              |
+| Steps to Reproduce | 1. Talent Database → Search. 2. Actions for a candidate → Create Project. 3. Enter a name and create. 4. Open the project                                                       |
+| Expected Result    | The project contains that candidate (as with "Link to Project")                                                                                                                 |
+| Actual Result      | "No candidates in this project yet." The candidate has to be linked again                                                                                                       |
+| Evidence           | Reproduced on 2026-11-29 (project created, then linked by hand)                                                                                                                 |
+| Root Cause         | `useCandidateProjectActions.ts`: `createProject` only creates the project and ignores `action.candidate`; `linkProjects` does assign the candidate                              |
+| Suggested Fix      | After creating, assign the candidate to the new project (needs the created project id from the API). If an empty project is intended, move the action out of the candidate menu |
+| Status             | Open                                                                                                                                                                            |
+
+### QA-028: Chat does not update in real time
+
+| Field              | Details                                                                                                                                                                                               |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bug ID             | QA-028                                                                                                                                                                                                |
+| Title              | New messages appear for the other person only after a reload                                                                                                                                          |
+| Page               | `/company/chat`, `/candidate/chat`                                                                                                                                                                    |
+| Category           | Functional                                                                                                                                                                                            |
+| Severity           | Medium                                                                                                                                                                                                |
+| Priority           | P2                                                                                                                                                                                                    |
+| Steps to Reproduce | 1. Company opens a conversation. 2. Candidate sends a message. 3. Watch the company page without reloading                                                                                            |
+| Expected Result    | The message appears within a few seconds                                                                                                                                                              |
+| Actual Result      | Not shown after 70 seconds; shown after reload. Sending and receiving work (201, message stored, unread badge on reload)                                                                              |
+| Evidence           | Two browsers on 2026-11-29 (company watcher + candidate sender)                                                                                                                                       |
+| Root Cause         | No polling on chat queries. Firebase foreground pushes only invalidate the notifications list (`HeaderActionsButtons.tsx:85`), not conversations or messages. Push also needs notification permission |
+| Suggested Fix      | Invalidate the chat queries when a chat push arrives, and add a short refetchInterval while a conversation is open as a fallback                                                                      |
+| Status             | Open                                                                                                                                                                                                  |
+
+### QA-022: Arabic job page title contains an English word
+
+| Field              | Details                                                                                      |
+| ------------------ | -------------------------------------------------------------------------------------------- | --------- |
+| Bug ID             | QA-022                                                                                       |
+| Title              | "at" is hardcoded in the job details title                                                   |
+| Page               | `/ar/jobs/[slug]`                                                                            |
+| Category           | UI                                                                                           |
+| Severity           | Low                                                                                          |
+| Priority           | P3                                                                                           |
+| Steps to Reproduce | Open any job in Arabic and read the browser tab title                                        |
+| Expected Result    | A fully Arabic title, e.g. "استشاري أول، التخدير لدى ..."                                    |
+| Actual Result      | "استشاري أول، التخدير at samira's companyyy                                                  | Joocare"  |
+| Evidence           | Seen with Playwright MCP on 2026-11-29                                                       |
+| Root Cause         | `src/app/[locale]/(shared-layout)/jobs/[slug]/page.tsx:108`: ``${jobTitle} at ${companyName} | Joocare`` |
+| Suggested Fix      | Move the title pattern to the translation files                                              |
+| Status             | Open                                                                                         |
+
+### QA-024: Post job shows a raw translation key
+
+| Field              | Details                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Bug ID             | QA-024                                                                                                      |
+| Title              | `companyPage.postJob.questions.limit-helper` is displayed instead of text                                   |
+| Page               | `/company/post-job` step 2 (Questions)                                                                      |
+| Category           | UI                                                                                                          |
+| Severity           | Low                                                                                                         |
+| Priority           | P3                                                                                                          |
+| Steps to Reproduce | Reach step 2 of Post a Job and look under "Questions"                                                       |
+| Expected Result    | A helper sentence about the question limit                                                                  |
+| Actual Result      | The key itself is shown; 4 MISSING_MESSAGE console errors per visit                                         |
+| Evidence           | Screenshot and console log on 2026-11-29                                                                    |
+| Root Cause         | `ScreeningQuestionsSection.tsx:44` uses `t('limit-helper')`; the key is missing in both en.json and ar.json |
+| Suggested Fix      | Add the key to both translation files                                                                       |
+| Status             | Open                                                                                                        |
+
+### QA-029: Pagination shown for a single page
+
+| Field              | Details                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| Bug ID             | QA-029                                                                               |
+| Title              | Lists show pagination when everything fits on one page                               |
+| Page               | `/hiring-manager/[id]` (1 candidate), assessment Review step (2 questions)           |
+| Category           | UI                                                                                   |
+| Severity           | Low                                                                                  |
+| Priority           | P3                                                                                   |
+| Steps to Reproduce | Open a shared project with one candidate, or review an assessment with two questions |
+| Expected Result    | No pagination (project rule: only when total > page size)                            |
+| Actual Result      | "Show 1 - 1 from 1" with Previous/Page 1/Next                                        |
+| Evidence           | Seen on 2026-11-29                                                                   |
+| Root Cause         | These lists render the pagination component without the total > pageSize check       |
+| Suggested Fix      | Apply the same check as the other lists                                              |
+| Status             | Open                                                                                 |
+
 ## 2. Possible issues (not confirmed as bugs)
 
 These need a product decision or more testing.
 
 | ID   | Finding                                                                                                                                                                                                                                                                                                                                            | Why it is not confirmed yet                                                                                       | Planned check                                                                                       |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | P-01 | `recruiters-stats` returns recruiter names and job counts to **all** company roles, including branding specialist and hiring manager. The UI only shows the Recruiter Activity page to the recruitment manager and admin                                                                                                                           | The same service also feeds a recruiter dropdown, so it may be intended                                           | Ask the team. Check which pages call it                                                             |
 | P-02 | Backend `jobs` returns 200 for the admin role, but the UI hides the job pages from admins                                                                                                                                                                                                                                                          | May be intended (the admin may need job data)                                                                     | Ask the team                                                                                        |
 | P-03 | The backend has a role `super_amin` ("Super amin"), probably a typo for `super_admin`. The frontend does not know this role and treats it as unknown                                                                                                                                                                                               | Needs the team to confirm the intended name                                                                       | Ask the team                                                                                        |
@@ -437,6 +589,16 @@ These need a product decision or more testing.
 | P-15 | The test backend rate-limits to **60 requests per minute per IP** (`x-ratelimit-limit: 60`, then HTTP 429 with `retry-after`). Server-side rendering calls the backend from the Next.js server, so all visitors share that server's quota. During a parallel test run, public pages (`/ar/faq`, `/ar/jobs`) rendered errors when the quota ran out | Production limits and IP allow-lists are unknown. The team already tracks 429s in `docs/request-caching-audit.md` | Ask the backend team: is the Next.js server IP exempt in production, or is the client IP forwarded? |
 | P-16 | The backend lets a job be published (step 3, `status=open`) after step 2 failed, so a job can go public with no description or skills                                                                                                                                                                                                              | Found while creating test jobs by API. The UI may prevent it                                                      | Ask the backend team                                                                                |
 | P-17 | `/hiring-manager/[id]` and the invite flow with a real token were not tested (needs a project assigned to a hiring manager)                                                                                                                                                                                                                        | Blocked                                                                                                           | Test when an invite link is available                                                               |
+| P-18 | Demo request: the API answers "Success", but no confirmation email reached the sender                                                                                                                                                                                                                                                              | May not be a feature                                                                                              | Ask the team                                                                                        |
+| P-19 | The "Add to project" picker shows "# candidates" (a deliberate placeholder) although the projects API returns `users` and `remaining_users_count`                                                                                                                                                                                                  | Placeholder noted in the code                                                                                     | Compute the count from the API data                                                                 |
+| P-20 | A shared project cannot be deleted in the UI, but `DELETE company/projects/{id}` deletes it                                                                                                                                                                                                                                                        | The rule exists only in the frontend                                                                              | Ask the backend team to enforce it                                                                  |
+| P-21 | The hiring-manager review link carries a Sanctum-style token (`id                                                                                                                                                                                                                                                                                  | secret`) in the URL; the page then keeps it in browser storage                                                    | If it is a full account token, a forwarded email gives access to the account                        | Ask the backend team about the token scope and expiry |
+| P-22 | Assessment results show the submission time in UTC ("01:33 PM" for 15:33 local), while chat shows local time                                                                                                                                                                                                                                       | Seen once                                                                                                         | Check the results date formatting                                                                   |
+| P-23 | The assessment builder lists questions newest first, the review step oldest first; "1 candidates selected" uses the plural                                                                                                                                                                                                                         | Minor UX                                                                                                          | None                                                                                                |
+| P-24 | Assigning an assessment created no in-app notification for the candidate (notifications list empty); the email was not checked (real inbox)                                                                                                                                                                                                        | Push and email may be the intended channels                                                                       | Ask the team                                                                                        |
+| P-25 | LinkedIn profile images return 403 (their signed URLs expire), so avatars of LinkedIn sign-ups break over time                                                                                                                                                                                                                                     | Seen in the candidate picker                                                                                      | Store a copy of the image at sign-up                                                                |
+| P-26 | Finishing assessment creation returns to the category without a success message                                                                                                                                                                                                                                                                    | Minor UX                                                                                                          | None                                                                                                |
+| P-27 | Employer contact form: the label says "Company Name" but the error says "Name is required"                                                                                                                                                                                                                                                         | Minor wording                                                                                                     | None                                                                                                |
 
 ## 3. Accessibility findings (axe, WCAG 2.1 A and AA, 19 pages)
 
@@ -471,6 +633,12 @@ No page made the same GET request twice on load. `/en/jobs` has the slowest firs
 
 ## 5. Behavior verified as correct
 
+- Language switch keeps the page and the search query, switches lang/dir, remembers the choice (`/` → `/ar`), works on job details in both directions.
+- Demo request (employer side of /contact): all validation messages, country → city cascade, real send ("Success").
+- Post a job from the UI: step 1 validation (including "Other" extra fields), step 2 description and skills, step 3 preview, publish ("Congratulations!"), listed in Job Management, public, Pause / Close / Resume / Delete with confirmations, removed from the public site.
+- Projects: create from a candidate, rename (Save disabled when empty), link a candidate, share with a hiring manager (Submit disabled until chosen), review email delivered with a token link, hiring manager page (token removed from URL), Shortlist reflected on the company side, close and reopen.
+- Assessments: create category (validation messages), create assessment (score and duration validation), add and edit Yes/No questions (total 100%), review, assign to a candidate, candidate takes it (Passed, 100), company results page shows it.
+- Chat: company → candidate and candidate → company messages are delivered (201) and shown after reload, with an unread badge.
 - Candidate (14) and company (17) pages load for their roles without page errors or failed requests, apart from QA-012 and QA-013.
 - Full apply journey: a qa-test job is created and opened by API, the candidate applies through the UI with a CV ("Application submitted successfully", button becomes "Already Applied"), the application shows in My Applications and on the company side, then the job is deleted.
 - Company users: add-member validation, add a member, find it in the list, delete it.

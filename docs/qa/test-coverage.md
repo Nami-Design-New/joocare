@@ -1,6 +1,6 @@
 # Test Coverage
 
-- **Last updated:** 2026-11-29 (step 11: all audit phases complete)
+- **Last updated:** 2026-11-29 (extra scenarios tested by hand with Playwright MCP)
 - **Environment:** production build on `localhost:3000`, test backend `admin.joocare.cloud`
 - **Run command:** `npx playwright test` (HTML report: `npm run test:report`)
 
@@ -136,6 +136,19 @@ Explored by hand with Playwright MCP, then automated in `tests/e2e/navigation/pu
 | SEO-01  | Failed   | QA-017, QA-020, QA-007                                                                    |
 | SEO-02  | Failed   | QA-018                                                                                    |
 | SEO-03  | Failed   | No `noindex` on auth pages; no robots.txt to disallow private areas (QA-018, QA-020)      |
+
+## 10. Extra scenarios (tested by hand with Playwright MCP, 2026-11-29)
+
+| Scenario                                                                                                                              | Result                            | Bugs found                       |
+| ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------------------------------- |
+| Language switch from the same page (NAV-03)                                                                                           | Passed                            | QA-022                           |
+| Demo request (PUB-06)                                                                                                                 | Passed                            | P-18, P-27                       |
+| Post a job from the UI, 3 steps, then pause / close / resume / delete (COMP-02)                                                       | Passed with bugs                  | QA-023, QA-024, QA-025, QA-026   |
+| Projects: create, rename, link candidate, share with hiring manager, hiring manager review, close, reopen (COMP-06, COMP-07, AUTH-22) | Passed with bugs                  | QA-027, QA-029, P-19, P-20, P-21 |
+| Assessments: category, create, questions, edit, review, assign, candidate takes it, results (COMP-08, COMP-09, CAND-08)               | Passed                            | QA-029, P-22, P-23, P-24, P-26   |
+| Chat between company and candidate (CAND-10, COMP-16)                                                                                 | Delivery passed, real time failed | QA-028                           |
+
+These were run by hand, not added to the automated suite. All test data was removed afterwards: job 346 (deleted from the UI), project 19, assessment 20 and category 13 (deleted by API). The qa-test chat messages, one demo request and one contact message remain (no delete API).
 
 ## 9. Untested or blocked
 
