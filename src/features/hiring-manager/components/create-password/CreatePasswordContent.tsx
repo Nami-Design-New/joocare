@@ -1,13 +1,33 @@
 import { getTranslations } from 'next-intl/server';
+import HttpStatusState from '@/shared/components/HttpStatusState';
+import { HIRING_MANAGER_ROUTES } from '../../constants/hiring-manager-routes';
 import FormCreatePassword from './FormCreatePassword';
 
-export default async function CreatePasswordContent() {
+type CreatePasswordContentProps = {
+  token?: string;
+};
+
+export default async function CreatePasswordContent({
+  token,
+}: CreatePasswordContentProps) {
   const namespace = 'authPage.pages.create-password';
   const [t, english, arabic] = await Promise.all([
     getTranslations(namespace),
     getTranslations({ locale: 'en', namespace }),
     getTranslations({ locale: 'ar', namespace }),
   ]);
+
+  if (!token) {
+    return (
+      <HttpStatusState
+        statusCode={400}
+        title={t('invalid-link-title')}
+        description={t('invalid-link-description')}
+        primaryHref={HIRING_MANAGER_ROUTES.login}
+        primaryLabel={t('go-to-login')}
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-[calc(100dvh-4.75rem)] items-center justify-center px-5 py-10 md:px-8 lg:px-20 lg:pt-16 lg:pb-44 rtl:font-sans">
@@ -21,20 +41,14 @@ export default async function CreatePasswordContent() {
             lang="en"
             className="text-start text-base leading-[23px] sm:text-lg"
           >
-            {english('welcome', {
-              name: english('member-name'),
-              workspace: english('workspace-name'),
-            })}
+            {english('welcome')}
           </p>
           <p
             dir="rtl"
             lang="ar"
             className="text-start font-sans text-base leading-[23px] sm:text-lg"
           >
-            {arabic('welcome', {
-              name: arabic('member-name'),
-              workspace: arabic('workspace-name'),
-            })}
+            {arabic('welcome')}
           </p>
           <div className="flex items-center gap-2.5 rounded-xl border border-warning/50 bg-warning/12 px-4 py-3 text-sm leading-[18px] text-warning-strong">
             <span
@@ -46,7 +60,7 @@ export default async function CreatePasswordContent() {
             <p>{t('required-step')}</p>
           </div>
         </div>
-        <FormCreatePassword />
+        <FormCreatePassword token={token} />
       </div>
     </div>
   );

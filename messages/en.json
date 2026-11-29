@@ -461,12 +461,16 @@
     "pages": {
       "create-password": {
         "title": "Create your password",
-        "welcome": "Hi {name}, this is your first sign-in to the {workspace} workspace. Create your password to continue.",
-        "member-name": "Ahmed",
-        "workspace-name": "Riyadh Care Hospital",
+        "welcome": "This is your first sign-in to your workspace. Create your password to continue.",
         "required-step": "This step is required. You can’t access the rest of the workspace until you set a new password",
         "password-placeholder": "••••••••",
-        "continue": "Confirm Password & Continue"
+        "continue": "Confirm Password & Continue",
+        "saving": "Saving...",
+        "success": "Your password was created. You can sign in now.",
+        "failed": "We couldn’t create your password. The link may have expired.",
+        "invalid-link-title": "Invalid invitation link",
+        "invalid-link-description": "This link is missing its invitation token. Open the link from your invitation email again.",
+        "go-to-login": "Go to sign in"
       },
       "candidate-login": {
         "title": "Welcome Back!",

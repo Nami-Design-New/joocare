@@ -4,19 +4,22 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { useRouter } from '@/i18n/navigation';
 import { InputField } from '@/shared/components/InputField';
 import PasswordRequirements from '@/shared/components/PasswordRequirements';
 import { Button } from '@/shared/components/ui/button';
-import { HIRING_MANAGER_ROUTES } from '../../constants/hiring-manager-routes';
 import {
   createNewPasswordSchema,
   TNewPasswordSchema,
 } from '@/features/auth/validation/new-password-schema';
+import { useSetPassword } from '../../hooks/useSetPassword';
 
-export default function FormCreatePassword() {
+type FormCreatePasswordProps = {
+  token: string;
+};
+
+export default function FormCreatePassword({ token }: FormCreatePasswordProps) {
   const t = useTranslations();
-  const router = useRouter();
+  const { mutate: setPassword, isPending } = useSetPassword(token);
   const schema = useMemo(
     () =>
       createNewPasswordSchema({
@@ -45,8 +48,8 @@ export default function FormCreatePassword() {
   const newPassword = useWatch({ control, name: 'newPassword' });
   const confirmNewPassword = useWatch({ control, name: 'confirmNewPassword' });
 
-  const onSubmit = handleSubmit(() => {
-    router.push(HIRING_MANAGER_ROUTES.login);
+  const onSubmit = handleSubmit(({ newPassword }) => {
+    setPassword(newPassword);
   });
 
   useEffect(() => {
@@ -83,8 +86,17 @@ export default function FormCreatePassword() {
         hasError={!!errors.newPassword}
         className="mt-0 leading-[18px]"
       />
-      <Button type="submit" size="pill" className="h-12.5 w-full font-semibold">
-        {t('authPage.pages.create-password.continue')}
+      <Button
+        type="submit"
+        size="pill"
+        disabled={isPending}
+        className="h-12.5 w-full font-semibold"
+      >
+        {t(
+          isPending
+            ? 'authPage.pages.create-password.saving'
+            : 'authPage.pages.create-password.continue',
+        )}
       </Button>
     </form>
   );
