@@ -41,6 +41,13 @@ export default function FilterAccordion({
         )}
       </button>
 
+      {/* A closed section still submits its selected values with the GET form. */}
+      {!isOpen &&
+        !section.disabled &&
+        selected.map((value) => (
+          <input key={value} type="hidden" name={section.name} value={value} />
+        ))}
+
       {/* Options */}
       {isOpen && (
         <div className="flex flex-col gap-2.5 pb-4">

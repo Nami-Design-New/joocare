@@ -1,36 +1,36 @@
 # Bug Report
 
-- **Last updated:** 2026-11-29 (step 11: all audit phases complete, waiting for approval)
-- **Status:** audit in progress. **No bug has been fixed.** Fixes wait for approval (step 12).
+- **Last updated:** 2026-11-29 (step 14: 5 approved fixes applied and retested)
+- **Status:** QA-006, QA-008, QA-016 and QA-017 are fixed and retested. QA-018 is partly fixed. All other bugs are open. See `regression-report.md`.
 - Credentials, tokens and personal data are never included in this report.
 
 ## Summary
 
 21 confirmed bugs: **3 High, 9 Medium, 9 Low**. 17 possible issues need a decision or more testing (section 2).
 
-| ID     | Title                                                               | Category    | Severity | Priority | Fix in   |
-| ------ | ------------------------------------------------------------------- | ----------- | -------- | -------- | -------- |
-| QA-009 | Every public company profile returns a server error                 | API         | High     | P0       | Backend  |
-| QA-017 | Canonical URLs on /jobs and /faq point to the admin domain          | SEO         | High     | P1       | Frontend |
-| QA-018 | robots.txt, sitemap.xml and favicon.ico return a server error       | SEO         | High     | P1       | Frontend |
-| QA-001 | Login reveals which emails are registered                           | Security    | Medium   | P1       | Backend  |
-| QA-006 | Applying job filters drops filters in closed sections               | Functional  | Medium   | P1       | Frontend |
-| QA-008 | Logging in from "Apply Now" does not return to the job              | Functional  | Medium   | P1       | Frontend |
-| QA-015 | Dropdown buttons have no accessible name                            | UI          | Medium   | P1       | Frontend |
-| QA-016 | The full API collection is publicly downloadable                    | Security    | Medium   | P1       | Frontend |
-| QA-011 | An unknown job shows a server error instead of "not found"          | Functional  | Medium   | P2       | Both     |
-| QA-014 | Adding a member with an undeliverable email shows "Server Error"    | API         | Medium   | P2       | Backend  |
-| QA-019 | /for-employers downloads about 9 MB of animated GIFs                | Performance | Medium   | P2       | Content  |
-| QA-020 | Most public pages share one title and have no canonical or hreflang | SEO         | Medium   | P2       | Frontend |
-| QA-003 | The login accepts any accessToken and creates a session             | Security    | Low      | P2       | Frontend |
-| QA-010 | The error page shows a technical message to users                   | UI          | Low      | P2       | Frontend |
-| QA-002 | Login endpoints use non-standard HTTP statuses                      | API         | Low      | P3       | Backend  |
-| QA-004 | An internal demo page is open to anyone                             | Functional  | Low      | P3       | Frontend |
-| QA-005 | The jobs empty state logs a missing-translation error               | Functional  | Low      | P3       | Frontend |
-| QA-007 | Job meta descriptions contain a literal &nbsp;                      | SEO         | Low      | P3       | Frontend |
-| QA-012 | Phone fields log an E.164 warning on load                           | Functional  | Low      | P3       | Frontend |
-| QA-013 | The company profile page requests a broken URL                      | Functional  | Low      | P3       | Frontend |
-| QA-021 | Heading structure is broken on several public pages                 | UI          | Low      | P3       | Frontend |
+| ID     | Title                                                                        | Category    | Severity | Priority | Fix in   |
+| ------ | ---------------------------------------------------------------------------- | ----------- | -------- | -------- | -------- |
+| QA-009 | Every public company profile returns a server error                          | API         | High     | P0       | Backend  |
+| QA-017 | Canonical URLs on /jobs and /faq point to the admin domain (fixed)           | SEO         | High     | P1       | Frontend |
+| QA-018 | robots.txt, sitemap.xml and favicon.ico return a server error (partly fixed) | SEO         | High     | P1       | Frontend |
+| QA-001 | Login reveals which emails are registered                                    | Security    | Medium   | P1       | Backend  |
+| QA-006 | Applying job filters drops filters in closed sections (fixed)                | Functional  | Medium   | P1       | Frontend |
+| QA-008 | Logging in from "Apply Now" does not return to the job (fixed)               | Functional  | Medium   | P1       | Frontend |
+| QA-015 | Dropdown buttons have no accessible name                                     | UI          | Medium   | P1       | Frontend |
+| QA-016 | The full API collection is publicly downloadable (fixed)                     | Security    | Medium   | P1       | Frontend |
+| QA-011 | An unknown job shows a server error instead of "not found"                   | Functional  | Medium   | P2       | Both     |
+| QA-014 | Adding a member with an undeliverable email shows "Server Error"             | API         | Medium   | P2       | Backend  |
+| QA-019 | /for-employers downloads about 9 MB of animated GIFs                         | Performance | Medium   | P2       | Content  |
+| QA-020 | Most public pages share one title and have no canonical or hreflang          | SEO         | Medium   | P2       | Frontend |
+| QA-003 | The login accepts any accessToken and creates a session                      | Security    | Low      | P2       | Frontend |
+| QA-010 | The error page shows a technical message to users                            | UI          | Low      | P2       | Frontend |
+| QA-002 | Login endpoints use non-standard HTTP statuses                               | API         | Low      | P3       | Backend  |
+| QA-004 | An internal demo page is open to anyone                                      | Functional  | Low      | P3       | Frontend |
+| QA-005 | The jobs empty state logs a missing-translation error                        | Functional  | Low      | P3       | Frontend |
+| QA-007 | Job meta descriptions contain a literal &nbsp;                               | SEO         | Low      | P3       | Frontend |
+| QA-012 | Phone fields log an E.164 warning on load                                    | Functional  | Low      | P3       | Frontend |
+| QA-013 | The company profile page requests a broken URL                               | Functional  | Low      | P3       | Frontend |
+| QA-021 | Heading structure is broken on several public pages                          | UI          | Low      | P3       | Frontend |
 
 ## 1. Confirmed bugs
 
@@ -142,7 +142,7 @@ Each one was reproduced and has an automated test or a recorded manual check.
 | Evidence           | Reproduced by hand with Playwright MCP. Test "applying filters keeps filters set in closed sections (QA-006)" (expected failure, desktop and mobile)                       |
 | Root Cause         | `FilterAccordion.tsx` renders the checkboxes only while the section is open (`isOpen && …`). The filter is a native GET form, so closed sections' inputs are not submitted |
 | Suggested Fix      | Keep the checkbox inputs mounted and hide them with CSS, or render hidden inputs for the selected values when a section is closed                                          |
-| Status             | Open                                                                                                                                                                       |
+| Status             | Fixed, retested (closed sections now submit hidden inputs for their selected values)                                                                                       |
 
 ### QA-007: Job meta descriptions contain a literal `&nbsp;`
 
@@ -178,7 +178,7 @@ Each one was reproduced and has an automated test or a recorded manual check.
 | Evidence           | Test "logging in from Apply Now returns to the job (QA-008)" (expected failure, desktop and mobile)                                      |
 | Root Cause         | The dialog's Login link does not pass the current path. The login page already supports `callbackUrl`                                    |
 | Suggested Fix      | Link to `/auth/candidate/login?callbackUrl=<current path>` (check the Save button's dialog too)                                          |
-| Status             | Open                                                                                                                                     |
+| Status             | Fixed, retested (the login dialog passes the current page as callbackUrl; also covers the Save button)                                   |
 
 ### QA-009: Every public company profile returns a server error
 
@@ -218,21 +218,21 @@ Each one was reproduced and has an automated test or a recorded manual check.
 
 ### QA-011: An unknown job shows a server error instead of "not found"
 
-| Field              | Details                                                                                                                                                                |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bug ID             | QA-011                                                                                                                                                                 |
-| Title              | `/jobs/<unknown id>` returns HTTP 500                                                                                                                                  |
-| Page               | `/jobs/[slug]`                                                                                                                                                         |
-| Category           | Functional                                                                                                                                                             |
-| Severity           | Medium                                                                                                                                                                 |
-| Priority           | P2                                                                                                                                                                     |
-| Steps to Reproduce | Open `/en/jobs/999999999` or `/en/jobs/abc`                                                                                                                            |
-| Expected Result    | A 404 "job not found" page (for example, an old shared link to a closed job)                                                                                           |
-| Actual Result      | HTTP 500 and the error page                                                                                                                                            |
-| Evidence           | curl on 2026-11-29. Test "an unknown job id shows not found, not a server error (QA-011)" (expected failure)                                                           |
-| Root Cause         | Backend answers HTTP 200 with the message "الوظيفة غير موجودة" and no data (same pattern as QA-002). The page only maps 404 and some other statuses to friendly states |
-| Suggested Fix      | Backend: return 404. Frontend: call `notFound()` when the job data is missing, whatever the status                                                                     |
-| Status             | Open                                                                                                                                                                   |
+| Field              | Details                                                                                                                                                                                                                                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bug ID             | QA-011                                                                                                                                                                                                                                                                                                                                           |
+| Title              | `/jobs/<unknown id>` returns HTTP 500                                                                                                                                                                                                                                                                                                            |
+| Page               | `/jobs/[slug]`                                                                                                                                                                                                                                                                                                                                   |
+| Category           | Functional                                                                                                                                                                                                                                                                                                                                       |
+| Severity           | Medium                                                                                                                                                                                                                                                                                                                                           |
+| Priority           | P2                                                                                                                                                                                                                                                                                                                                               |
+| Steps to Reproduce | Open `/en/jobs/999999999` or `/en/jobs/abc`                                                                                                                                                                                                                                                                                                      |
+| Expected Result    | A 404 "job not found" page (for example, an old shared link to a closed job)                                                                                                                                                                                                                                                                     |
+| Actual Result      | HTTP 500 and the error page                                                                                                                                                                                                                                                                                                                      |
+| Evidence           | curl on 2026-11-29. Test "an unknown job id shows not found, not a server error (QA-011)" (expected failure)                                                                                                                                                                                                                                     |
+| Root Cause         | Backend answers HTTP 200 with the message "الوظيفة غير موجودة" and no data (same pattern as QA-002). The page only maps 404 and some other statuses to friendly states The server log shows the page then fails with `TypeError: Cannot read properties of undefined (reading 'education_level')`, because it reads job fields from missing data |
+| Suggested Fix      | Backend: return 404. Frontend: call `notFound()` when the job data is missing, whatever the status                                                                                                                                                                                                                                               |
+| Status             | Open                                                                                                                                                                                                                                                                                                                                             |
 
 ### QA-012: Phone fields log an E.164 warning on load
 
@@ -322,7 +322,7 @@ Each one was reproduced and has an automated test or a recorded manual check.
 | Evidence           | curl on 2026-11-29: same bytes as the file in public/                                                                                                                                                   |
 | Root Cause         | The file sits in `public/`, and everything there is served as-is                                                                                                                                        |
 | Suggested Fix      | Remove it from `public/` (the collection already lives in `docs/postman-collection-joocare/`). Check whether any listed email belongs to a real person. Also review `public/cv.pdf`                     |
-| Status             | Open                                                                                                                                                                                                    |
+| Status             | Fixed, retested (file moved to docs/; no longer served)                                                                                                                                                 |
 
 ### QA-017: Canonical URLs on /jobs and /faq point to the admin domain
 
@@ -340,7 +340,7 @@ Each one was reproduced and has an automated test or a recorded manual check.
 | Evidence           | `tests/ui/performance-seo.spec.ts` (SEO-01 results in `test-results/seo/`)                                                                                                             |
 | Root Cause         | `getSiteOrigin()` in `src/features/jobs/utils.ts` and `src/features/faq/utils.ts` is built from the backend API URL instead of `getSiteBaseUrl()` (`NEXT_PUBLIC_SITE_URL`)             |
 | Suggested Fix      | Use `getSiteBaseUrl()` in both helpers (job details already does)                                                                                                                      |
-| Status             | Open                                                                                                                                                                                   |
+| Status             | Fixed, retested (both helpers use getSiteBaseUrl)                                                                                                                                      |
 
 ### QA-018: robots.txt, sitemap.xml and favicon.ico return a server error
 
@@ -358,7 +358,7 @@ Each one was reproduced and has an automated test or a recorded manual check.
 | Evidence           | curl on 2026-11-29, server log, SEO-02 tests                                                                                                                                                     |
 | Root Cause         | The project has no `app/robots.ts`, `app/sitemap.ts` or favicon file. These paths fall into the `[locale]` segment, whose layout reads headers, and render fails                                 |
 | Suggested Fix      | Add `app/robots.ts` and `app/sitemap.ts` (and a favicon), and have the `[locale]` layout call `notFound()` for unsupported locales before reading headers                                        |
-| Status             | Open                                                                                                                                                                                             |
+| Status             | Partly fixed, retested: robots.txt, sitemap.xml and favicon.ico return 200. Other unknown root files (for example /qa-test-anything.txt) still return 500                                        |
 
 ### QA-019: /for-employers downloads about 9 MB of animated GIFs
 

@@ -3,8 +3,8 @@ import type { TalentFilterField } from '../types/talent-database.types';
 // Preview options for AI Talent Match, which has no API yet.
 export const COUNTRIES = ['egypt', 'saudi-arabia', 'uae', 'qatar'] as const;
 
-export const TALENT_PAGE_SIZE = 5;
-export const TALENT_SKELETON_ROWS = 5;
+export const TALENT_PAGE_SIZE = 10;
+export const TALENT_SKELETON_ROWS = 10;
 export const TALENT_SEARCH_QUERY_KEY = 'candidates-search';
 export const TALENT_AVATAR_FALLBACK =
   '/assets/company-projects/candidate-avatar.png';

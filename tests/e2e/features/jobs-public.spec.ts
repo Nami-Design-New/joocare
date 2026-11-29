@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../fixtures';
+import { blockedReason, getCredentials } from '../../utils/env';
 
 // Desktop (lg and up) shows the filters in a sidebar; smaller screens open a dialog.
 async function openFilters(page: Page) {
@@ -80,7 +81,6 @@ test.describe('PUB-02 jobs list', () => {
   test('applying filters keeps filters set in closed sections (QA-006)', async ({
     page,
   }) => {
-    test.fail(true, 'QA-006: closed filter sections are not submitted');
     await page.goto('/en/jobs?employment_types%5B%5D=2');
     const filters = await openFilters(page);
     await filters.getByRole('spinbutton').first().fill('100');
@@ -139,16 +139,23 @@ test.describe('PUB-03 job details', () => {
   test('logging in from Apply Now returns to the job (QA-008)', async ({
     page,
   }) => {
-    test.fail(
-      true,
-      'QA-008: the login link from the apply dialog has no callbackUrl',
-    );
+    const candidate = getCredentials('candidate');
+    test.skip(!candidate, blockedReason('candidate'));
+
     await page.goto('/en/jobs');
     await page.getByRole('link', { name: 'View Job' }).first().click();
+    await expect(page).toHaveURL(/\/en\/jobs\/\d+/);
+    const jobPath = new URL(page.url()).pathname;
     await page.getByRole('button', { name: 'Apply Now' }).first().click();
     await page.getByRole('dialog').getByText('Login', { exact: true }).click();
 
     await expect(page).toHaveURL(/callbackUrl=.*jobs/);
+    await page.locator('#email').fill(candidate!.email);
+    await page.locator('#password').fill(candidate!.password);
+    await page.getByRole('button', { name: /login/i }).click();
+    await expect(page).toHaveURL(new RegExp(`${jobPath}$`), {
+      timeout: 20_000,
+    });
   });
 
   test('an unknown job id shows not found, not a server error (QA-011)', async ({
