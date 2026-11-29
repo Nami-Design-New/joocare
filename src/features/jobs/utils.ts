@@ -1,6 +1,6 @@
 import { formatDistanceToNowStrict } from 'date-fns';
 
-import { getBaseApiUrl } from '@/shared/lib/api-endpoints';
+import { getSiteBaseUrl } from '@/shared/lib/site-url';
 import { JobDetails, JobListItem } from './types/jobs.types';
 import { JobsSearchFilters, JobStatus } from './types/index.types';
 
@@ -158,9 +158,7 @@ export function buildCandidateApplicationsPagePath(
 }
 
 export function getSiteOrigin() {
-  const baseUrl = getBaseApiUrl();
-
-  return baseUrl.replace(/\/api\/?$/, '');
+  return getSiteBaseUrl();
 }
 
 export function getJobPostedAtLabel(date: string | null) {

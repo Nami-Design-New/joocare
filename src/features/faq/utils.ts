@@ -1,4 +1,4 @@
-import { getBaseApiUrl } from '@/shared/lib/api-endpoints';
+import { getSiteBaseUrl } from '@/shared/lib/site-url';
 import type { FaqApiItem, FaqItem } from './types';
 
 export function normalizeFaqPageParam(value: string | string[] | undefined) {
@@ -45,7 +45,7 @@ export function getFaqPageCopy(locale: string, page: number) {
 }
 
 export function getSiteOrigin() {
-  return getBaseApiUrl().replace(/\/api\/?$/, '');
+  return getSiteBaseUrl();
 }
 
 export function mapFaqItem(item: FaqApiItem): FaqItem {

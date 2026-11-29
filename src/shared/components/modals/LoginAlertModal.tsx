@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from '@/i18n/navigation';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import AlertModal from './AlertModal';
 
 type LoginAlertModalProps = {
@@ -13,6 +13,7 @@ export default function LoginAlertModal({
   onOpenChange,
 }: LoginAlertModalProps) {
   const router = useRouter();
+  const pathname = usePathname();
 
   return (
     <AlertModal
@@ -24,7 +25,11 @@ export default function LoginAlertModal({
       hasCancelButton={false}
       onConfirm={() => {
         onOpenChange(false);
-        router.push('/auth/candidate/login');
+        // Bring the candidate back to this page (e.g. the job) after login.
+        router.push({
+          pathname: '/auth/candidate/login',
+          query: { callbackUrl: pathname },
+        });
       }}
     />
   );
