@@ -5,17 +5,16 @@ import FormCreatePassword from './FormCreatePassword';
 
 type CreatePasswordContentProps = {
   token?: string;
+  name?: string;
+  company?: string;
 };
 
 export default async function CreatePasswordContent({
   token,
+  name,
+  company,
 }: CreatePasswordContentProps) {
-  const namespace = 'authPage.pages.create-password';
-  const [t, english, arabic] = await Promise.all([
-    getTranslations(namespace),
-    getTranslations({ locale: 'en', namespace }),
-    getTranslations({ locale: 'ar', namespace }),
-  ]);
+  const t = await getTranslations('authPage.pages.create-password');
 
   if (!token) {
     return (
@@ -36,19 +35,10 @@ export default async function CreatePasswordContent({
           <h1 className="text-2xl leading-tight sm:text-3xl lg:text-[40px]">
             {t('title')}
           </h1>
-          <p
-            dir="ltr"
-            lang="en"
-            className="text-start text-base leading-[23px] sm:text-lg"
-          >
-            {english('welcome')}
-          </p>
-          <p
-            dir="rtl"
-            lang="ar"
-            className="text-start font-sans text-base leading-[23px] sm:text-lg"
-          >
-            {arabic('welcome')}
+          <p className="text-start text-base leading-[23px] sm:text-lg">
+            {name && company
+              ? t('welcome', { name, workspace: company })
+              : t('welcome-default')}
           </p>
           <div className="flex items-center gap-2.5 rounded-xl border border-warning/50 bg-warning/12 px-4 py-3 text-sm leading-[18px] text-warning-strong">
             <span

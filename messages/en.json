@@ -461,7 +461,8 @@
     "pages": {
       "create-password": {
         "title": "Create your password",
-        "welcome": "This is your first sign-in to your workspace. Create your password to continue.",
+        "welcome": "Hi {name}, this is your first sign-in to the {workspace} workspace. Create your password to continue.",
+        "welcome-default": "This is your first sign-in to your workspace. Create your password to continue.",
         "required-step": "This step is required. You can’t access the rest of the workspace until you set a new password",
         "password-placeholder": "••••••••",
         "continue": "Confirm Password & Continue",
