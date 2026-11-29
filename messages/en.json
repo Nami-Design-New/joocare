@@ -2813,22 +2813,20 @@
           "clear-all": "Clear all",
           "starred": "Starred candidates only",
           "range": "{min}–{max}",
-          "with-license": "With medical license",
-          "without-license": "Without medical license",
           "names": {
-            "search": "Name",
+            "name": "Name",
             "email": "Email",
-            "country": "Country",
-            "nationality": "Nationality",
+            "country_id": "Country",
+            "nationality_id": "Nationality",
             "medical_license": "License",
-            "recruiter": "Recruiter",
-            "starred": "Starred",
-            "min_score": "AI match score",
-            "max_score": "AI match score",
+            "recruiter_id": "Recruiter",
+            "only_pinned": "Starred",
+            "min_ai_score": "AI match score",
+            "max_ai_score": "AI match score",
             "assessment_status": "Assessment status",
             "assessment_id": "Assessment",
-            "min_assessment_score": "Assessment score",
-            "max_assessment_score": "Assessment score"
+            "min_score_percent": "Assessment score",
+            "max_score_percent": "Assessment score"
           }
         }
       },
@@ -2867,8 +2865,6 @@
         "select-license-status": "Select license status",
         "select-recruiter": "Select recruiter",
         "starred-only": "Show starred candidates only",
-        "with-license": "With Medical License",
-        "without-license": "Without Medical License",
         "ai-match-score": "AI Match Score",
         "score-description": "Show candidates whose AI match score is within this range",
         "min-score": "Min score (%)",
@@ -2878,7 +2874,7 @@
         "assessment": "Assessment",
         "assessment-status": "Assessment Status",
         "assessment-name": "Assessment",
-        "all-assessment-statuses": "Passed, Failed, Absent, In grace period",
+        "all-assessment-statuses": "All statuses",
         "all-assessments": "All assessments",
         "min-assessment-score": "Min assessment score (%)",
         "max-assessment-score": "Max assessment score (%)",
@@ -2890,8 +2886,12 @@
           "passed": "Passed",
           "failed": "Failed",
           "absent": "Absent",
-          "grace-period": "In grace period",
-          "not-assigned": "Not assigned"
+          "pending": "Pending",
+          "under_review": "Under review"
+        },
+        "licenses": {
+          "with_medical_license": "With Medical License",
+          "without_medical_license": "Without Medical License"
         }
       },
       "answers": {

@@ -5,27 +5,23 @@ import { ArrowLeft, Star } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { FormEvent, ReactNode } from 'react';
-import { assessmentSeeds } from '@/features/company-assessments/constants/assessment-data';
 import { Checkbox } from '@/shared/components/ui/checkbox';
 import { InputField } from '@/shared/components/InputField';
 import { SelectInputField } from '@/shared/components/SelectInputField';
 import SearchInput from '@/shared/components/SearchInput';
 import { Button } from '@/shared/components/ui/button';
 import { Link, useRouter } from '@/i18n/navigation';
-import useGetCountries from '@/shared/hooks/useGetCountries';
 import { useUrlFilters } from '@/shared/hooks/useUrlFilters';
 import {
-  ASSESSMENT_STATUS_FILTERS,
-  MEDICAL_LICENSE_VALUES,
   PIPELINE_FILTER_KEYS,
   PIPELINE_FILTER_LABEL_KEYS,
-  RECRUITER_FILTER_PREVIEW,
   STARRED_FILTER_VALUE,
 } from '../../constants';
 import type { PipelineFilterKey } from '../../types/job-candidates.types';
 import { getJobCandidatesHref } from '../../utils';
 import { useGetCompanyJob } from '../../hooks/useGetCompanyJob';
 import useGetApplicationsCandidates from '../../hooks/useGetApplicationsCandidates';
+import { usePipelineFilterOptions } from '../../hooks/usePipelineFilterOptions';
 import JobCandidatesHeader from './JobCandidatesHeader';
 
 type PipelineFiltersPageProps = {
@@ -42,12 +38,11 @@ export default function PipelineFiltersPage({
   jobId,
 }: PipelineFiltersPageProps) {
   const t = useTranslations('companyPage.candidates.filters-page');
-  const tOptions = useTranslations('companyPage.talent-database.options');
   const router = useRouter();
   const searchParams = useSearchParams();
   const { get } = useUrlFilters();
   const { data: job } = useGetCompanyJob(jobId);
-  const countryQuery = useGetCountries();
+  const options = usePipelineFilterOptions();
   const appliedFilters = useMemo(() => readDraft(get), [get]);
   const { data: candidatesPage } = useGetApplicationsCandidates({
     jobId,
@@ -55,40 +50,18 @@ export default function PipelineFiltersPage({
     filters: appliedFilters,
   });
   const [draft, setDraft] = useState(() => readDraft(get));
-  const [starred, setStarred] = useState(
-    () => get('starred') === STARRED_FILTER_VALUE,
-  );
-  const countryOptions = countryQuery.countries.map(
-    (country: { id: number; name: string }) => ({
-      value: String(country.id),
-      label: country.name,
-    }),
-  );
-  const nationalityOptions = ['egyptian', 'saudi', 'emirati', 'qatari'].map(
-    (value) => ({ value, label: tOptions(value) }),
-  );
-  const statusOptions = ASSESSMENT_STATUS_FILTERS.map((value) => ({
-    value,
-    label: t(`assessment-statuses.${value}`),
-  }));
-  const assessmentOptions = assessmentSeeds.map((assessment) => ({
-    value: assessment.id,
-    label: assessment.title,
-  }));
-  const licenseOptions = MEDICAL_LICENSE_VALUES.map((value) => ({
-    value,
-    label: t(value === '1' ? 'with-license' : 'without-license'),
-  }));
-  const recruiterOptions = RECRUITER_FILTER_PREVIEW.map((value) => ({
-    value,
-    label: value,
-  }));
+  // Names of the selected id filters, shown on the candidates page chips.
+  const labelSources = {
+    country_id: options.countries,
+    nationality_id: options.countries,
+    recruiter_id: options.recruiters,
+    assessment_id: options.assessments,
+  } as const;
   const updateDraft = (key: PipelineFilterKey, value: string) =>
     setDraft((current) => ({ ...current, [key]: value }));
 
   function resetAll() {
     setDraft(readDraft(() => ''));
-    setStarred(false);
   }
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
@@ -96,27 +69,23 @@ export default function PipelineFiltersPage({
     const params = new URLSearchParams(searchParams.toString());
     [
       ...PIPELINE_FILTER_KEYS,
-      'country_label',
-      'nationality_label',
+      ...Object.values(PIPELINE_FILTER_LABEL_KEYS),
       'page',
     ].forEach((key) => params.delete(key));
     PIPELINE_FILTER_KEYS.forEach((key) => {
       const value = draft[key].trim();
       if (value) params.set(key, value);
     });
-    if (starred) params.set('starred', STARRED_FILTER_VALUE);
-    const selectedCountry = countryOptions.find(
-      (option) => option.value === draft.country,
+    (Object.keys(labelSources) as (keyof typeof labelSources)[]).forEach(
+      (key) => {
+        const labelKey = PIPELINE_FILTER_LABEL_KEYS[key];
+        // Keep the current label when the option isn't loaded yet (paged lists).
+        const label =
+          labelSources[key].find((option) => option.value === draft[key])
+            ?.label ?? (draft[key] === get(key) ? get(labelKey) : '');
+        if (draft[key] && label) params.set(labelKey, label);
+      },
     );
-    if (selectedCountry) {
-      params.set(PIPELINE_FILTER_LABEL_KEYS.country, selectedCountry.label);
-    }
-    if (draft.nationality) {
-      params.set(
-        PIPELINE_FILTER_LABEL_KEYS.nationality,
-        tOptions(draft.nationality),
-      );
-    }
     const query = params.toString();
     router.replace(
       `${getJobCandidatesHref(jobId)}${query ? `?${query}` : ''}`,
@@ -160,8 +129,8 @@ export default function PipelineFiltersPage({
             <FilterField label={t('name')}>
               <SearchInput
                 id="pipeline-filter-name"
-                value={draft.search}
-                onChange={(event) => updateDraft('search', event.target.value)}
+                value={draft.name}
+                onChange={(event) => updateDraft('name', event.target.value)}
                 placeholder={t('search-name')}
                 iconClassName="size-4.5"
                 className="h-13 border border-border bg-card ps-11 shadow-none"
@@ -181,30 +150,31 @@ export default function PipelineFiltersPage({
               id="pipeline-filter-country"
               label={t('country')}
               placeholder={t('select-country')}
-              options={countryOptions}
-              value={draft.country}
-              onChange={(value) => updateDraft('country', value)}
+              options={options.countries}
+              value={draft.country_id}
+              onChange={(value) => updateDraft('country_id', value)}
               withSearchInput
               searchPlaceholder={t('search-countries')}
-              hasNextPage={countryQuery.hasNextPage}
-              isFetchingNextPage={countryQuery.isFetchingNextPage}
-              onReachEnd={() => countryQuery.fetchNextPage()}
+              {...options.countryPaging}
               className="h-13 border border-border bg-card"
             />
             <SelectInputField
               id="pipeline-filter-nationality"
               label={t('nationality')}
               placeholder={t('select-nationality')}
-              options={nationalityOptions}
-              value={draft.nationality}
-              onChange={(value) => updateDraft('nationality', value)}
+              options={options.countries}
+              value={draft.nationality_id}
+              onChange={(value) => updateDraft('nationality_id', value)}
+              withSearchInput
+              searchPlaceholder={t('search-countries')}
+              {...options.countryPaging}
               className="h-13 border border-border bg-card"
             />
             <SelectInputField
               id="pipeline-filter-license"
               label={t('license-status')}
               placeholder={t('select-license-status')}
-              options={licenseOptions}
+              options={options.licenses}
               value={draft.medical_license}
               onChange={(value) => updateDraft('medical_license', value)}
               className="h-13 border border-border bg-card"
@@ -213,16 +183,21 @@ export default function PipelineFiltersPage({
               id="pipeline-filter-recruiter"
               label={t('recruiter')}
               placeholder={t('select-recruiter')}
-              options={recruiterOptions}
-              value={draft.recruiter}
-              onChange={(value) => updateDraft('recruiter', value)}
+              options={options.recruiters}
+              value={draft.recruiter_id}
+              onChange={(value) => updateDraft('recruiter_id', value)}
               className="h-13 border border-border bg-card"
             />
           </div>
           <label className="flex w-fit cursor-pointer items-center gap-3 font-semibold">
             <Checkbox
-              checked={starred}
-              onCheckedChange={(checked) => setStarred(checked === true)}
+              checked={draft.only_pinned === STARRED_FILTER_VALUE}
+              onCheckedChange={(checked) =>
+                updateDraft(
+                  'only_pinned',
+                  checked === true ? STARRED_FILTER_VALUE : '',
+                )
+              }
               aria-label={t('starred-only')}
               className="size-5 rounded-sm"
             />
@@ -245,15 +220,15 @@ export default function PipelineFiltersPage({
               id="pipeline-min-score"
               label={t('min-score')}
               placeholder={t('score-min-placeholder')}
-              value={draft.min_score}
-              onChange={(value) => updateDraft('min_score', value)}
+              value={draft.min_ai_score}
+              onChange={(value) => updateDraft('min_ai_score', value)}
             />
             <ScoreField
               id="pipeline-max-score"
               label={t('max-score')}
               placeholder={t('score-max-placeholder')}
-              value={draft.max_score}
-              onChange={(value) => updateDraft('max_score', value)}
+              value={draft.max_ai_score}
+              onChange={(value) => updateDraft('max_ai_score', value)}
             />
           </div>
         </section>
@@ -267,7 +242,7 @@ export default function PipelineFiltersPage({
               id="pipeline-assessment-status"
               label={t('assessment-status')}
               placeholder={t('all-assessment-statuses')}
-              options={statusOptions}
+              options={options.statuses}
               value={draft.assessment_status}
               onChange={(value) => updateDraft('assessment_status', value)}
               className="h-13 border border-border bg-card"
@@ -276,24 +251,25 @@ export default function PipelineFiltersPage({
               id="pipeline-assessment"
               label={t('assessment-name')}
               placeholder={t('all-assessments')}
-              options={assessmentOptions}
+              options={options.assessments}
               value={draft.assessment_id}
               onChange={(value) => updateDraft('assessment_id', value)}
+              {...options.assessmentPaging}
               className="h-13 border border-border bg-card"
             />
             <ScoreField
               id="pipeline-min-assessment-score"
               label={t('min-assessment-score')}
               placeholder={t('assessment-min-placeholder')}
-              value={draft.min_assessment_score}
-              onChange={(value) => updateDraft('min_assessment_score', value)}
+              value={draft.min_score_percent}
+              onChange={(value) => updateDraft('min_score_percent', value)}
             />
             <ScoreField
               id="pipeline-max-assessment-score"
               label={t('max-assessment-score')}
               placeholder={t('assessment-max-placeholder')}
-              value={draft.max_assessment_score}
-              onChange={(value) => updateDraft('max_assessment_score', value)}
+              value={draft.max_score_percent}
+              onChange={(value) => updateDraft('max_score_percent', value)}
             />
           </div>
         </section>

@@ -2813,22 +2813,20 @@
           "clear-all": "مسح الكل",
           "starred": "المرشحون المميزون فقط",
           "range": "{min}–{max}",
-          "with-license": "حاصل على ترخيص طبي",
-          "without-license": "بدون ترخيص طبي",
           "names": {
-            "search": "الاسم",
+            "name": "الاسم",
             "email": "البريد الإلكتروني",
-            "country": "الدولة",
-            "nationality": "الجنسية",
+            "country_id": "الدولة",
+            "nationality_id": "الجنسية",
             "medical_license": "الترخيص",
-            "recruiter": "مسؤول التوظيف",
-            "starred": "مميز",
-            "min_score": "درجة مطابقة الذكاء الاصطناعي",
-            "max_score": "درجة مطابقة الذكاء الاصطناعي",
+            "recruiter_id": "مسؤول التوظيف",
+            "only_pinned": "مميز",
+            "min_ai_score": "درجة مطابقة الذكاء الاصطناعي",
+            "max_ai_score": "درجة مطابقة الذكاء الاصطناعي",
             "assessment_status": "حالة التقييم",
             "assessment_id": "التقييم",
-            "min_assessment_score": "درجة التقييم",
-            "max_assessment_score": "درجة التقييم"
+            "min_score_percent": "درجة التقييم",
+            "max_score_percent": "درجة التقييم"
           }
         }
       },
@@ -2867,8 +2865,6 @@
         "select-license-status": "اختر حالة الترخيص",
         "select-recruiter": "اختر مسؤول التوظيف",
         "starred-only": "عرض المرشحين المميزين فقط",
-        "with-license": "حاصل على ترخيص طبي",
-        "without-license": "بدون ترخيص طبي",
         "ai-match-score": "درجة مطابقة الذكاء الاصطناعي",
         "score-description": "عرض المرشحين الذين تقع درجة مطابقتهم ضمن هذا النطاق",
         "min-score": "أقل درجة (%)",
@@ -2878,7 +2874,7 @@
         "assessment": "التقييم",
         "assessment-status": "حالة التقييم",
         "assessment-name": "التقييم",
-        "all-assessment-statuses": "ناجح، راسب، غائب، ضمن فترة السماح",
+        "all-assessment-statuses": "كل الحالات",
         "all-assessments": "كل التقييمات",
         "min-assessment-score": "أقل درجة تقييم (%)",
         "max-assessment-score": "أعلى درجة تقييم (%)",
@@ -2890,8 +2886,12 @@
           "passed": "ناجح",
           "failed": "راسب",
           "absent": "غائب",
-          "grace-period": "ضمن فترة السماح",
-          "not-assigned": "غير معيّن"
+          "pending": "قيد الانتظار",
+          "under_review": "قيد المراجعة"
+        },
+        "licenses": {
+          "with_medical_license": "حاصل على ترخيص طبي",
+          "without_medical_license": "بدون ترخيص طبي"
         }
       },
       "answers": {

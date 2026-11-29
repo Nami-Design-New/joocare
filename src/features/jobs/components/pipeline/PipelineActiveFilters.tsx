@@ -2,13 +2,14 @@
 
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { assessmentSeeds } from '@/features/company-assessments/constants/assessment-data';
-import { LIST_SEPARATOR } from '../../constants';
-import type { PipelineFilterChip } from '../../hooks/usePipelineFilters';
+import type {
+  PipelineFilterChip,
+  PipelineFilterLabels,
+} from '../../hooks/usePipelineFilters';
 
 type PipelineActiveFiltersProps = {
   chips: PipelineFilterChip[];
-  labels: { country: string; nationality: string };
+  labels: PipelineFilterLabels;
   onRemove: (chip: PipelineFilterChip) => void;
   onClearAll: () => void;
 };
@@ -20,31 +21,26 @@ export default function PipelineActiveFilters({
   onClearAll,
 }: PipelineActiveFiltersProps) {
   const t = useTranslations('companyPage.candidates.pipeline.chips');
-  const tStatus = useTranslations(
-    'companyPage.assessments.candidate-assessments.status',
-  );
+  const tFilters = useTranslations('companyPage.candidates.filters-page');
   if (!chips.length) return null;
+
+  // URL values are user-editable, so unknown ones fall back to the raw value.
+  const translated = (key: string, value: string) =>
+    tFilters.has(`${key}.${value}`) ? tFilters(`${key}.${value}`) : value;
 
   const getValue = (chip: PipelineFilterChip) => {
     switch (chip.id) {
-      case 'country':
-        return labels.country || chip.value;
-      case 'nationality':
-        return labels.nationality || chip.value;
-      case 'medical_license':
-        return t(chip.value === '1' ? 'with-license' : 'without-license');
-      case 'assessment_status':
-        return chip.value
-          .split(LIST_SEPARATOR)
-          .map((status) => tStatus(status))
-          .join(', ');
+      case 'country_id':
+      case 'nationality_id':
+      case 'recruiter_id':
       case 'assessment_id':
-        return (
-          assessmentSeeds.find((assessment) => assessment.id === chip.value)
-            ?.title ?? chip.value
-        );
-      case 'min_score':
-      case 'min_assessment_score':
+        return labels[chip.id] || chip.value;
+      case 'medical_license':
+        return translated('licenses', chip.value);
+      case 'assessment_status':
+        return translated('assessment-statuses', chip.value);
+      case 'min_ai_score':
+      case 'min_score_percent':
         return t('range', { min: chip.value || 0, max: chip.max || 100 });
       default:
         return chip.value;
@@ -56,7 +52,7 @@ export default function PipelineActiveFilters({
       <span className="text-sm text-muted-foreground">{t('label')}</span>
       {chips.map((chip) => {
         const text =
-          chip.id === 'starred'
+          chip.id === 'only_pinned'
             ? t('starred')
             : t('chip', { name: t(`names.${chip.id}`), value: getValue(chip) });
         return (
