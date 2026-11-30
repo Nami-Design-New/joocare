@@ -170,10 +170,7 @@ export default function SkillsStep() {
                     disabled={!customSkill.trim()}
                   />
                 </div>
-                <FieldError
-                  errors={[fieldState.error]}
-                  className="text-xs"
-                />
+                <FieldError errors={[fieldState.error]} className="text-xs" />
               </section>
             </>
           );

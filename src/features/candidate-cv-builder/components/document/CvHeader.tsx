@@ -31,7 +31,9 @@ export default function CvHeader({
             alt={name}
             width={120}
             height={120}
-            unoptimized
+            // Optimized on purpose: it is then served from this origin, so the
+            // CV PDF (an image of this document) can include it. Storage URLs
+            // have no CORS headers.
             className="size-24 shrink-0 rounded-full object-cover sm:size-30"
           />
         )}

@@ -15,6 +15,7 @@ import type {
   CvBuilderMode,
   CvBuilderRemoteData,
 } from '../../types/cv-builder.types';
+import CvPdfUploader from '../view/CvPdfUploader';
 import CvViewModal from '../view/CvViewModal';
 import CvBuilderFooter from './CvBuilderFooter';
 import CvBuilderStepper from './CvBuilderStepper';
@@ -106,6 +107,16 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
         title={t('saved-modal.title')}
         description={t('saved-modal.description')}
       />
+      {wizard.modal === 'storing-pdf' && (
+        <CvPdfUploader
+          values={wizard.form.getValues()}
+          onUploaded={() => {
+            wizard.markCvUploaded();
+            wizard.setModal('saved');
+          }}
+          onFailed={wizard.closeModal}
+        />
+      )}
       {wizard.modal === 'preview' && (
         <CvViewModal
           values={wizard.form.getValues()}

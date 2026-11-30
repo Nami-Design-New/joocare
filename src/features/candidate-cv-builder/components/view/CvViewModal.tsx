@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
-import { CV_BUILDER_ICONS } from '../../constants';
+import { CV_BUILDER_ICONS, CV_BUILDER_ROUTES } from '../../constants';
 import { useCvDocument } from '../../hooks/useCvDocument';
 import { useUploadCvBuilderCv } from '../../hooks/useUploadCvBuilderCv';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
@@ -25,24 +25,25 @@ type CvViewModalProps = {
   values: CvBuilderValues;
   onOpenChange: (open: boolean) => void;
   onEdit: () => void;
-  /** Where "Apply" goes: the job being applied to, or the jobs list. */
+  /** Where "Apply" goes (the jobs list by default). */
   applyHref?: string;
-  /** The CV file was already stored, so "Apply" only navigates. */
-  isUploaded?: boolean;
   /** Store this preview as the CV PDF as soon as it opens (wizard last step). */
   uploadOnOpen?: boolean;
+  /** The stored PDF already matches this CV, so `uploadOnOpen` is skipped. */
+  isUploaded?: boolean;
   onUploaded?: () => void;
 };
 
 const actionClassName = 'h-9.5 gap-2 rounded-full px-6 text-sm font-normal';
 
 // Candidate's own CV view, mounted while open (shared CV document + Download / Edit / Apply).
-// The PDF that is downloaded and stored is generated from this preview.
+// The PDF that is downloaded and stored is generated from this preview. The CV
+// PDF is only stored when the CV is saved; "Apply" just opens the jobs list.
 export default function CvViewModal({
   values,
   onOpenChange,
   onEdit,
-  applyHref = '/candidate/build-cv',
+  applyHref = CV_BUILDER_ROUTES.jobs,
   isUploaded = false,
   uploadOnOpen = false,
   onUploaded,
@@ -55,12 +56,6 @@ export default function CvViewModal({
   const documentRef = useRef<HTMLDivElement>(null);
   const uploadStarted = useRef(false);
   const fileName = `${cv.name || 'cv'}.pdf`;
-  const hasUploaded = isUploaded || uploadCv.isSuccess;
-
-  const upload = async (element: HTMLElement) => {
-    await uploadCv.mutateAsync({ element, fileName });
-    onUploaded?.();
-  };
 
   // The dialog renders its content in a portal after this component mounts, so
   // the automatic upload starts when the CV element is attached (once per opening).
@@ -70,22 +65,18 @@ export default function CvViewModal({
       return;
     }
     uploadStarted.current = true;
-    upload(element).catch(() => {
-      // The mutation reports the failure in a toast.
-    });
+    uploadCv
+      .mutateAsync({ element, fileName })
+      .then(() => onUploaded?.())
+      .catch(() => {
+        // The mutation reports the failure in a toast.
+      });
   };
 
-  const apply = async () => {
-    try {
-      if (!hasUploaded) {
-        if (!documentRef.current) return;
-        await upload(documentRef.current);
-      }
-      onOpenChange(false);
-      router.push(applyHref);
-    } catch {
-      // The mutation reports the failure in a toast.
-    }
+  // Disabled while the PDF upload runs (it needs this preview mounted).
+  const apply = () => {
+    onOpenChange(false);
+    router.push(applyHref);
   };
 
   const download = async () => {
@@ -156,7 +147,7 @@ export default function CvViewModal({
             </Button>
             <Button
               type="button"
-              onClick={() => void apply()}
+              onClick={apply}
               disabled={uploadCv.isPending}
               className={`${actionClassName} bg-secondary text-primary-foreground hover:bg-secondary/90`}
             >

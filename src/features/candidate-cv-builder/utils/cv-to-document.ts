@@ -1,3 +1,4 @@
+import { resolveStorageUrl } from '@/shared/lib/storage-url';
 import type {
   CandidateCv,
   CandidateCvDetail,
@@ -112,7 +113,8 @@ export function toCvDocument(
 
   return {
     name: personal.fullName,
-    photo: personal.photo,
+    // A photo uploaded in this session is a stored path (`images/...`).
+    photo: resolveStorageUrl(personal.photo) ?? undefined,
     jobTitle: jobProfile.jobTitleLabel ?? '',
     contact: {
       phone: contact.phone,

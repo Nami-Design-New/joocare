@@ -9,6 +9,8 @@ import type {
 export const CV_BUILDER_ROUTES = {
   root: CANDIDATE_ROUTES.buildCv,
   create: CANDIDATE_ROUTES.buildCvCreate,
+  /** Where "Apply" in the CV view takes the candidate. */
+  jobs: '/jobs',
 } as const;
 
 export const CV_BUILDER_STATES: readonly CvBuilderState[] = [

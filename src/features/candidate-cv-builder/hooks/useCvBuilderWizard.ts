@@ -24,7 +24,8 @@ function getInitialValues(
   return getEmptyCvValues();
 }
 
-export type CvBuilderModal = 'saved' | 'preview' | null;
+/** `storing-pdf`: "Save & Continue Later" is regenerating the CV PDF. */
+export type CvBuilderModal = 'saved' | 'preview' | 'storing-pdf' | null;
 
 // Wizard state: one form for all steps, the current step and the footer actions.
 export function useCvBuilderWizard(
@@ -52,6 +53,10 @@ export function useCvBuilderWizard(
   );
   const [modal, setModal] = useState<CvBuilderModal>(null);
   const [isCvUploaded, setIsCvUploaded] = useState(false);
+  // Read right after a save (before the state update renders).
+  const completedRef = useRef(initialCompleted);
+  // A step was saved since the CV PDF was last stored, so the PDF is outdated.
+  const isPdfOutdated = useRef(false);
   const savedSteps = useRef<Map<number, string> | null>(null);
   // Photo the server already has (a full URL from `GET cv`). Only a new upload
   // (a stored `images/...` path) is sent with step one.
@@ -103,9 +108,11 @@ export function useCvBuilderWizard(
     }
 
     savedSteps.current?.set(stepIndex, currentValues);
-    setCompletedCount((count) => Math.max(count, stepIndex + 1));
+    completedRef.current = Math.max(completedRef.current, stepIndex + 1);
+    setCompletedCount(completedRef.current);
     // The CV changed, so the stored PDF has to be generated again.
     setIsCvUploaded(false);
+    isPdfOutdated.current = true;
     return true;
   };
 
@@ -117,8 +124,17 @@ export function useCvBuilderWizard(
   };
 
   // "Save & Continue Later": save the current step, then confirm and leave.
+  // A complete CV whose data changed also gets its PDF stored again first
+  // (a draft has no PDF until it is finished).
   const saveForLater = async () => {
-    if (await saveCurrentStep()) setModal('saved');
+    if (!(await saveCurrentStep())) return;
+    const isComplete = completedRef.current >= CV_BUILDER_STEPS.length;
+    setModal(isComplete && isPdfOutdated.current ? 'storing-pdf' : 'saved');
+  };
+
+  const markCvUploaded = () => {
+    setIsCvUploaded(true);
+    isPdfOutdated.current = false;
   };
 
   return {
@@ -133,9 +149,11 @@ export function useCvBuilderWizard(
     goToStep,
     next,
     saveForLater,
-    isSaving: saveStepOne.isPending || saveStep.isPending,
+    isSaving:
+      saveStepOne.isPending || saveStep.isPending || modal === 'storing-pdf',
+    isStoringPdf: modal === 'storing-pdf',
     isCvUploaded,
-    markCvUploaded: () => setIsCvUploaded(true),
+    markCvUploaded,
     prev: () => goToStep(Math.max(0, stepIndex - 1)),
     modal,
     setModal,

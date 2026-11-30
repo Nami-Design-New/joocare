@@ -24,7 +24,7 @@ export default function CvBuilderFooter({ wizard }: CvBuilderFooterProps) {
         disabled={wizard.isSaving}
         className={`${buttonClassName} bg-cv-builder-primary hover:bg-cv-builder-primary/90`}
       >
-        {t('save-later')}
+        {wizard.isStoringPdf ? t('saving') : t('save-later')}
       </Button>
 
       <div className="flex gap-4 sm:gap-7.5">
