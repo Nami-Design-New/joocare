@@ -16,7 +16,7 @@ export type ScreeningAnswersFormValues = {
   answers: ScreeningAnswer[];
 };
 
-export type ApplyCvSource = 'profile' | 'upload';
+export type ApplyCvSource = 'profile' | 'builder' | 'upload';
 
 export type ApplyAssessmentInvite = {
   id: string;

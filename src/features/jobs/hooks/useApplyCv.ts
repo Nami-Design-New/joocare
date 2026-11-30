@@ -3,7 +3,8 @@ import { useState } from 'react';
 import type { ApplyCvSource } from '../types/job-apply.types';
 import { useCandidateCvProfile } from './useCandidateCvProfile';
 
-// CV choice when applying: the profile CV or a file uploaded for this application only.
+// CV choice when applying: the profile CV, the CV builder CV, or a file
+// uploaded for this application only.
 export function useApplyCv() {
   const t = useTranslations('jobDetailsPage.toasts');
   const profileQuery = useCandidateCvProfile();
@@ -14,11 +15,16 @@ export function useApplyCv() {
   const [error, setError] = useState<string | null>(null);
 
   const profileCv = profileQuery.data?.cv ?? null;
+  const builderCv = profileQuery.data?.builderCv ?? null;
+  const pathBySource: Record<ApplyCvSource, string | null> = {
+    profile: profileCv,
+    builder: builderCv,
+    upload: uploadedPath,
+  };
   const source: ApplyCvSource =
-    pickedSource ?? (profileCv ? 'profile' : 'upload');
-  const canSubmit =
-    !isUploading &&
-    (source === 'profile' ? Boolean(profileCv) : Boolean(uploadedPath));
+    pickedSource ?? (profileCv ? 'profile' : builderCv ? 'builder' : 'upload');
+  const cvPath = pathBySource[source];
+  const canSubmit = !isUploading && Boolean(cvPath);
 
   const selectSource = (next: ApplyCvSource) => {
     setPickedSource(next);
@@ -28,7 +34,10 @@ export function useApplyCv() {
   const handleUploaded = (path: string | null) => {
     setUploadedPath(path);
     setError(null);
-    if (path) setPickedSource('upload');
+    // A new upload is selected; removing it falls back to the default choice.
+    setPickedSource((current) =>
+      path ? 'upload' : current === 'upload' ? null : current,
+    );
   };
 
   // Returns false (and shows the error) when no CV is ready to send.
@@ -40,6 +49,8 @@ export function useApplyCv() {
 
   return {
     profileCv,
+    builderCv,
+    hasUploadedCv: Boolean(uploadedPath),
     isUploading,
     isLoadingProfile: profileQuery.isLoading,
     profileError: profileQuery.error ? t('failed-load-cv') : null,
@@ -51,7 +62,7 @@ export function useApplyCv() {
     setIsUploading,
     error,
     setError,
-    cvPath: source === 'upload' ? uploadedPath : profileCv,
+    cvPath,
     validate,
   };
 }

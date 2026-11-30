@@ -332,6 +332,7 @@
         "title": "Choose the CV to send with your application",
         "description": "Use the CV saved on your Joocare profile or upload a different one (PDF or Word, max 5 MB).",
         "profile-cv": "Your Joocare profile CV",
+        "builder-cv": "Your CV from the Joocare CV Builder",
         "preview": "Preview",
         "upload-title": "Upload a different CV",
         "upload-description": "The uploaded file is used for this application only"

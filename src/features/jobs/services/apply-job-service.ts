@@ -8,6 +8,7 @@ import { createApplyJobSchema } from '../validation/apply-job-schema';
 
 type CandidateCvProfile = {
   cv: string | null;
+  builderCv: string | null;
 };
 
 type GetCandidateCvOptions = {
@@ -59,8 +60,10 @@ export async function getCandidateCvProfile({
     throw new Error(result.message || '');
   }
 
+  const { cv, cv_builder } = result.data.data;
   return {
-    cv: result.data.data.cv ?? null,
+    cv: cv ?? null,
+    builderCv: cv_builder?.has_cv ? (cv_builder.cv ?? null) : null,
   };
 }
 

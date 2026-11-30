@@ -3,13 +3,15 @@ import { useTranslations } from 'next-intl';
 
 type ProfileCvLabelProps = {
   fileName: string;
+  description: string;
   canPreview: boolean;
   onPreview: () => void;
 };
 
-// File icon, name and "Preview" link inside the profile CV option.
+// File icon, name and "Preview" link inside a saved CV option.
 export default function ProfileCvLabel({
   fileName,
+  description,
   canPreview,
   onPreview,
 }: ProfileCvLabelProps) {
@@ -26,7 +28,7 @@ export default function ProfileCvLabel({
       />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <bdi className="truncate font-semibold">{fileName}</bdi>
-        <span className="text-sm text-muted-foreground">{t('profile-cv')}</span>
+        <span className="text-sm text-muted-foreground">{description}</span>
       </span>
       {canPreview ? (
         <button

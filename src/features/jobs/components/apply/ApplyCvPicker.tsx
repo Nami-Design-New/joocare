@@ -11,6 +11,7 @@ import { resolveStorageUrl } from '@/shared/lib/storage-url';
 import { cn } from '@/shared/lib/utils';
 import { APPLY_CV_ACCEPTED_TYPES } from '../../constants';
 import type { ApplyCvState } from '../../hooks/useApplyCv';
+import type { ApplyCvSource } from '../../types/job-apply.types';
 import ProfileCvLabel from './ProfileCvLabel';
 
 type ApplyCvPickerProps = {
@@ -21,15 +22,34 @@ type ApplyCvPickerProps = {
 
 const SOURCE_NAME = 'apply-cv-source';
 
-// Profile CV or a file uploaded for this application only (shared by both apply modals).
+type SavedCv = {
+  source: Exclude<ApplyCvSource, 'upload'>;
+  path: string | null;
+  description: string;
+};
+
+type CvPreview = { title: string; url: string | null };
+
+// Profile CV, CV builder CV, or a file uploaded for this application only
+// (shared by both apply modals).
 export default function ApplyCvPicker({ cv, layout }: ApplyCvPickerProps) {
   const t = useTranslations('jobDetailsPage');
   const locale = useLocale();
-  const [isPreviewOpen, setPreviewOpen] = useState(false);
-  const profileCvUrl = resolveStorageUrl(cv.profileCv);
-  const profileCvName =
-    getFileNameFromUrl(cv.profileCv) || t('apply.cv.profile-cv');
-  const hasProfileCv = Boolean(cv.profileCv);
+  const [preview, setPreview] = useState<CvPreview | null>(null);
+  const savedCvCandidates: SavedCv[] = [
+    {
+      source: 'profile',
+      path: cv.profileCv,
+      description: t('apply.cv.profile-cv'),
+    },
+    {
+      source: 'builder',
+      path: cv.builderCv,
+      description: t('apply.cv.builder-cv'),
+    },
+  ];
+  const savedCvs = savedCvCandidates.filter((item) => Boolean(item.path));
+  const hasSavedCv = savedCvs.length > 0;
 
   if (cv.isLoadingProfile) {
     return (
@@ -39,29 +59,35 @@ export default function ApplyCvPicker({ cv, layout }: ApplyCvPickerProps) {
     );
   }
 
-  const profileOption = hasProfileCv ? (
-    <ChoiceOptionCard
-      type="radio"
-      name={SOURCE_NAME}
-      value="profile"
-      checked={cv.source === 'profile'}
-      onChange={() => cv.selectSource('profile')}
-      className="p-5"
-      label={
-        <ProfileCvLabel
-          fileName={profileCvName}
-          canPreview={Boolean(profileCvUrl)}
-          onPreview={() => setPreviewOpen(true)}
-        />
-      }
-    />
-  ) : null;
+  const savedOptions = savedCvs.map(({ source, path, description }) => {
+    const url = resolveStorageUrl(path);
+    const fileName = getFileNameFromUrl(path) || description;
+    return (
+      <ChoiceOptionCard
+        key={source}
+        type="radio"
+        name={SOURCE_NAME}
+        value={source}
+        checked={cv.source === source}
+        onChange={() => cv.selectSource(source)}
+        className="p-5"
+        label={
+          <ProfileCvLabel
+            fileName={fileName}
+            description={description}
+            canPreview={Boolean(url)}
+            onPreview={() => setPreview({ title: fileName, url })}
+          />
+        }
+      />
+    );
+  });
 
   const uploadField = (
     <StoredFilepondUpload
       label={
         layout === 'divider'
-          ? t(hasProfileCv ? 'upload-new-cv' : 'upload-cv')
+          ? t(hasSavedCv ? 'upload-new-cv' : 'upload-cv')
           : undefined
       }
       files={cv.files}
@@ -76,13 +102,20 @@ export default function ApplyCvPicker({ cv, layout }: ApplyCvPickerProps) {
       error={cv.error ?? cv.profileError ?? undefined}
       className={cn(
         '[&_.filepond--drop-label]:bg-muted [&_.filepond--panel-root]:border [&_.filepond--panel-root]:border-border [&_.filepond--panel-root]:bg-muted [&_.filepond--root]:mb-0',
-        layout === 'cards' &&
-          hasProfileCv &&
+        (layout === 'cards' || cv.hasUploadedCv) &&
+          hasSavedCv &&
           cv.source !== 'upload' &&
           'opacity-60',
       )}
     />
   );
+
+  // Divider layout: clicking or focusing an uploaded file selects it again
+  // after the candidate picked a saved CV.
+  const canReselectUpload = cv.hasUploadedCv && cv.source !== 'upload';
+  const reselectUpload = () => {
+    if (canReselectUpload) cv.selectSource('upload');
+  };
 
   return (
     <>
@@ -92,9 +125,9 @@ export default function ApplyCvPicker({ cv, layout }: ApplyCvPickerProps) {
           aria-label={t('apply.cv.title')}
           className="flex flex-col gap-8"
         >
-          {profileOption}
+          {savedOptions}
           <div className="flex flex-col gap-3">
-            {hasProfileCv ? (
+            {hasSavedCv ? (
               <ChoiceOptionCard
                 type="radio"
                 name={SOURCE_NAME}
@@ -118,9 +151,13 @@ export default function ApplyCvPicker({ cv, layout }: ApplyCvPickerProps) {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-4 sm:gap-5">
-          {profileOption}
-          {hasProfileCv ? (
+        <div
+          role="radiogroup"
+          aria-label={t('apply.cv.title')}
+          className="flex flex-col gap-4 sm:gap-5"
+        >
+          {savedOptions}
+          {hasSavedCv ? (
             <div className="flex items-center gap-4">
               <span className="h-px flex-1 bg-border" />
               <span className="text-sm font-medium text-foreground">
@@ -129,16 +166,29 @@ export default function ApplyCvPicker({ cv, layout }: ApplyCvPickerProps) {
               <span className="h-px flex-1 bg-border" />
             </div>
           ) : null}
-          {uploadField}
+          <div
+            onClickCapture={reselectUpload}
+            onFocusCapture={reselectUpload}
+            className={cn(
+              hasSavedCv && 'rounded-xl border p-5 transition-colors',
+              hasSavedCv &&
+                (cv.hasUploadedCv && cv.source === 'upload'
+                  ? 'border-assessment-primary bg-assessment-primary/4'
+                  : 'border-border bg-card hover:bg-muted/60'),
+              canReselectUpload && 'cursor-pointer',
+            )}
+          >
+            {uploadField}
+          </div>
         </div>
       )}
 
-      {isPreviewOpen ? (
+      {preview ? (
         <CvFileModal
           open
-          onOpenChange={setPreviewOpen}
-          title={profileCvName}
-          pdfUrl={profileCvUrl}
+          onOpenChange={(open) => !open && setPreview(null)}
+          title={preview.title}
+          pdfUrl={preview.url}
         />
       ) : null}
     </>
