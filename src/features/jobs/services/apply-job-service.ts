@@ -42,6 +42,10 @@ function normalizeStoredCvPath(cvPath: string) {
   return path.replace(/^\/+/, '').replace(/^storage\//, '');
 }
 
+function isPlaceholderFile(url: string) {
+  return url.includes('/assets/default/');
+}
+
 export async function getCandidateCvProfile({
   token,
   locale,
@@ -61,10 +65,13 @@ export async function getCandidateCvProfile({
   }
 
   const { cv, cv_builder } = result.data.data;
-  return {
-    cv: cv ?? null,
-    builderCv: cv_builder?.has_cv ? (cv_builder.cv ?? null) : null,
-  };
+  // A draft has `has_cv: true` with a default placeholder image instead of a
+  // CV file; only a stored file can be sent with an application.
+  const builderCv =
+    cv_builder?.has_cv && cv_builder.cv && !isPlaceholderFile(cv_builder.cv)
+      ? cv_builder.cv
+      : null;
+  return { cv: cv ?? null, builderCv };
 }
 
 export async function applyToJobService({

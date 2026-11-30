@@ -1,14 +1,15 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useRouter } from '@/i18n/navigation';
-import DeleteModal from '@/shared/components/modals/DeleteModal';
 import SuccessModal from '@/shared/components/modals/SuccessModal';
 import { Button } from '@/shared/components/ui/button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { CV_BUILDER_ROUTES, CV_BUILDER_STEPS } from '../../constants';
 import { useGetCvBuilder } from '../../hooks/useGetCvBuilder';
+import { useHasBuiltCv } from '../../hooks/useHasBuiltCv';
 import { useCvBuilderWizard } from '../../hooks/useCvBuilderWizard';
 import type {
   CvBuilderMode,
@@ -26,13 +27,20 @@ type CvBuilderWizardProps = {
 // "Create CV" wizard: vertical stepper, current step and footer actions.
 export default function CvBuilderWizard({ mode }: CvBuilderWizardProps) {
   const t = useTranslations('candidatePage.buildCv');
-  const remoteCv = useGetCvBuilder();
+  const builtCv = useHasBuiltCv();
+  // Decided once when the profile loads: the CV is only fetched when one
+  // exists, and later profile refreshes (after step one) don't refetch it.
+  const [shouldFetchCv, setShouldFetchCv] = useState<boolean | null>(null);
+  if (shouldFetchCv === null && !builtCv.isLoading) {
+    setShouldFetchCv(builtCv.hasBuiltCv);
+  }
+  const remoteCv = useGetCvBuilder({ enabled: shouldFetchCv === true });
 
-  if (remoteCv.isLoading) {
+  if (shouldFetchCv === null || remoteCv.isLoading) {
     return <Skeleton className="h-160 w-full rounded-2xl" />;
   }
 
-  if (remoteCv.isError) {
+  if (shouldFetchCv && remoteCv.isError) {
     return (
       <section className="flex min-h-80 flex-col items-center justify-center gap-4 rounded-2xl bg-card p-6 text-center shadow-card">
         <p className="text-sm text-destructive">{t('load-error')}</p>
@@ -43,20 +51,17 @@ export default function CvBuilderWizard({ mode }: CvBuilderWizardProps) {
     );
   }
 
+  const cvData = shouldFetchCv ? (remoteCv.data ?? null) : null;
   const resolvedMode =
-    mode === 'new' && remoteCv.data?.values
-      ? remoteCv.data.state === 'exists'
+    mode === 'new' && cvData?.values
+      ? cvData.state === 'exists'
         ? 'edit'
         : 'draft'
       : mode;
 
-  return (
-    <CvBuilderWizardForm
-      key={resolvedMode}
-      mode={resolvedMode}
-      remoteCv={remoteCv.data ?? null}
-    />
-  );
+  // No `key` on purpose: saving a step refetches the CV and can change the
+  // resolved mode (new → draft → edit); remounting would drop the open preview.
+  return <CvBuilderWizardForm mode={resolvedMode} remoteCv={cvData} />;
 }
 
 type CvBuilderWizardFormProps = {
@@ -67,7 +72,9 @@ type CvBuilderWizardFormProps = {
 function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
   const t = useTranslations('candidatePage.buildCv');
   const router = useRouter();
-  const wizard = useCvBuilderWizard(mode, remoteCv);
+  // The wizard is set up once from the first loaded mode and data.
+  const [initialMode] = useState(mode);
+  const wizard = useCvBuilderWizard(initialMode, remoteCv);
   const step = CV_BUILDER_STEPS[wizard.stepIndex];
 
   return (
@@ -99,19 +106,10 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
         title={t('saved-modal.title')}
         description={t('saved-modal.description')}
       />
-      <DeleteModal
-        open={wizard.modal === 'delete-draft'}
-        onOpenChange={(open) => !open && wizard.closeModal()}
-        title={t('delete-modal.title')}
-        description={t('delete-modal.description')}
-        confirmLabel={t('delete-modal.confirm')}
-        cancelLabel={t('delete-modal.cancel')}
-        isLoading={wizard.isDeletingDraft}
-        onConfirm={wizard.confirmDeleteDraft}
-      />
       {wizard.modal === 'preview' && (
         <CvViewModal
           values={wizard.form.getValues()}
+          isUploaded={wizard.isCvUploaded}
           onOpenChange={(open) => !open && wizard.closeModal()}
           onEdit={() => {
             wizard.closeModal();

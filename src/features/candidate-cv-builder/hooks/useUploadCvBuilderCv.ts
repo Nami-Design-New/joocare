@@ -44,6 +44,11 @@ export function useUploadCvBuilderCv() {
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: cvBuilderQueryKey(locale),
+        refetchType: 'none',
+      });
+      // The profile's `cv_builder.has_cv` changes once the CV file is stored.
+      void queryClient.invalidateQueries({
+        queryKey: ['candidate-profile', locale],
       });
     },
     onError: (error) => {

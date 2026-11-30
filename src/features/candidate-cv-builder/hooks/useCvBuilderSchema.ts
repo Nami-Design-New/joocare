@@ -15,6 +15,7 @@ export function useCvBuilderSchema() {
         invalidEmail: t('invalid-email'),
         invalidUrl: t('invalid-url'),
         invalidGpa: t('invalid-gpa'),
+        skillsRequired: t('skills-required'),
       }),
     [t],
   );

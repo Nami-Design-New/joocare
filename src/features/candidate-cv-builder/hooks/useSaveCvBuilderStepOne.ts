@@ -78,8 +78,15 @@ export function useSaveCvBuilderStepOne() {
       });
     },
     onSuccess: () => {
+      // Mark stale only: the wizard keeps its own form state, and the landing
+      // refetches the CV when it mounts.
       void queryClient.invalidateQueries({
         queryKey: ['candidate-cv-builder', locale],
+        refetchType: 'none',
+      });
+      // Step one creates the CV, which turns the profile's `cv_builder.has_cv` on.
+      void queryClient.invalidateQueries({
+        queryKey: ['candidate-profile', locale],
       });
       toast.success(t('save-success'));
     },

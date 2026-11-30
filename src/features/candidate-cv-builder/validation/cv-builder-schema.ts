@@ -8,7 +8,10 @@ type CvBuilderSchemaMessages = {
   invalidEmail: string;
   invalidUrl: string;
   invalidGpa: string;
+  skillsRequired: string;
 };
+
+// Required fields match the backend rules of each `cv/step-*` endpoint.
 
 // One education entry (step 5 cards and the shared Add Education modal).
 export function createCvEducationSchema(
@@ -19,9 +22,9 @@ export function createCvEducationSchema(
   return z.object({
     degree: required,
     university: required,
-    country: z.string(),
+    country: required,
     countryLabel: z.string().optional(),
-    startDate: z.string(),
+    startDate: required,
     endDate: z.string(),
     gpa: required.refine(isValidGpa, messages.invalidGpa),
   });
@@ -43,12 +46,15 @@ export function createCvExperienceItemSchema() {
   });
 }
 
-// Experience added from the shared Add Experience modal: organization is required.
+// Experience added from the shared Add Experience modal: organization and start date are required.
 export function createCvExperienceModalSchema(
   messages: Pick<CvBuilderSchemaMessages, 'required'>,
 ) {
+  const required = z.string().trim().min(1, messages.required);
+
   return createCvExperienceItemSchema().extend({
-    organization: z.string().trim().min(1, messages.required),
+    organization: required,
+    startDate: required,
   });
 }
 
@@ -61,12 +67,36 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
     .trim()
     .refine((value) => !value || URL_PATTERN.test(value), messages.invalidUrl);
 
-  const language = z.object({ language: optional, proficiency: optional });
+  const requiredUrl = required.refine(
+    (value) => URL_PATTERN.test(value),
+    messages.invalidUrl,
+  );
+  // Adds a "required" issue for each empty field of an entry (used by the
+  // sections that are only validated when switched on).
+  const requireFields = <T extends Record<string, unknown>>(
+    item: T,
+    fields: (keyof T & string)[],
+    path: (string | number)[],
+    context: z.RefinementCtx,
+  ) => {
+    fields.forEach((field) => {
+      const value = item[field];
+      if (typeof value !== 'string' || !value.trim()) {
+        context.addIssue({
+          code: 'custom',
+          path: [...path, field],
+          message: messages.required,
+        });
+      }
+    });
+  };
+
+  const language = z.object({ language: required, proficiency: required });
   const education = createCvEducationSchema(messages);
   const certificate = z.object({
     name: required,
-    organization: optional,
-    startDate: optional,
+    organization: required,
+    startDate: required,
     endDate: optional,
   });
   const experienceItem = createCvExperienceItemSchema();
@@ -89,7 +119,7 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
       fullName: required,
       nationality: required,
       nationalityLabel: z.string().optional(),
-      yearOfBirth: optional,
+      yearOfBirth: required,
       maritalStatus: optional,
       country: required,
       countryLabel: z.string().optional(),
@@ -98,16 +128,16 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
       languages: z.array(language),
     }),
     contact: z.object({
-      email: z.string().trim().email(messages.invalidEmail),
-      phone: optional,
+      email: required.pipe(z.email(messages.invalidEmail)),
+      phone: required,
       linkedin: optionalUrl,
     }),
     jobProfile: z.object({
       jobTitle: required,
       jobTitleLabel: z.string().optional(),
-      yearsOfExperience: optional,
+      yearsOfExperience: required,
       experienceLabel: z.string().optional(),
-      specialty: optional,
+      specialty: required,
       specialtyLabel: z.string().optional(),
       subspecialty: optional,
       hasLicense: z.boolean(),
@@ -123,37 +153,55 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
         items: z.array(experienceItem),
       })
       .superRefine((value, context) => {
-        // Work experience is required unless the candidate is a fresh graduate.
-        if (value.freshGraduate) return;
+        // Fresh graduates write a profile; everyone else needs work experience.
+        if (value.freshGraduate) {
+          requireFields(value, ['profile'], [], context);
+          return;
+        }
         value.items.forEach((item, index) => {
-          if (!item.organization.trim()) {
+          requireFields(
+            item,
+            ['organization', 'startDate'],
+            ['items', index],
+            context,
+          );
+          if (!item.responsibilities.some((entry) => entry.value.trim())) {
             context.addIssue({
               code: 'custom',
-              path: ['items', index, 'organization'],
+              path: ['items', index, 'responsibilities', 0, 'value'],
               message: messages.required,
             });
           }
         });
       }),
-    skills: z.array(
-      z.object({
-        /** Skill id for chosen suggestions; a local key for custom skills. */
-        id: z.string(),
-        label: z.string(),
-        /** Custom skill: sent as `skill_title` instead of `skill_id`. */
-        isCustom: z.boolean().optional(),
-      }),
-    ),
+    skills: z
+      .array(
+        z.object({
+          /** Skill id for chosen suggestions; a local key for custom skills. */
+          id: z.string(),
+          label: z.string(),
+          /** Custom skill: sent as `skill_title` instead of `skill_id`. */
+          isCustom: z.boolean().optional(),
+        }),
+      )
+      .min(1, messages.skillsRequired),
     research: z
       .object({ enabled: z.boolean(), items: z.array(publication) })
       .superRefine((value, context) => {
         if (!value.enabled) return;
         value.items.forEach((item, index) => {
-          if (!item.title.trim()) {
+          requireFields(
+            item,
+            ['title', 'country', 'year'],
+            ['items', index],
+            context,
+          );
+          const link = requiredUrl.safeParse(item.link);
+          if (!link.success) {
             context.addIssue({
               code: 'custom',
-              path: ['items', index, 'title'],
-              message: messages.required,
+              path: ['items', index, 'link'],
+              message: link.error.issues[0]?.message ?? messages.required,
             });
           }
         });
@@ -163,13 +211,12 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
       .superRefine((value, context) => {
         if (!value.enabled) return;
         value.items.forEach((item, index) => {
-          if (!item.name.trim()) {
-            context.addIssue({
-              code: 'custom',
-              path: ['items', index, 'name'],
-              message: messages.required,
-            });
-          }
+          requireFields(
+            item,
+            ['name', 'location', 'date'],
+            ['items', index],
+            context,
+          );
         });
       }),
   });

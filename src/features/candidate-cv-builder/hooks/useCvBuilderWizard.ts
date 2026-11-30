@@ -2,9 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useRouter } from '@/i18n/navigation';
 import { typedZodResolver } from '@/shared/lib/typed-zod-resolver';
-import { CV_BUILDER_ROUTES, CV_BUILDER_STEPS } from '../constants';
+import { CV_BUILDER_STEPS } from '../constants';
 import type {
   CvBuilderMode,
   CvBuilderRemoteData,
@@ -14,7 +13,7 @@ import { getEmptyCvValues } from '../utils/cv-builder-defaults';
 import { useCvBuilderSchema } from './useCvBuilderSchema';
 import { useSaveCvBuilderStepOne } from './useSaveCvBuilderStepOne';
 import { useSaveCvBuilderStep } from './useSaveCvBuilderStep';
-import { useDeleteCvDraft } from './useDeleteCvDraft';
+import { useUploadCvBuilderCv } from './useUploadCvBuilderCv';
 
 const LAST_STEP = CV_BUILDER_STEPS.length - 1;
 
@@ -26,22 +25,22 @@ function getInitialValues(
   return getEmptyCvValues();
 }
 
-export type CvBuilderModal = 'saved' | 'delete-draft' | 'preview' | null;
+export type CvBuilderModal = 'saved' | 'preview' | null;
 
 // Wizard state: one form for all steps, the current step and the footer actions.
 export function useCvBuilderWizard(
   mode: CvBuilderMode,
   remoteCv: CvBuilderRemoteData | null,
 ) {
-  const router = useRouter();
   const schema = useCvBuilderSchema();
   const saveStepOne = useSaveCvBuilderStepOne();
   const saveStep = useSaveCvBuilderStep();
-  const deleteDraft = useDeleteCvDraft();
+  const uploadCv = useUploadCvBuilderCv();
   const form = useForm<CvBuilderValues>({
     resolver: typedZodResolver(schema),
     defaultValues: getInitialValues(mode, remoteCv),
-    mode: 'onTouched',
+    // Real-time validation: on blur and on every change.
+    mode: 'all',
   });
   const initialCompleted =
     mode === 'edit'
@@ -54,6 +53,7 @@ export function useCvBuilderWizard(
       : 0,
   );
   const [modal, setModal] = useState<CvBuilderModal>(null);
+  const [isCvUploaded, setIsCvUploaded] = useState(false);
   const savedSteps = useRef<Map<number, string> | null>(null);
 
   if (savedSteps.current === null) {
@@ -104,8 +104,20 @@ export function useCvBuilderWizard(
 
     savedSteps.current?.set(stepIndex, currentValues);
     setCompletedCount((count) => Math.max(count, stepIndex + 1));
-    if (stepIndex === LAST_STEP) setModal('preview');
-    else goToStep(stepIndex + 1);
+    if (stepIndex !== LAST_STEP) {
+      goToStep(stepIndex + 1);
+      return;
+    }
+
+    // Last step: store the CV file so applications can use it, then keep the
+    // preview open (the upload hook reports failures in a toast).
+    try {
+      await uploadCv.mutateAsync();
+      setIsCvUploaded(true);
+    } catch {
+      return;
+    }
+    setModal('preview');
   };
 
   return {
@@ -119,20 +131,12 @@ export function useCvBuilderWizard(
     isStepCompleted: (index: number) => index < completedCount,
     goToStep,
     next,
-    isSaving: saveStepOne.isPending || saveStep.isPending,
-    isDeletingDraft: deleteDraft.isPending,
+    isSaving: saveStepOne.isPending || saveStep.isPending || uploadCv.isPending,
+    isCvUploaded,
     prev: () => goToStep(Math.max(0, stepIndex - 1)),
     modal,
     setModal,
     closeModal: () => setModal(null),
-    confirmDeleteDraft: () => {
-      deleteDraft.mutate(undefined, {
-        onSuccess: () => {
-          setModal(null);
-          router.push(CV_BUILDER_ROUTES.root);
-        },
-      });
-    },
   };
 }
 

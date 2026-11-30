@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useController } from 'react-hook-form';
 import { PhoneInputCode } from '@/shared/components/PhoneInputCode';
+import { FieldError } from '@/shared/components/ui/field';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
 import CvTextField from '../fields/CvTextField';
 import CvStepCard from '../wizard/CvStepCard';
@@ -41,6 +42,10 @@ export default function ContactInfoStep() {
             onBlur={phone.field.onBlur}
             error={Boolean(phone.fieldState.error)}
             className="[&_button]:bg-card [&_input]:bg-card"
+          />
+          <FieldError
+            errors={[phone.fieldState.error]}
+            className="mt-1 text-xs"
           />
         </div>
       </div>

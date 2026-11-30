@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Controller } from 'react-hook-form';
+import { FieldError } from '@/shared/components/ui/field';
 import { Input } from '@/shared/components/ui/input';
 import { CV_BUILDER_ICONS, SKILLS_VISIBLE_COUNT } from '../../constants';
 import { useGetSuggestedCvSkills } from '../../hooks/useGetSuggestedCvSkills';
@@ -23,7 +24,7 @@ export default function SkillsStep() {
     <CvStepCard title={t('title')} description={t('description')}>
       <Controller<CvBuilderValues, 'skills'>
         name="skills"
-        render={({ field: { value: selected, onChange } }) => {
+        render={({ field: { value: selected, onChange }, fieldState }) => {
           const selectedIds = selected.map((skill) => skill.id);
           const recommended = skillOptions.filter(
             (skill) => !selectedIds.includes(skill.id),
@@ -169,6 +170,10 @@ export default function SkillsStep() {
                     disabled={!customSkill.trim()}
                   />
                 </div>
+                <FieldError
+                  errors={[fieldState.error]}
+                  className="text-xs"
+                />
               </section>
             </>
           );

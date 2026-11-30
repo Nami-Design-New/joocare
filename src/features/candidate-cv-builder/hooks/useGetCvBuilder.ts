@@ -8,21 +8,25 @@ import { getCvBuilderService } from '../services/cv-builder-service';
 export const cvBuilderQueryKey = (locale: string) =>
   ['candidate-cv-builder', locale] as const;
 
-export function useGetCvBuilder() {
+export function useGetCvBuilder({
+  enabled = true,
+}: { enabled?: boolean } = {}) {
   const locale = useLocale();
   const { data: session, status } = useSession();
   const token = session?.accessToken ?? '';
+  const isEnabled = enabled && Boolean(token);
 
   const query = useQuery({
     queryKey: cvBuilderQueryKey(locale),
     queryFn: () => getCvBuilderService({ locale, token }),
-    enabled: Boolean(token),
+    enabled: isEnabled,
+    // The app turns refetchOnMount off globally; refetch when stale so the
+    // landing shows steps saved in the wizard.
+    refetchOnMount: true,
   });
 
   return {
     ...query,
-    isLoading: status === 'loading' || (Boolean(token) && query.isPending),
+    isLoading: status === 'loading' || (isEnabled && query.isPending),
   };
 }
-
-

@@ -31,8 +31,11 @@ export function useSaveCvBuilderStep() {
       });
     },
     onSuccess: () => {
+      // Mark stale only: the wizard keeps its own form state, and the landing
+      // refetches the CV when it mounts.
       void queryClient.invalidateQueries({
         queryKey: ['candidate-cv-builder', locale],
+        refetchType: 'none',
       });
       toast.success(t('save-success'));
     },

@@ -10,26 +10,21 @@ type CvBuilderFooterProps = {
 
 const buttonClassName = 'h-12.5 w-full font-semibold sm:w-56';
 
-// Wizard actions: Save & Continue Later (or Delete Draft for a draft) / Prev / Next or Preview CV.
+// Wizard actions: Save & Continue Later / Prev / Next or Preview CV.
+// Deleting a draft is only offered on the landing page.
 export default function CvBuilderFooter({ wizard }: CvBuilderFooterProps) {
   const t = useTranslations('candidatePage.buildCv.wizard');
-  const isDraft = wizard.mode === 'draft';
 
   return (
     <footer className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
       <Button
         type="button"
         size="pill"
-        variant={isDraft ? 'destructive' : 'default'}
-        onClick={() => wizard.setModal(isDraft ? 'delete-draft' : 'saved')}
-        disabled={wizard.isSaving || wizard.isDeletingDraft}
-        className={
-          isDraft
-            ? buttonClassName
-            : `${buttonClassName} bg-cv-builder-primary hover:bg-cv-builder-primary/90`
-        }
+        onClick={() => wizard.setModal('saved')}
+        disabled={wizard.isSaving}
+        className={`${buttonClassName} bg-cv-builder-primary hover:bg-cv-builder-primary/90`}
       >
-        {t(isDraft ? 'delete-draft' : 'save-later')}
+        {t('save-later')}
       </Button>
 
       <div className="flex gap-4 sm:gap-7.5">

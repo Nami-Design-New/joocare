@@ -1087,7 +1087,8 @@
         "required": "This field is required",
         "invalid-email": "Enter a valid email address",
         "invalid-url": "Enter a valid link starting with https://",
-        "invalid-gpa": "GPA must be a number between 0 and 4."
+        "invalid-gpa": "GPA must be a number between 0 and 4.",
+        "skills-required": "Select or add at least one skill"
       },
       "save-success": "Personal details saved successfully.",
       "save-errors": {
@@ -1112,7 +1113,6 @@
       "wizard": {
         "steps-label": "CV steps",
         "save-later": "Save & Continue Later",
-        "delete-draft": "Delete Draft",
         "prev": "Prev",
         "next": "Next",
         "preview-cv": "Preview CV",

@@ -25,6 +25,8 @@ type CvViewModalProps = {
   onEdit: () => void;
   /** Where "Apply" goes: the job being applied to, or the jobs list. */
   applyHref?: string;
+  /** The CV file was already stored (wizard last step), so "Apply" only navigates. */
+  isUploaded?: boolean;
 };
 
 const actionClassName = 'h-9.5 gap-2 rounded-full px-6 text-sm font-normal';
@@ -35,6 +37,7 @@ export default function CvViewModal({
   onOpenChange,
   onEdit,
   applyHref = '/candidate/build-cv',
+  isUploaded = false,
 }: CvViewModalProps) {
   const t = useTranslations('candidatePage.buildCv.view');
   const router = useRouter();
@@ -43,7 +46,7 @@ export default function CvViewModal({
 
   const apply = async () => {
     try {
-      await uploadCv.mutateAsync();
+      if (!isUploaded) await uploadCv.mutateAsync();
       onOpenChange(false);
       router.push(applyHref);
     } catch {

@@ -8,6 +8,7 @@ import { Skeleton } from '@/shared/components/ui/skeleton';
 import { CV_BUILDER_ROUTES, CV_BUILDER_STEPS } from '../../constants';
 import { useGetCvBuilder } from '../../hooks/useGetCvBuilder';
 import { useCvBuilderState } from '../../hooks/useCvBuilderState';
+import { useHasBuiltCv } from '../../hooks/useHasBuiltCv';
 import type { CvBuilderState } from '../../types/cv-builder.types';
 import CvViewModal from '../view/CvViewModal';
 import CvBuilderHero from './CvBuilderHero';
@@ -22,14 +23,17 @@ export default function CvBuilderPage({
 }: CvBuilderPageProps) {
   const t = useTranslations('candidatePage.buildCv');
   const router = useRouter();
-  const remoteCv = useGetCvBuilder();
-  const cv = useCvBuilderState(remoteCv.data?.state ?? initialState);
+  const builtCv = useHasBuiltCv();
+  const remoteCv = useGetCvBuilder({ enabled: builtCv.hasBuiltCv });
+  // Ignore cached CV data once the profile says there is no built CV.
+  const data = builtCv.hasBuiltCv ? remoteCv.data : undefined;
+  const cv = useCvBuilderState(data?.state ?? initialState);
 
-  if (remoteCv.isLoading) {
+  if (builtCv.isLoading || remoteCv.isLoading) {
     return <Skeleton className="h-80 w-full rounded-2xl" />;
   }
 
-  if (remoteCv.isError) {
+  if (builtCv.hasBuiltCv && remoteCv.isError) {
     return (
       <section className="flex min-h-80 flex-col items-center justify-center gap-4 rounded-2xl bg-card p-6 text-center shadow-card">
         <p className="text-sm text-destructive">{t('load-error')}</p>
@@ -40,7 +44,6 @@ export default function CvBuilderPage({
     );
   }
 
-  const data = remoteCv.data;
   const summary = data?.summary ?? {
     lastSavedAt: '',
     completedSteps: 0,

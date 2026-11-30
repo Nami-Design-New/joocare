@@ -118,8 +118,11 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
             experiences: values.experience.items
               .filter((item) => text(item.organization))
               .map((item) => ({
-                title: text(item.otherJobTitle) || item.jobTitle,
-                job_title_id: toId(item.jobTitle),
+                // Job title and employment type are optional in the backend.
+                ...(text(item.otherJobTitle) || item.jobTitle
+                  ? { title: text(item.otherJobTitle) || item.jobTitle }
+                  : {}),
+                ...(item.jobTitle ? { job_title_id: toId(item.jobTitle) } : {}),
                 company: text(item.organization),
                 ...(date(item.startDate)
                   ? { start_date: date(item.startDate) }
@@ -130,7 +133,9 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
                     ? { end_date: date(item.endDate) }
                     : {}),
                 is_current: item.currentlyWorking,
-                employment_type_id: toId(item.employmentType),
+                ...(item.employmentType
+                  ? { employment_type_id: toId(item.employmentType) }
+                  : {}),
                 responsibilities: item.responsibilities
                   .filter((entry) => text(entry.value))
                   .map((entry) => ({ responsibility: text(entry.value) })),
