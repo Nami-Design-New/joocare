@@ -20,7 +20,7 @@ export default function CvBuilderFooter({ wizard }: CvBuilderFooterProps) {
       <Button
         type="button"
         size="pill"
-        onClick={() => wizard.setModal('saved')}
+        onClick={() => void wizard.saveForLater()}
         disabled={wizard.isSaving}
         className={`${buttonClassName} bg-cv-builder-primary hover:bg-cv-builder-primary/90`}
       >

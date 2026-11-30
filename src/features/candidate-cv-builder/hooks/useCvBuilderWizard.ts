@@ -71,20 +71,18 @@ export function useCvBuilderWizard(
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const next = async () => {
+  // Validates and saves the current step (skipped when it is unchanged since
+  // the last save). Returns false when the step is invalid or the save failed.
+  const saveCurrentStep = async () => {
     const step = CV_BUILDER_STEPS[stepIndex];
     const currentValues = JSON.stringify(form.getValues(step.key));
-    if (savedSteps.current?.get(stepIndex) === currentValues) {
-      if (stepIndex === LAST_STEP) setModal('preview');
-      else goToStep(stepIndex + 1);
-      return;
-    }
+    if (savedSteps.current?.get(stepIndex) === currentValues) return true;
 
     // Array form: the error update then reaches every nested field of the step.
     const isValid = await form.trigger([step.key], {
       shouldFocus: true,
     });
-    if (!isValid) return;
+    if (!isValid) return false;
 
     try {
       if (stepIndex === 0) {
@@ -101,16 +99,26 @@ export function useCvBuilderWizard(
         });
       }
     } catch {
-      return;
+      return false;
     }
 
     savedSteps.current?.set(stepIndex, currentValues);
     setCompletedCount((count) => Math.max(count, stepIndex + 1));
     // The CV changed, so the stored PDF has to be generated again.
     setIsCvUploaded(false);
+    return true;
+  };
+
+  const next = async () => {
+    if (!(await saveCurrentStep())) return;
     // Last step: the preview opens and stores itself as the CV PDF.
     if (stepIndex === LAST_STEP) setModal('preview');
     else goToStep(stepIndex + 1);
+  };
+
+  // "Save & Continue Later": save the current step, then confirm and leave.
+  const saveForLater = async () => {
+    if (await saveCurrentStep()) setModal('saved');
   };
 
   return {
@@ -124,6 +132,7 @@ export function useCvBuilderWizard(
     isStepCompleted: (index: number) => index < completedCount,
     goToStep,
     next,
+    saveForLater,
     isSaving: saveStepOne.isPending || saveStep.isPending,
     isCvUploaded,
     markCvUploaded: () => setIsCvUploaded(true),
