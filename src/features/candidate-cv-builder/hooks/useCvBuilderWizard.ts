@@ -38,7 +38,7 @@ export function useCvBuilderWizard(
   const form = useForm<CvBuilderValues>({
     resolver: typedZodResolver(schema),
     defaultValues: getInitialValues(mode, remoteCv),
-    // Real-time validation: on blur and on every change.
+    // Real-time validation: on blur and on every change
     mode: 'all',
   });
   const initialCompleted =
