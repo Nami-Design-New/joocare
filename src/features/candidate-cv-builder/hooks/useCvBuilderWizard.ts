@@ -13,7 +13,6 @@ import { getEmptyCvValues } from '../utils/cv-builder-defaults';
 import { useCvBuilderSchema } from './useCvBuilderSchema';
 import { useSaveCvBuilderStepOne } from './useSaveCvBuilderStepOne';
 import { useSaveCvBuilderStep } from './useSaveCvBuilderStep';
-import { useUploadCvBuilderCv } from './useUploadCvBuilderCv';
 
 const LAST_STEP = CV_BUILDER_STEPS.length - 1;
 
@@ -35,7 +34,6 @@ export function useCvBuilderWizard(
   const schema = useCvBuilderSchema();
   const saveStepOne = useSaveCvBuilderStepOne();
   const saveStep = useSaveCvBuilderStep();
-  const uploadCv = useUploadCvBuilderCv();
   const form = useForm<CvBuilderValues>({
     resolver: typedZodResolver(schema),
     defaultValues: getInitialValues(mode, remoteCv),
@@ -55,6 +53,9 @@ export function useCvBuilderWizard(
   const [modal, setModal] = useState<CvBuilderModal>(null);
   const [isCvUploaded, setIsCvUploaded] = useState(false);
   const savedSteps = useRef<Map<number, string> | null>(null);
+  // Photo the server already has (a full URL from `GET cv`). Only a new upload
+  // (a stored `images/...` path) is sent with step one.
+  const savedPhoto = useRef(form.getValues('personal.photo'));
 
   if (savedSteps.current === null) {
     savedSteps.current = new Map(
@@ -87,11 +88,12 @@ export function useCvBuilderWizard(
 
     try {
       if (stepIndex === 0) {
+        const personal = form.getValues('personal');
         await saveStepOne.mutateAsync({
-          personal: form.getValues('personal'),
-          photoChanged: form.getFieldState('personal.photo', form.formState)
-            .isDirty,
+          personal,
+          photoChanged: personal.photo !== savedPhoto.current,
         });
+        savedPhoto.current = personal.photo;
       } else {
         await saveStep.mutateAsync({
           step: stepIndex + 1,
@@ -104,20 +106,11 @@ export function useCvBuilderWizard(
 
     savedSteps.current?.set(stepIndex, currentValues);
     setCompletedCount((count) => Math.max(count, stepIndex + 1));
-    if (stepIndex !== LAST_STEP) {
-      goToStep(stepIndex + 1);
-      return;
-    }
-
-    // Last step: store the CV file so applications can use it, then keep the
-    // preview open (the upload hook reports failures in a toast).
-    try {
-      await uploadCv.mutateAsync();
-      setIsCvUploaded(true);
-    } catch {
-      return;
-    }
-    setModal('preview');
+    // The CV changed, so the stored PDF has to be generated again.
+    setIsCvUploaded(false);
+    // Last step: the preview opens and stores itself as the CV PDF.
+    if (stepIndex === LAST_STEP) setModal('preview');
+    else goToStep(stepIndex + 1);
   };
 
   return {
@@ -131,8 +124,9 @@ export function useCvBuilderWizard(
     isStepCompleted: (index: number) => index < completedCount,
     goToStep,
     next,
-    isSaving: saveStepOne.isPending || saveStep.isPending || uploadCv.isPending,
+    isSaving: saveStepOne.isPending || saveStep.isPending,
     isCvUploaded,
+    markCvUploaded: () => setIsCvUploaded(true),
     prev: () => goToStep(Math.max(0, stepIndex - 1)),
     modal,
     setModal,

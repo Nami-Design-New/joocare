@@ -1294,7 +1294,8 @@
         "edit": "Edit",
         "apply": "Apply",
         "applying": "Saving your CV...",
-        "apply-error": "We couldn't save your CV. Please try again."
+        "apply-error": "We couldn't save your CV. Please try again.",
+        "download-error": "Could not create the CV PDF. Please try again."
       },
       "document": {
         "present": "Present",

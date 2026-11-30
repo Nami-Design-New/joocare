@@ -55,10 +55,6 @@ export const CV_BUILDER_ICONS = {
   watermark: '/assets/build-cv/cv-watermark.svg',
 } as const;
 
-// Design-only: "Download CV" returns this sample until the API generates the CV PDF.
-export const CV_BUILDER_SAMPLE_CV_URL =
-  '/assets/company-projects/sample-cv.pdf';
-
 // Design-only data until the CV builder API is ready (not translated).
 export const CV_BUILDER_PREVIEW_SUMMARY: CvBuilderSummary = {
   lastSavedAt: '18 Sep 2026',

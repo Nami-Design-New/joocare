@@ -5,26 +5,18 @@ import { useSession } from 'next-auth/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { storeUploadedFile } from '@/shared/services/store-uploaded-file-service';
-import { CV_BUILDER_SAMPLE_CV_URL } from '../constants';
 import { uploadCvBuilderCvService } from '../services/cv-builder-service';
+import { createCvPdf } from '../utils/cv-pdf';
 import { cvBuilderQueryKey } from './useGetCvBuilder';
 
-// The preview has no generated file yet, so the sample CV stands in for it:
-// store it under `images/...` first, then register that path on the CV.
-async function storeCvFile(locale: string) {
-  const response = await fetch(CV_BUILDER_SAMPLE_CV_URL);
-  if (!response.ok) throw new Error();
+type UploadCvBuilderCvVariables = {
+  /** The rendered CV preview; it is turned into the PDF that gets stored. */
+  element: HTMLElement;
+  fileName: string;
+};
 
-  const blob = await response.blob();
-  const file = new File([blob], 'cv.pdf', {
-    type: blob.type || 'application/pdf',
-  });
-  const stored = await storeUploadedFile({ file, locale });
-
-  return stored.path;
-}
-
-// "Apply" in the CV preview: persist the CV file so applications can use it.
+// Stores the CV shown in the preview as a PDF (under `images/...`), then
+// registers that path on the CV so applications can use it.
 export function useUploadCvBuilderCv() {
   const locale = useLocale();
   const t = useTranslations('candidatePage.buildCv');
@@ -32,14 +24,16 @@ export function useUploadCvBuilderCv() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async ({ element, fileName }: UploadCvBuilderCvVariables) => {
       const token = session?.accessToken;
 
       if (!token) throw new Error(t('save-errors.session-expired'));
 
-      const cvPath = await storeCvFile(locale);
+      const pdf = await createCvPdf(element);
+      const file = new File([pdf], fileName, { type: 'application/pdf' });
+      const stored = await storeUploadedFile({ file, locale });
 
-      return uploadCvBuilderCvService({ locale, token, cvPath });
+      return uploadCvBuilderCvService({ locale, token, cvPath: stored.path });
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({

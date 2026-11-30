@@ -3,6 +3,8 @@
 import { CheckCheck, FileDown, PencilLine, X } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/shared/components/ui/button';
 import {
@@ -12,11 +14,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
-import { downloadFile } from '@/shared/lib/download-file';
-import { CV_BUILDER_ICONS, CV_BUILDER_SAMPLE_CV_URL } from '../../constants';
+import { CV_BUILDER_ICONS } from '../../constants';
 import { useCvDocument } from '../../hooks/useCvDocument';
 import { useUploadCvBuilderCv } from '../../hooks/useUploadCvBuilderCv';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
+import { createCvPdf, downloadBlob } from '../../utils/cv-pdf';
 import CandidateCvDocument from '../document/CandidateCvDocument';
 
 type CvViewModalProps = {
@@ -25,32 +27,76 @@ type CvViewModalProps = {
   onEdit: () => void;
   /** Where "Apply" goes: the job being applied to, or the jobs list. */
   applyHref?: string;
-  /** The CV file was already stored (wizard last step), so "Apply" only navigates. */
+  /** The CV file was already stored, so "Apply" only navigates. */
   isUploaded?: boolean;
+  /** Store this preview as the CV PDF as soon as it opens (wizard last step). */
+  uploadOnOpen?: boolean;
+  onUploaded?: () => void;
 };
 
 const actionClassName = 'h-9.5 gap-2 rounded-full px-6 text-sm font-normal';
 
 // Candidate's own CV view, mounted while open (shared CV document + Download / Edit / Apply).
+// The PDF that is downloaded and stored is generated from this preview.
 export default function CvViewModal({
   values,
   onOpenChange,
   onEdit,
   applyHref = '/candidate/build-cv',
   isUploaded = false,
+  uploadOnOpen = false,
+  onUploaded,
 }: CvViewModalProps) {
   const t = useTranslations('candidatePage.buildCv.view');
   const router = useRouter();
   const cv = useCvDocument(values);
   const uploadCv = useUploadCvBuilderCv();
+  const [isDownloading, setIsDownloading] = useState(false);
+  const documentRef = useRef<HTMLDivElement>(null);
+  const uploadStarted = useRef(false);
+  const fileName = `${cv.name || 'cv'}.pdf`;
+  const hasUploaded = isUploaded || uploadCv.isSuccess;
+
+  const upload = async (element: HTMLElement) => {
+    await uploadCv.mutateAsync({ element, fileName });
+    onUploaded?.();
+  };
+
+  // The dialog renders its content in a portal after this component mounts, so
+  // the automatic upload starts when the CV element is attached (once per opening).
+  const attachDocument = (element: HTMLDivElement | null) => {
+    documentRef.current = element;
+    if (!element || !uploadOnOpen || isUploaded || uploadStarted.current) {
+      return;
+    }
+    uploadStarted.current = true;
+    upload(element).catch(() => {
+      // The mutation reports the failure in a toast.
+    });
+  };
 
   const apply = async () => {
     try {
-      if (!isUploaded) await uploadCv.mutateAsync();
+      if (!hasUploaded) {
+        if (!documentRef.current) return;
+        await upload(documentRef.current);
+      }
       onOpenChange(false);
       router.push(applyHref);
     } catch {
       // The mutation reports the failure in a toast.
+    }
+  };
+
+  const download = async () => {
+    if (!documentRef.current) return;
+    setIsDownloading(true);
+    try {
+      downloadBlob(await createCvPdf(documentRef.current), fileName);
+    } catch {
+      toast.error(t('download-error'));
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -85,14 +131,16 @@ export default function CvViewModal({
             </div>
           </DialogHeader>
 
-          <CandidateCvDocument cv={cv} />
+          {/* This element is what the downloaded / stored PDF is made from. */}
+          <div ref={attachDocument}>
+            <CandidateCvDocument cv={cv} />
+          </div>
 
           <div className="flex flex-wrap justify-center gap-3">
             <Button
               type="button"
-              onClick={() =>
-                downloadFile(CV_BUILDER_SAMPLE_CV_URL, `${cv.name}.pdf`)
-              }
+              onClick={() => void download()}
+              disabled={isDownloading}
               className={`${actionClassName} bg-cv-builder-primary hover:bg-cv-builder-primary/90`}
             >
               <FileDown aria-hidden className="size-4" strokeWidth={1.5} />
