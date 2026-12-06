@@ -29,6 +29,9 @@ import {
 import 'ckeditor5/ckeditor5.css';
 import { useTranslations } from 'next-intl';
 
+// Header is `sticky top-0 h-19` (4.75rem): the sticky toolbar stops below it.
+const HEADER_HEIGHT_PX = 76;
+
 interface CustomEditorProps {
   value: string;
   onChange: (value: string) => void;
@@ -45,6 +48,7 @@ export default function CustomEditor({ value, onChange }: CustomEditorProps) {
       }}
       config={{
         licenseKey: 'GPL',
+        ui: { viewportOffset: { top: HEADER_HEIGHT_PX } },
         plugins: [
           Essentials,
           Paragraph,
