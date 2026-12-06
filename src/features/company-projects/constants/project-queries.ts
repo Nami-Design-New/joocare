@@ -39,6 +39,13 @@ export const PROJECT_QUERY_PREFIXES = [
   [PROJECT_OPTIONS_QUERY_KEY],
 ];
 
+// A new project only changes the projects list and the picker options. The
+// detail and candidates of other projects stay valid, so they are not refetched.
+export const PROJECT_CREATE_QUERY_PREFIXES = [
+  ['company-projects'],
+  [PROJECT_OPTIONS_QUERY_KEY],
+];
+
 // The app turns refetchOnMount off globally; these refetch on mount only when
 // stale, so a list opened after a change shows fresh data.
 export const REFETCH_STALE_ON_MOUNT = { refetchOnMount: true } as const;

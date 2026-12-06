@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { PROJECT_QUERY_PREFIXES } from '../constants/project-queries';
+import { PROJECT_CREATE_QUERY_PREFIXES } from '../constants/project-queries';
 import { createProject } from '../services/projects-service';
 import { useProjectRequestOptions } from './useProjectRequestOptions';
 
@@ -17,7 +17,7 @@ export function useCreateProject() {
       createProject(payload, { token, locale }),
     onSuccess: async () => {
       await Promise.all(
-        PROJECT_QUERY_PREFIXES.map((queryKey) =>
+        PROJECT_CREATE_QUERY_PREFIXES.map((queryKey) =>
           queryClient.invalidateQueries({ queryKey }),
         ),
       );
