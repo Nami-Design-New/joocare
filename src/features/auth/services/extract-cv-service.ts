@@ -1,8 +1,12 @@
 import { apiFetch } from '@/shared/lib/fetch-manager';
 import { getUserApiUrl } from '@/shared/lib/api-endpoints';
+import type { ExtractedCvData } from '../types/extract-cv.types';
 
-export const extractCvService = async (cvPath: string, locale: string) => {
-  const { ok, data, message } = await apiFetch(
+export const extractCvService = async (
+  cvPath: string,
+  locale: string,
+): Promise<ExtractedCvData | null> => {
+  const { ok, data, message } = await apiFetch<ExtractedCvData>(
     `${getUserApiUrl()}/extract-cv`,
     {
       method: 'POST',
@@ -14,5 +18,5 @@ export const extractCvService = async (cvPath: string, locale: string) => {
 
   if (!ok) throw new Error(message || 'Failed to extract CV data.');
 
-  return data;
+  return data?.data ?? null;
 };

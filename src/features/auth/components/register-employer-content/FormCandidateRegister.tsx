@@ -14,7 +14,16 @@ import { PhoneInputCode } from '@/shared/components/PhoneInputCode';
 import useGetJobTitles from '@/shared/hooks/useGetJobTitles';
 import { useEffect, useState } from 'react';
 import { parsePhoneNumber } from 'react-phone-number-input';
+import { OTHER_JOB_TITLE_VALUE } from '../../constants';
 import { useExtractCv } from '../../hooks/useExtractCv';
+import type {
+  CvAutofillOptionLabels,
+  ExtractedCvData,
+} from '../../types/extract-cv.types';
+import {
+  getCvAutofillValues,
+  withExtractedOption,
+} from '../../utils/cv-autofill';
 import { useRegisterCandidate } from '../../hooks/useRegisterCandidate';
 import {
   createRegisterCandidateSchema,
@@ -25,7 +34,6 @@ import useGetCountries from '@/shared/hooks/useGetCountries';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import { FilepondUpload } from '@/shared/components/FilepondUpload';
 
-const OTHER_JOB_TITLE_VALUE = '__other__';
 const CV_ACCEPTED_FILE_TYPES = [
   'application/pdf',
   'application/msword',
@@ -38,6 +46,9 @@ const FormCandidateRegister = () => {
   const [countrySearchCurrent, setCountrySearchCurrent] = useState('');
   const [countrySearch, setCountrySearch] = useState('');
   const [jobTitleSearch, setJobTitleSearch] = useState('');
+  const [cvOptionLabels, setCvOptionLabels] = useState<CvAutofillOptionLabels>(
+    {},
+  );
   const {
     jobTitles,
     isLoading,
@@ -64,6 +75,7 @@ const FormCandidateRegister = () => {
     control,
     handleSubmit,
     setValue,
+    getValues,
     setError,
     clearErrors,
     formState: { errors },
@@ -119,16 +131,36 @@ const FormCandidateRegister = () => {
   const isOtherJobTitle = selectedJobTitle === OTHER_JOB_TITLE_VALUE;
   const jobTitleOptions = [
     { label: t('authPage.common.other'), value: OTHER_JOB_TITLE_VALUE },
-    ...jobTitles.map((jt) => ({
-      label: jt.title,
-      value: String(jt.id),
-    })),
+    ...withExtractedOption(
+      jobTitles.map((jt) => ({ label: jt.title, value: String(jt.id) })),
+      cvOptionLabels.jobTitle,
+    ),
   ];
   const { mutate: submitRegister, isPending } = useRegisterCandidate(() =>
     setIsModalOpen(true),
   );
 
-  const { mutate: extractCv } = useExtractCv();
+  const handleCvExtracted = (data: ExtractedCvData) => {
+    const { values, optionLabels } = getCvAutofillValues(data, {
+      fullName: getValues('fullName'),
+      email: getValues('email'),
+      phoneNumber: getValues('phoneNumber'),
+      jobTitle: getValues('jobTitle'),
+      otherJobTitle: getValues('otherJobTitle'),
+      country: getValues('country'),
+      city: getValues('city'),
+    });
+
+    setCvOptionLabels((prev) => ({ ...prev, ...optionLabels }));
+    Object.entries(values).forEach(([field, value]) =>
+      setValue(field as keyof typeof values, value, {
+        shouldValidate: true,
+        shouldDirty: true,
+      }),
+    );
+  };
+
+  const { mutate: extractCv } = useExtractCv(handleCvExtracted);
 
   useEffect(() => {
     if (confirmRegisterValue) {
@@ -303,10 +335,13 @@ const FormCandidateRegister = () => {
                   id="country"
                   placeholder={t('authPage.common.country-lower')}
                   {...field}
-                  options={currentCountries.map((c) => ({
-                    label: c.name,
-                    value: String(c.id),
-                  }))}
+                  options={withExtractedOption(
+                    currentCountries.map((c) => ({
+                      label: c.name,
+                      value: String(c.id),
+                    })),
+                    cvOptionLabels.country,
+                  )}
                   error={errors.country?.message}
                   onReachEnd={() => currentCountryFetchNextPage()}
                   hasNextPage={!!currentCountryHasNextPage}
@@ -324,10 +359,13 @@ const FormCandidateRegister = () => {
                   placeholder={t('authPage.common.city-lower')}
                   {...field}
                   error={errors.city?.message}
-                  options={cities.map((c) => ({
-                    label: c.name,
-                    value: String(c.id),
-                  }))}
+                  options={withExtractedOption(
+                    cities.map((c) => ({
+                      label: c.name,
+                      value: String(c.id),
+                    })),
+                    cvOptionLabels.city,
+                  )}
                   disabled={!countryId}
                   onReachEnd={() => cityFetchNextPage()}
                   hasNextPage={!!cityHasNextPage}
