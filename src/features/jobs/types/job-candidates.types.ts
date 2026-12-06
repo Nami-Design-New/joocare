@@ -27,8 +27,8 @@ export type ApiApplicationCandidate = {
   cv: string | null;
   created_at: string;
   updated_at: string;
-  // Not returned yet: they wait on the pipeline API (names may change).
-  ai_match_score?: number | null;
+  ai_score?: number | null;
+  // Not returned yet: they wait on the pipeline API.
   is_starred?: boolean;
   apply_by?: string | null;
 };

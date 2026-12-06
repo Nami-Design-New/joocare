@@ -76,7 +76,7 @@ function mapPipelineCandidate(
     location: user.country?.name ?? null,
     appliedAt: candidate.created_at,
     cvUrl: candidate.cv,
-    aiMatchScore: candidate.ai_match_score ?? null,
+    aiMatchScore: candidate.ai_score ?? null,
     isStarred: candidate.is_starred ?? false,
     addedBy: candidate.apply_by ?? null,
     assessments: (user.assessments ?? []).map(mapApiCandidateAssessment),
