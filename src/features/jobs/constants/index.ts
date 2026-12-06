@@ -59,8 +59,10 @@ export const ASSESSMENT_STATUS_FILTERS = [
   'under_review',
 ] as const;
 
-export const AI_MATCH_ORDERS = ['newest', 'oldest'] as const;
 export const AI_MATCH_LICENSES = ['valid', 'none'] as const;
+// Value the ai-match endpoint accepts for each license option.
+export const AI_MATCH_LICENSE_PARAMS = { valid: 'yes', none: 'no' } as const;
+export const AI_MATCH_QUERY_KEY = 'ai-talent-match';
 
 // Recommended skills shown per "show more" click (matches the Figma row count).
 export const RECOMMENDED_SKILLS_STEP = 11;

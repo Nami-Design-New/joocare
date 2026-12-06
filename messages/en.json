@@ -2843,14 +2843,9 @@
       },
       "ai-match": {
         "search-placeholder": "Search name...",
-        "order": "Application Order",
         "location": "Current Location",
         "license": "License Status",
         "reset": "Reset Filters",
-        "orders": {
-          "newest": "Newest",
-          "oldest": "Oldest"
-        },
         "licenses": {
           "valid": "With Medical License",
           "none": "Without Medical License"

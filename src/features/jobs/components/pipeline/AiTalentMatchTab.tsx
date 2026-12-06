@@ -6,13 +6,15 @@ import CandidateProjectModals from '@/features/company-projects/components/Modal
 import { useCandidateProjectActions } from '@/features/company-projects/hooks/useCandidateProjectActions';
 import TalentCandidatesTable from '@/features/company-talent-database/components/TalentCandidatesTable';
 import type { TalentCandidate } from '@/features/company-talent-database/types/talent-database.types';
-import { getTalentProfileHref } from '@/features/company-talent-database/utils/candidate-profile';
+import { getCandidateProfileHref } from '@/features/company-projects/utils/candidate-profile-href';
 import { useRouter } from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
 import { CustomPagination } from '@/shared/components/CustomPagination';
 import EmptyDataState from '@/shared/components/EmptyDataState';
+import { Button } from '@/shared/components/ui/button';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import CvFileModal from '@/shared/components/modals/CvFileModal';
-import { AI_TALENT_MATCH_PAGE_SIZE } from '../../constants';
-import { useAiTalentMatchPreview } from '../../hooks/useAiTalentMatchPreview';
+import { useAiTalentMatch } from '../../hooks/useAiTalentMatch';
 import AiTalentMatchFilters from './AiTalentMatchFilters';
 import JobCandidatesTabs from './JobCandidatesTabs';
 
@@ -21,8 +23,9 @@ type AiTalentMatchTabProps = {
 };
 
 export default function AiTalentMatchTab({ jobId }: AiTalentMatchTabProps) {
+  const t = useTranslations('companyPage.candidates.pipeline');
   const router = useRouter();
-  const aiMatch = useAiTalentMatchPreview();
+  const aiMatch = useAiTalentMatch(jobId);
   const projectActions = useCandidateProjectActions();
   const [cvCandidate, setCvCandidate] = useState<TalentCandidate | null>(null);
 
@@ -32,13 +35,30 @@ export default function AiTalentMatchTab({ jobId }: AiTalentMatchTabProps) {
         <JobCandidatesTabs jobId={jobId} activeTab="ai-match" />
         <AiTalentMatchFilters aiMatch={aiMatch} />
       </div>
-      {aiMatch.candidates.length ? (
+      {aiMatch.isLoading ? (
+        <div className="flex flex-col gap-3 rounded-2xl bg-card p-3" aria-busy>
+          {Array.from({ length: 5 }, (_, index) => (
+            <Skeleton key={index} className="h-20 w-full rounded-xl" />
+          ))}
+        </div>
+      ) : aiMatch.isError ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-4 rounded-2xl bg-card p-6 text-center sm:p-10"
+        >
+          <p className="text-destructive">{t('load-error')}</p>
+          <Button variant="outline" onClick={() => aiMatch.refetch()}>
+            {t('retry')}
+          </Button>
+        </div>
+      ) : aiMatch.candidates.length ? (
         <>
           <TalentCandidatesTable
             candidates={aiMatch.candidates}
-            pageOffset={(aiMatch.page - 1) * AI_TALENT_MATCH_PAGE_SIZE}
+            onTogglePin={aiMatch.togglePin}
+            pageOffset={(aiMatch.page - 1) * aiMatch.pageSize}
             getProfileHref={(candidate) =>
-              getTalentProfileHref(candidate.id, String(jobId))
+              getCandidateProfileHref(candidate.id)
             }
             onViewCv={setCvCandidate}
             onMessage={(candidate) =>
@@ -52,7 +72,7 @@ export default function AiTalentMatchTab({ jobId }: AiTalentMatchTabProps) {
           />
           <CustomPagination
             totalItems={aiMatch.total}
-            pageSize={AI_TALENT_MATCH_PAGE_SIZE}
+            pageSize={aiMatch.pageSize}
             currentPage={aiMatch.page}
             onPageChange={aiMatch.setPage}
             statusPosition="start"

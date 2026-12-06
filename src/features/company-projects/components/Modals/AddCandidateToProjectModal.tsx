@@ -161,7 +161,6 @@ export default function AddCandidateToProjectModal({
                       {project.name}
                     </span>
                     <span className="text-sm text-muted-foreground">
-                      {/* `#`: project candidate counts have no API yet. */}
                       {t('candidates-count', {
                         count: project.candidateCount ?? '#',
                       })}

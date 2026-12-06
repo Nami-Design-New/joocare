@@ -196,8 +196,7 @@ export async function createProject(
   return String(data.data.id);
 }
 
-// Projects for the "Add to project" picker (`projects-list`: id + name).
-// Candidate counts have no API yet.
+// Projects for the "Add to project" picker (`projects-list`: id, name, users_count).
 export async function getProjectOptions(
   search: string,
   page: number,
@@ -211,7 +210,7 @@ export async function getProjectOptions(
   });
   if (search.trim()) params.set('search', search.trim());
   const { ok, data, message } = await apiFetch<
-    Pick<ProjectApiItem, 'id' | 'name'>[]
+    (Pick<ProjectApiItem, 'id' | 'name'> & { users_count?: number | null })[]
   >(`${getCompanyApiUrl()}/projects-list?${params.toString()}`, {
     token,
     locale,
@@ -223,7 +222,7 @@ export async function getProjectOptions(
     data: (data?.data ?? []).map((project) => ({
       id: String(project.id),
       name: project.name,
-      candidateCount: null,
+      candidateCount: project.users_count ?? null,
     })),
     // useInfiniteLookup reads the next page from a full URL.
     next_page_url: meta.nextPage

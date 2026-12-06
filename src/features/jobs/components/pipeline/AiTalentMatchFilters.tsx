@@ -1,15 +1,16 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { COUNTRIES } from '@/features/company-talent-database/constants/talent-filters';
 import SearchInput from '@/shared/components/SearchInput';
+import useGetCountries from '@/shared/hooks/useGetCountries';
 import { SelectInputField } from '@/shared/components/SelectInputField';
 import { Button } from '@/shared/components/ui/button';
-import { AI_MATCH_LICENSES, AI_MATCH_ORDERS } from '../../constants';
-import type { AiTalentMatchPreview } from '../../hooks/useAiTalentMatchPreview';
+import { AI_MATCH_LICENSES } from '../../constants';
+import type { AiTalentMatchState } from '../../hooks/useAiTalentMatch';
 
 type AiTalentMatchFiltersProps = {
-  aiMatch: AiTalentMatchPreview;
+  aiMatch: AiTalentMatchState;
 };
 
 const SELECT_CLASS = 'bg-card h-13 border-0';
@@ -18,37 +19,32 @@ export default function AiTalentMatchFilters({
   aiMatch,
 }: AiTalentMatchFiltersProps) {
   const t = useTranslations('companyPage.candidates.ai-match');
-  const tOptions = useTranslations('companyPage.talent-database.options');
+  const [countrySearch, setCountrySearch] = useState('');
+  const { countries, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useGetCountries(countrySearch);
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_auto]">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
       <SearchInput
-        value={aiMatch.search}
-        onChange={(event) => aiMatch.setSearch(event.target.value)}
+        value={aiMatch.searchInput}
+        onChange={(event) => aiMatch.setSearchInput(event.target.value)}
         placeholder={t('search-placeholder')}
         iconClassName="size-4.5"
         className="ps-11"
       />
       <SelectInputField
-        id="ai-match-order"
-        aria-label={t('order')}
-        placeholder={t('order')}
-        options={AI_MATCH_ORDERS.map((order) => ({
-          value: order,
-          label: t(`orders.${order}`),
-        }))}
-        value={aiMatch.filters.order}
-        onChange={(value) => aiMatch.setFilter('order', value)}
-        className={SELECT_CLASS}
-      />
-      <SelectInputField
         id="ai-match-country"
         aria-label={t('location')}
         placeholder={t('location')}
-        options={COUNTRIES.map((country) => ({
-          value: country,
-          label: tOptions(country),
+        withSearchInput
+        onSearchChange={setCountrySearch}
+        options={countries.map((country) => ({
+          value: String(country.id),
+          label: country.name,
         }))}
+        onReachEnd={() => fetchNextPage()}
+        hasNextPage={!!hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
         value={aiMatch.filters.country}
         onChange={(value) => aiMatch.setFilter('country', value)}
         className={SELECT_CLASS}

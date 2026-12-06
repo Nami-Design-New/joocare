@@ -2,6 +2,7 @@ import type {
   ApiCandidateAssessment,
   CandidateAssessment,
 } from '@/features/company-assessments/types/candidate-assessment.types';
+import type { TalentCandidate } from '@/features/company-talent-database/types/talent-database.types';
 import type { JOB_CANDIDATES_TABS, PIPELINE_FILTER_KEYS } from '../constants';
 
 export type JobCandidatesTab = (typeof JOB_CANDIDATES_TABS)[number];
@@ -63,9 +64,30 @@ export type PipelineCandidatesPage = {
   lastPage: number;
 };
 
+// URL keys of the AI Talent Match filters (values are the select values).
 export type AiTalentMatchFilters = {
   search: string;
-  order: string;
   country: string;
   license: string;
+};
+
+export type ApiAiMatchCandidate = {
+  application_id: number;
+  user: {
+    id: number;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    phone_code: string | null;
+    nationality: string | null;
+    is_pinned: boolean;
+  };
+  cv: string | null;
+  ai_score: number | null;
+};
+
+export type AiTalentMatchPage = {
+  candidates: TalentCandidate[];
+  total: number;
+  perPage: number;
 };
