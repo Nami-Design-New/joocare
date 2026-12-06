@@ -1,6 +1,7 @@
 import type { CompanyRole } from './role.types';
 
 export type CompanyRoleKey =
+  | 'super_admin'
   | 'recruitment_manager'
   | 'recruiter'
   | 'branding_specialist'

@@ -8,6 +8,11 @@ const DASHBOARD = '/company/dashboard';
 // Page and action access per company admin role, from the role permissions
 // shown on /company/roles-and-permissions (permissions.data.ts).
 export const COMPANY_ROLE_ACCESS: Record<CompanyRoleKey, CompanyRoleAccess> = {
+  super_admin: {
+    home: DASHBOARD,
+    routes: 'all',
+    actions: 'all',
+  },
   recruitment_manager: {
     home: DASHBOARD,
     routes: 'all',

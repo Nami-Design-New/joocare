@@ -5,6 +5,23 @@ import type {
 
 // Display content from Figma. These labels are data and stay in English.
 export const rolePermissions: Record<CompanyRoleKey, RolePermissionConfig> = {
+  super_admin: {
+    description: 'Full access to the entire platform and all actions.',
+    overviewSuffix: 'Full platform access',
+    groups: [
+      {
+        id: 'full-platform',
+        title: 'Full platform access',
+        highlighted: true,
+        entries: [
+          {
+            id: 'full-access',
+            value: 'Full Access to the entire data, actions on the platform.',
+          },
+        ],
+      },
+    ],
+  },
   recruitment_manager: {
     description: 'Full access to the entire platform and all actions.',
     overviewSuffix: 'Full platform access',

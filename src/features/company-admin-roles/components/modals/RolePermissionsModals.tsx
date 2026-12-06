@@ -9,6 +9,7 @@ export default function RolePermissionsModals(
   props: RolePermissionsModalProps,
 ) {
   switch (props.role.key) {
+    case 'super_admin':
     case 'recruitment_manager':
       return <RecruitmentManagerPermissionsModal {...props} />;
     case 'recruiter':
