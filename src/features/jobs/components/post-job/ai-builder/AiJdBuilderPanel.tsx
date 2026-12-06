@@ -3,23 +3,29 @@
 import { useEffect, useRef } from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Skeleton } from '@/shared/components/ui/skeleton';
+import { Button } from '@/shared/components/ui/button';
 import { useAiJdBuilder } from '../../../hooks/useAiJdBuilder';
 import AiChatInput from './AiChatInput';
 import AiChatMessageItem from './AiChatMessageItem';
 
 type AiJdBuilderPanelProps = {
+  jobId: number | string | null;
   onClose: () => void;
 };
 
 // AI JD Builder side panel next to the step-2 form (Figma 10086:87585).
-export default function AiJdBuilderPanel({ onClose }: AiJdBuilderPanelProps) {
+export default function AiJdBuilderPanel({
+  jobId,
+  onClose,
+}: AiJdBuilderPanelProps) {
   const t = useTranslations('companyPage.postJob.aiBuilder');
-  const chat = useAiJdBuilder();
+  const chat = useAiJdBuilder(jobId);
   const listEnd = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     listEnd.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [chat.messages.length]);
+  }, [chat.messages.length, chat.isSending]);
 
   return (
     <aside
@@ -46,9 +52,29 @@ export default function AiJdBuilderPanel({ onClose }: AiJdBuilderPanelProps) {
           </button>
         </header>
         <div
-          className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto"
+          className="no-scrollbar flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto"
           aria-live="polite"
         >
+          {chat.isLoadingHistory ? (
+            <div className="flex flex-col gap-3">
+              <Skeleton className="h-16 w-4/5" />
+              <Skeleton className="h-24 w-full" />
+            </div>
+          ) : null}
+          {chat.historyError ? (
+            <div className="flex flex-col items-start gap-2">
+              <p className="text-sm text-destructive">{t('history-error')}</p>
+              <Button type="button" size="sm" onClick={chat.retryHistory}>
+                {t('retry')}
+              </Button>
+            </div>
+          ) : null}
+          {jobId === null ? (
+            <p className="text-sm text-muted-foreground">{t('missing-job')}</p>
+          ) : null}
+          {chat.canSend && !chat.messages.length ? (
+            <p className="text-sm text-muted-foreground">{t('empty')}</p>
+          ) : null}
           {chat.messages.map((message) => (
             <AiChatMessageItem
               key={message.id}
@@ -58,6 +84,11 @@ export default function AiJdBuilderPanel({ onClose }: AiJdBuilderPanelProps) {
               onApply={chat.apply}
             />
           ))}
+          {chat.isSending ? (
+            <p className="animate-pulse text-sm text-muted-foreground">
+              {t('generating')}
+            </p>
+          ) : null}
           <div ref={listEnd} />
         </div>
         <AiChatInput chat={chat} />

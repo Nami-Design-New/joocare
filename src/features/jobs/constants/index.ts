@@ -1,4 +1,3 @@
-import type { AiChatMessage } from '../types/job-steps.types';
 
 export const ALL_RECRUITERS_VALUE = 'all';
 export const ALL_STATUSES_VALUE = 'all';
@@ -89,42 +88,12 @@ export const QUESTION_TEMPLATE_QUERY_KEY = 'question-template';
 
 // "panel" = AI JD Builder chat (Figma 10086:87585); "coming-soon" = modal (11531:110531).
 export const AI_JD_BUILDER_MODE: 'panel' | 'coming-soon' = 'panel';
-export const AI_CHAT_ACCEPTED_FILES = 'image/*,application/pdf';
+export const AI_CHAT_ACCEPTED_EXTENSIONS = ['pdf', 'docx'];
+export const AI_CHAT_ACCEPTED_FILES = '.pdf,.docx';
+export const AI_CHAT_MIN_MESSAGE_LENGTH = 10;
 
-// Preview conversation until the AI JD Builder API exists (content stays untranslated).
-export const AI_JD_BUILDER_PREVIEW_MESSAGES = [
-  {
-    id: 'preview-1',
-    author: 'user',
-    sentAt: '2026-09-27T09:14:00',
-    text: 'Must have 10+ years experience in clinical trials and a strong track record of published research in peer-reviewed journals.',
-  },
-  {
-    id: 'preview-2',
-    author: 'assistant',
-    sentAt: '2026-09-27T09:15:00',
-    text: "Based on your prompt, here's a suggestion to make this requirement more compelling and inclusive:",
-    insight: {
-      suggestion:
-        'Consider adding Magnet Hospital experience requirements to attract high-tier nursing leaders.',
-      note: 'This can help you attract candidates from top-rated institutions and signal a commitment to excellence.',
-    },
-  },
-  {
-    id: 'preview-3',
-    author: 'user',
-    sentAt: '2026-09-27T09:18:00',
-    text: "Here's our requirements file and a sample of the license candidates must hold.",
-    attachments: [
-      {
-        id: 'preview-file',
-        name: 'ICU_Nurse_Requirements.pdf',
-        size: 245760,
-        kind: 'file',
-      },
-    ],
-  },
-] satisfies AiChatMessage[];
+export const AI_JD_CHAT_QUERY_KEY = 'job-description-chat';
+export const AI_CHAT_IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
 
 export const APPLY_STEP_KEYS = ['questions', 'cv'] as const;
 export const APPLY_CV_ACCEPTED_TYPES = [
@@ -136,3 +105,6 @@ export const CANDIDATE_CV_PROFILE_QUERY_KEY = 'candidate-cv-profile';
 export const CANDIDATE_PROFILE_HREF = '/candidate/profile';
 export const CANDIDATE_APPLICATIONS_HREF = '/candidate/applications';
 export const JOBS_HREF = '/jobs';
+
+// Prompt sent to the AI when the user attaches a file without typing anything.
+export const AI_JD_DEFAULT_PROMPT = 'Generate a professional job description';

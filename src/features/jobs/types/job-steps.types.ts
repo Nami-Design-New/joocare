@@ -51,9 +51,9 @@ export type JobStepThreePayload = {
 export type AiChatAttachment = {
   id: string;
   name: string;
-  size: number;
+  // Only known for files picked in this session.
+  size?: number;
   kind: 'image' | 'file';
-  // Object URL for files picked in this session.
   url?: string;
 };
 
@@ -63,6 +63,30 @@ export type AiChatMessage = {
   sentAt: string;
   text: string;
   attachments?: AiChatAttachment[];
-  // Assistant "Professional Insight" card with an Apply action.
-  insight?: { suggestion: string; note: string };
+  // Assistant reply: the generated job description (HTML) with an Apply action.
+  html?: string;
+};
+
+export type AiJdChatApiMessage = {
+  id: number;
+  role: 'user' | 'assistant';
+  content: string | null;
+  file_path: string | null;
+  created_at: string | null;
+};
+
+export type AiJdChatApiData = {
+  job_id: number;
+  messages: AiJdChatApiMessage[];
+};
+
+export type AiJdGenerateApiData = {
+  job_id: number;
+  html: string;
+};
+
+export type GenerateJobDescriptionPayload = {
+  jobId: number | string;
+  input: string;
+  file?: string;
 };

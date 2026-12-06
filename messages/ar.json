@@ -2349,7 +2349,16 @@
         "applied-toast": "تمت إضافة الاقتراح إلى الوصف الوظيفي",
         "file-size": "{size} كيلوبايت",
         "download-file": "تنزيل {name}",
-        "remove-attachment": "إزالة {name}"
+        "remove-attachment": "إزالة {name}",
+        "history-error": "تعذّر تحميل المحادثة",
+        "retry": "حاول مرة أخرى",
+        "empty": "صِف الوظيفة أو أرفق ملف المتطلبات وسيكتب الذكاء الاصطناعي وصف الوظيفة.",
+        "generating": "جارٍ كتابة وصف الوظيفة…",
+        "send-failed": "تعذّر إنشاء وصف الوظيفة",
+        "upload-failed": "تعذّر رفع الملف",
+        "missing-job": "احفظ بيانات الوظيفة أولاً لاستخدام منشئ وصف الوظيفة بالذكاء الاصطناعي",
+        "message-too-short": "المعلومات المدخلة قصيرة جدًا.",
+        "invalid-file-type": "يتم دعم ملفات PDF وDOCX فقط."
       },
       "questions": {
         "title": "الأسئلة",

@@ -126,7 +126,10 @@ export default function JobPostStepTwo({
         />
       </div>
       {showPanel ? (
-        <AiJdBuilderPanel onClose={() => toggleAiBuilder(false)} />
+        <AiJdBuilderPanel
+          jobId={jobId}
+          onClose={() => toggleAiBuilder(false)}
+        />
       ) : null}
       {isPanel ? null : (
         <AiJdBuilderModal

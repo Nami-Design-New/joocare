@@ -1,25 +1,39 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useFormContext } from 'react-hook-form';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { AI_JD_BUILDER_PREVIEW_MESSAGES } from '../constants';
+import { useUploadImage } from '@/shared/hooks/useUploadImage';
+import {
+  AI_CHAT_ACCEPTED_EXTENSIONS,
+  AI_CHAT_MIN_MESSAGE_LENGTH,
+  AI_JD_DEFAULT_PROMPT,
+} from '../constants';
 import type { AiChatAttachment, AiChatMessage } from '../types/job-steps.types';
 import type { JobFormData } from '../validation/job-post-schema';
+import { useGenerateJobDescription } from './useGenerateJobDescription';
+import {
+  aiJdChatQueryKey,
+  useGetJobDescriptionChat,
+} from './useGetJobDescriptionChat';
 
-const escapeHtml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+type PendingFile = { file: File; attachment: AiChatAttachment };
 
-// AI JD Builder chat. Preview only: messages stay local until the AI endpoint exists.
-export function useAiJdBuilder() {
+// AI JD Builder chat of one job: saved history + generating a new description.
+export function useAiJdBuilder(jobId: number | string | null) {
   const t = useTranslations('companyPage.postJob.aiBuilder');
-  const { getValues, setValue } = useFormContext<JobFormData>();
-  const [messages, setMessages] = useState<AiChatMessage[]>(
-    AI_JD_BUILDER_PREVIEW_MESSAGES,
-  );
-  const [draft, setDraft] = useState('');
-  const [pending, setPending] = useState<AiChatAttachment[]>([]);
+  const locale = useLocale();
+  const queryClient = useQueryClient();
+  const { setValue } = useFormContext<JobFormData>();
+  const history = useGetJobDescriptionChat(jobId);
+  const { mutateAsync: uploadFile, isPending: isUploading } = useUploadImage();
+  const { mutateAsync: generate, isPending: isGenerating } =
+    useGenerateJobDescription();
+  const [draft, setDraftValue] = useState('');
+  const [inputError, setInputError] = useState<string | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
   const objectUrls = useRef<string[]>([]);
 
   useEffect(() => {
@@ -27,49 +41,125 @@ export function useAiJdBuilder() {
     return () => urls.forEach((url) => URL.revokeObjectURL(url));
   }, []);
 
-  const attach = (files: FileList | null) => {
-    if (!files?.length) return;
-    const next = Array.from(files).map((file): AiChatAttachment => {
-      const url = URL.createObjectURL(file);
-      objectUrls.current.push(url);
-      return {
-        id: crypto.randomUUID(),
-        name: file.name,
-        size: file.size,
-        kind: file.type.startsWith('image/') ? 'image' : 'file',
-        url,
-      };
-    });
-    setPending((current) => [...current, ...next]);
+  const updateMessages = (
+    update: (messages: AiChatMessage[]) => AiChatMessage[],
+  ) => {
+    if (jobId === null) return;
+    queryClient.setQueryData<AiChatMessage[]>(
+      aiJdChatQueryKey(locale, jobId),
+      (current) => update(current ?? []),
+    );
   };
 
-  const send = () => {
-    const text = draft.trim();
-    if (!text && !pending.length) return;
-    setMessages((current) => [
-      ...current,
+  // The API takes one file per message, so a new pick replaces the old one.
+  const attach = (files: FileList | null) => {
+    const file = files?.[0];
+    if (!file) return;
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+    if (!AI_CHAT_ACCEPTED_EXTENSIONS.includes(extension)) {
+      setInputError(t('invalid-file-type'));
+      return;
+    }
+    setInputError(null);
+    const url = URL.createObjectURL(file);
+    objectUrls.current.push(url);
+    setPendingFiles([
       {
-        id: crypto.randomUUID(),
-        author: 'user',
-        sentAt: new Date().toISOString(),
-        text,
-        attachments: pending,
+        file,
+        attachment: {
+          id: crypto.randomUUID(),
+          name: file.name,
+          size: file.size,
+          kind: file.type.startsWith('image/') ? 'image' : 'file',
+          url,
+        },
       },
     ]);
-    setDraft('');
-    setPending([]);
+  };
+
+  const upload = async (file: File) => {
+    const response = await uploadFile(file);
+    const path = response.data?.data?.image;
+    if (typeof path !== 'string' || !path) throw new Error(t('upload-failed'));
+    return path;
+  };
+
+  const isBusy = isUploading || isGenerating;
+  const canSend = jobId !== null && history.isSuccess && !isBusy;
+
+  const send = async () => {
+    const text = draft.trim();
+    const entry = pendingFiles[0];
+    if ((!text && !entry) || !canSend) return;
+    if (text && text.length < AI_CHAT_MIN_MESSAGE_LENGTH) {
+      setInputError(t('message-too-short'));
+      return;
+    }
+    setInputError(null);
+
+    const userMessage: AiChatMessage = {
+      id: crypto.randomUUID(),
+      author: 'user',
+      sentAt: new Date().toISOString(),
+      text,
+      attachments: entry ? [entry.attachment] : undefined,
+    };
+    updateMessages((messages) => [...messages, userMessage]);
+    setDraftValue('');
+    setPendingFiles([]);
+
+    try {
+      const file = entry ? await upload(entry.file) : undefined;
+      const html = await generate({
+        jobId,
+        input: text || AI_JD_DEFAULT_PROMPT,
+        file,
+      });
+      updateMessages((messages) => [
+        ...messages,
+        {
+          id: crypto.randomUUID(),
+          author: 'assistant',
+          sentAt: new Date().toISOString(),
+          text: '',
+          html,
+        },
+      ]);
+    } catch (error) {
+      updateMessages((messages) =>
+        messages.filter((message) => message.id !== userMessage.id),
+      );
+      setDraftValue(text);
+      setPendingFiles(entry ? [entry] : []);
+      toast.error(
+        error instanceof Error && error.message
+          ? error.message
+          : t('send-failed'),
+      );
+    }
   };
 
   return {
-    messages,
+    messages: history.data ?? [],
+    isLoadingHistory: history.isLoading,
+    historyError: history.isError,
+    retryHistory: () => void history.refetch(),
+    isSending: isBusy,
+    canSend,
     draft,
-    setDraft,
-    pending,
+    setDraft: (value: string) => {
+      setDraftValue(value);
+      setInputError(null);
+    },
+    inputError,
+    pending: pendingFiles.map((item) => item.attachment),
     attach,
     removePending: (id: string) =>
-      setPending((current) => current.filter((item) => item.id !== id)),
+      setPendingFiles((current) =>
+        current.filter((item) => item.attachment.id !== id),
+      ),
     send,
-    edit: (message: AiChatMessage) => setDraft(message.text),
+    edit: (message: AiChatMessage) => setDraftValue(message.text),
     copy: async (message: AiChatMessage) => {
       try {
         await navigator.clipboard.writeText(message.text);
@@ -78,17 +168,12 @@ export function useAiJdBuilder() {
         toast.error(t('copy-failed'));
       }
     },
-    // Adds the suggestion to the end of the job description.
-    apply: (suggestion: string) => {
-      const description = getValues('description') ?? '';
-      setValue(
-        'description',
-        `${description}<p>${escapeHtml(suggestion)}</p>`,
-        {
-          shouldDirty: true,
-          shouldValidate: true,
-        },
-      );
+    // Replaces the job description with the generated one.
+    apply: (html: string) => {
+      setValue('description', html, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
       toast.success(t('applied-toast'));
     },
   };

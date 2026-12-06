@@ -2349,7 +2349,16 @@
         "applied-toast": "Suggestion added to the job description",
         "file-size": "{size} KB",
         "download-file": "Download {name}",
-        "remove-attachment": "Remove {name}"
+        "remove-attachment": "Remove {name}",
+        "history-error": "Couldn’t load the conversation",
+        "retry": "Try again",
+        "empty": "Describe the role, or attach a requirements file, and the AI will draft the job description.",
+        "generating": "Writing your job description…",
+        "send-failed": "Couldn’t generate the job description",
+        "upload-failed": "Couldn’t upload the file",
+        "missing-job": "Save the job details first to use the AI JD Builder",
+        "message-too-short": "The provided information is too short.",
+        "invalid-file-type": "Only PDF and DOCX files are supported."
       },
       "questions": {
         "title": "Questions",

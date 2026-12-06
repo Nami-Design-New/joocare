@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { Copy, Download, FileText, PencilLine, Sparkles } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { htmlToText } from '../../../utils/html-to-text';
 import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/lib/utils';
 import type {
@@ -14,7 +15,7 @@ type AiChatMessageItemProps = {
   message: AiChatMessage;
   onCopy: (message: AiChatMessage) => void;
   onEdit: (message: AiChatMessage) => void;
-  onApply: (suggestion: string) => void;
+  onApply: (html: string) => void;
 };
 
 const KB = 1024;
@@ -55,7 +56,7 @@ export default function AiChatMessageItem({
           <AttachmentView key={attachment.id} attachment={attachment} />
         ))}
       </div>
-      {message.insight ? (
+      {message.html ? (
         <section className="flex flex-col gap-2 rounded-2xl bg-muted p-2">
           <div className="flex items-center gap-2">
             <span className="flex size-10 items-center justify-center rounded-xl bg-primary/5 text-primary">
@@ -63,17 +64,12 @@ export default function AiChatMessageItem({
             </span>
             <h3 className="text-base text-foreground">{t('insight-title')}</h3>
           </div>
-          <p className="rounded-xl bg-card p-2 text-sm font-light text-foreground">
-            {message.insight.suggestion}
-          </p>
-          <p className="text-[11px] font-light text-foreground/45">
-            {message.insight.note}
+          <p className="max-h-72 overflow-y-auto rounded-xl bg-card p-2 text-sm font-light whitespace-pre-line text-foreground">
+            {htmlToText(message.html)}
           </p>
           <Button
             type="button"
-            onClick={() =>
-              message.insight && onApply(message.insight.suggestion)
-            }
+            onClick={() => message.html && onApply(message.html)}
             className="h-8 rounded-xl text-sm font-normal"
           >
             {t('apply')}
@@ -106,9 +102,10 @@ export default function AiChatMessageItem({
 
 function AttachmentView({ attachment }: { attachment: AiChatAttachment }) {
   const t = useTranslations('companyPage.postJob.aiBuilder');
-  const size = t('file-size', {
-    size: Math.max(1, Math.round(attachment.size / KB)),
-  });
+  const size =
+    attachment.size === undefined
+      ? null
+      : t('file-size', { size: Math.max(1, Math.round(attachment.size / KB)) });
 
   if (attachment.kind === 'image' && attachment.url) {
     return (
@@ -122,7 +119,7 @@ function AttachmentView({ attachment }: { attachment: AiChatAttachment }) {
           className="h-28 w-full rounded-xl object-cover"
         />
         <figcaption className="text-[11px] text-muted-foreground">
-          {attachment.name} · {size}
+          {size ? `${attachment.name} · ${size}` : attachment.name}
         </figcaption>
       </figure>
     );
@@ -134,7 +131,8 @@ function AttachmentView({ attachment }: { attachment: AiChatAttachment }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs font-semibold">{attachment.name}</p>
         <p className="text-[10px] text-muted-foreground">
-          {size} • {attachment.name.split('.').pop()?.toUpperCase()}
+          {size ? `${size} • ` : ''}
+          {attachment.name.split('.').pop()?.toUpperCase()}
         </p>
       </div>
       {attachment.url ? (
