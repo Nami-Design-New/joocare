@@ -14,6 +14,7 @@ import { PhoneInputCode } from '@/shared/components/PhoneInputCode';
 import useGetJobTitles from '@/shared/hooks/useGetJobTitles';
 import { useEffect, useState } from 'react';
 import { parsePhoneNumber } from 'react-phone-number-input';
+import { useExtractCv } from '../../hooks/useExtractCv';
 import { useRegisterCandidate } from '../../hooks/useRegisterCandidate';
 import {
   createRegisterCandidateSchema,
@@ -126,6 +127,8 @@ const FormCandidateRegister = () => {
   const { mutate: submitRegister, isPending } = useRegisterCandidate(() =>
     setIsModalOpen(true),
   );
+
+  const { mutate: extractCv } = useExtractCv();
 
   useEffect(() => {
     if (confirmRegisterValue) {
@@ -366,6 +369,7 @@ const FormCandidateRegister = () => {
               onUploadSuccess={(imagePath) => {
                 field.onChange(imagePath);
                 clearErrors('uploadCV');
+                extractCv(imagePath);
               }}
               onUploadError={handleCvUploadError}
               onRemove={() => {

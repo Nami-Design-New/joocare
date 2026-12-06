@@ -37,4 +37,5 @@ export type AboutPageData = {
   };
   vision: AboutContentSection;
   mission: AboutContentSection;
+  commitment: AboutContentSection;
 };

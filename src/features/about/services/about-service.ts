@@ -51,6 +51,15 @@ type AboutApiResponse = {
         alt?: string | null;
       }>;
     };
+    our_commitment?: {
+      title?: string | null;
+      description?: string | null;
+      images?: Array<{
+        id?: number | string;
+        image?: string | null;
+        alt?: string | null;
+      }>;
+    };
   };
 };
 
@@ -129,6 +138,11 @@ export async function getAboutPageData(locale: string): Promise<AboutPageData> {
       title: data.our_mission?.title ?? '',
       description: data.our_mission?.description ?? '',
       images: mapImages(data.our_mission?.images),
+    },
+    commitment: {
+      title: data.our_commitment?.title ?? '',
+      description: data.our_commitment?.description ?? '',
+      images: mapImages(data.our_commitment?.images),
     },
   };
 }
