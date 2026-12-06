@@ -13,7 +13,8 @@ export function useCreateProject() {
   const { token, locale } = useProjectRequestOptions();
 
   return useMutation({
-    mutationFn: (name: string) => createProject(name, { token, locale }),
+    mutationFn: (payload: { name: string; userId?: string }) =>
+      createProject(payload, { token, locale }),
     onSuccess: async () => {
       await Promise.all(
         PROJECT_QUERY_PREFIXES.map((queryKey) =>

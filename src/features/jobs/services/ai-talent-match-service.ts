@@ -75,7 +75,7 @@ function mapAiMatchCandidate(candidate: ApiAiMatchCandidate): TalentCandidate {
     name: user.name,
     email: user.email ?? '',
     phone: [user.phone_code, user.phone].filter(Boolean).join(' '),
-    image: CANDIDATE_AVATAR_FALLBACK,
+    image: user.image || CANDIDATE_AVATAR_FALLBACK,
     nationality: user.nationality,
     score: candidate.ai_score ?? null,
     cv: candidate.cv,

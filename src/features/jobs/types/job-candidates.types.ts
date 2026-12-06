@@ -80,6 +80,7 @@ export type ApiAiMatchCandidate = {
     phone: string | null;
     phone_code: string | null;
     nationality: string | null;
+    image: string | null;
     is_pinned: boolean;
   };
   cv: string | null;

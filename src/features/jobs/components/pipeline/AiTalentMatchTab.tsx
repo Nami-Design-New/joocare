@@ -18,6 +18,13 @@ import { useAiTalentMatch } from '../../hooks/useAiTalentMatch';
 import AiTalentMatchFilters from './AiTalentMatchFilters';
 import JobCandidatesTabs from './JobCandidatesTabs';
 
+// AI match rows are real users (`id` is the user id).
+const toProjectCandidate = ({ id, name }: TalentCandidate) => ({
+  id,
+  name,
+  userId: id,
+});
+
 type AiTalentMatchTabProps = {
   jobId: number;
 };
@@ -67,8 +74,12 @@ export default function AiTalentMatchTab({ jobId }: AiTalentMatchTabProps) {
                 query: { conversation: candidate.id },
               })
             }
-            onCreateProject={projectActions.openCreate}
-            onLinkProject={projectActions.openLink}
+            onCreateProject={(candidate) =>
+              projectActions.openCreate(toProjectCandidate(candidate))
+            }
+            onLinkProject={(candidate) =>
+              projectActions.openLink(toProjectCandidate(candidate))
+            }
           />
           <CustomPagination
             totalItems={aiMatch.total}

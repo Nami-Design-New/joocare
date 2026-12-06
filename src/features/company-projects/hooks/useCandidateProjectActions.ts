@@ -24,11 +24,14 @@ export function useCandidateProjectActions() {
   const assignMutation = useAssignCandidatesToProjects();
   const close = () => setAction(null);
 
-  // Creates the project only; adding the candidate is done from "Add to Project".
+  // Creates the project with the candidate it was opened for (`user_id`).
   async function createProject({ name }: TCreateProjectSchema) {
     if (!action || createMutation.isPending) return;
     try {
-      await createMutation.mutateAsync(name);
+      await createMutation.mutateAsync({
+        name,
+        userId: action.candidate.userId,
+      });
     } catch {
       // useCreateProject shows the error; keep the form open to retry.
       return;

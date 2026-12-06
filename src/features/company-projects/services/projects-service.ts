@@ -182,12 +182,14 @@ export async function toggleProjectClosed(
   if (!ok) throw new Error(message ?? '');
 }
 
+// `userId` (the candidate the modal was opened for) is sent as `user_id`.
 export async function createProject(
-  name: string,
+  { name, userId }: { name: string; userId?: string },
   { token, locale }: ProjectRequestOptions,
 ): Promise<string> {
   const body = new FormData();
   body.append('name', name.trim());
+  if (userId) body.append('user_id', userId);
   const { ok, data, message } = await apiFetch<ProjectApiItem>(
     `${getCompanyApiUrl()}/projects`,
     { method: 'POST', token, locale, body },
