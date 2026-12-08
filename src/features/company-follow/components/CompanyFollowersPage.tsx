@@ -8,7 +8,7 @@ import { Skeleton } from '@/shared/components/ui/skeleton';
 import { FOLLOW_SKELETON_ROWS } from '../constants';
 import { useCompanyFollowers } from '../hooks/useCompanyFollowers';
 import CompanyFollowersTable from './CompanyFollowersTable';
-import FollowersCountryFilter from './FollowersCountryFilter';
+// import FollowersCountryFilter from './FollowersCountryFilter';
 
 export default function CompanyFollowersPage() {
   const t = useTranslations('companyFollow');
@@ -84,10 +84,10 @@ export default function CompanyFollowersPage() {
           )}
           {t('followers-label', { count: followers.total })}
         </h1>
-        <FollowersCountryFilter
+        {/* <FollowersCountryFilter
           value={followers.countryId}
           onChange={followers.setCountryId}
-        />
+        /> */}
       </div>
       {renderFollowers()}
     </section>
