@@ -27,7 +27,7 @@
 | 2.2 | ✔️ | نجمة المرشح (Star) | اتربطت على `POST C/candidates/{userId}/pin`، وحالتها من `GET C/candidates/pinned` (أول 100)، ومحمية من الضغط المزدوج |
 | 2.3 | ✅ | الرسالة السريعة (Quick Message) | `previewSendMessage` تجريبي. فيه `POST C/messages` ومربوط في صفحة الشات |
 | 2.4 | ✔️ | «Share assessment» للمتقدم (`AssignAssessmentModal`) | اتربط: الفئات من `all-assessment-categories`، والتقييمات (غير الموقوفة) من `assessments?category_id`، والإرسال `POST assign-assessment/{id}` بـ `user_ids[]`. نفس المودال شغال في الـ pipeline وصفحة المشروع |
-| 2.5 | ✅ | قائمة التقييمات في فلاتر المتقدمين | `PipelineFiltersPage` و`PipelineActiveFilters` بيستخدموا `assessmentSeeds`. ممكن تيجي من `GET C/assessments-list` |
+| 2.5 | ✅ | قائمة التقييمات في فلاتر المتقدمين | `assessmentSeeds` اتشالت من الكود. اتأكد إن `PipelineFiltersPage` و`PipelineActiveFilters` بياخدوا القائمة من `GET C/assessments-list` |
 | 2.6 | ⏳ | نافذة إجابات أسئلة التقديم | بتعرض `CANDIDATE_ANSWERS_PREVIEW` لكل المتقدمين (⏳ 2.1) |
 | 2.7 | ⏳ | عمود التقييم ورابط النتيجة للمتقدم | ⏳ 2.2 |
 | 2.8 | ⏳ | تبويب AI Talent Match | `useAiTalentMatchPreview` على بيانات قاعدة المواهب التجريبية، فإضافة المرشحين منه لمشروع تجريبية |
