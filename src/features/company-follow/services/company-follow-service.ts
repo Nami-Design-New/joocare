@@ -91,7 +91,8 @@ function readNested<T, V>(
   value: ApiValue<T>,
   read: (value: T) => ApiValue<V>,
 ): ApiValue<V> {
-  if (value === undefined || value === null) return value;
+  if (value === undefined) return undefined;
+  if (value === null) return null;
   return read(value) ?? null;
 }
 
@@ -121,8 +122,9 @@ function mapCompanyFollower(follower: ApiCompanyFollower): CompanyFollower {
     id: follower.id,
     name: follower.name,
     image: follower.image,
-    // The free-text title wins; otherwise the title picked from the lookup.
+    // The lookup title (translated by the API) wins over the free-text one.
     jobTitle:
+      follower.job_title?.title ||
       follower.title ||
       readNested(follower.job_title, (jobTitle) => jobTitle.title),
     location: mapFollowerLocation(follower),
