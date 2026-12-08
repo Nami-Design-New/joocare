@@ -17,7 +17,7 @@ import SuccessModal from '@/shared/components/modals/SuccessModal';
 import { Button } from '@/shared/components/ui/button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { JOB_CANDIDATES_PAGE_SIZE } from '../../constants';
-import { CANDIDATE_ANSWERS_PREVIEW } from '../../constants/candidate-answers-preview-data';
+import { useGetCompanyJob } from '../../hooks/useGetCompanyJob';
 import { usePipelineCandidates } from '../../hooks/usePipelineCandidates';
 import type { PipelineCandidate } from '../../types/job-candidates.types';
 import { getPipelineFiltersHref } from '../../utils';
@@ -46,11 +46,14 @@ export default function PipelineCandidatesTab({
   jobId,
 }: PipelineCandidatesTabProps) {
   const t = useTranslations('companyPage.candidates');
+  const tJob = useTranslations('companyPage.jobDetails');
   const router = useRouter();
   const searchParams = useSearchParams();
   const pipeline = usePipelineCandidates(jobId);
-  // Screening answers of the applicant whose CV is open (preview data until the API returns them).
-  const [answersOpen, setAnswersOpen] = useState(false);
+  const { data: job } = useGetCompanyJob(jobId);
+  // The applicant whose screening answers are open (opened from their CV).
+  const [answersCandidate, setAnswersCandidate] =
+    useState<PipelineCandidate | null>(null);
   const projectActions = useCandidateProjectActions();
   const assessmentActions = useCandidateAssessmentActions({
     onAssigned: () => void pipeline.refetch(),
@@ -179,16 +182,28 @@ export default function PipelineCandidatesTab({
         }}
         title={t('cv-modal.title')}
         pdfUrl={pipeline.cvCandidate?.cvUrl}
-        onShowAnswers={() => {
-          pipeline.setCvCandidate(null);
-          setAnswersOpen(true);
-        }}
+        onShowAnswers={
+          pipeline.cvCandidate?.screeningQuestions.length
+            ? () => {
+                setAnswersCandidate(pipeline.cvCandidate);
+                pipeline.setCvCandidate(null);
+              }
+            : undefined
+        }
       />
-      <CandidateAnswersModal
-        open={answersOpen}
-        onOpenChange={setAnswersOpen}
-        answers={CANDIDATE_ANSWERS_PREVIEW}
-      />
+      {answersCandidate ? (
+        <CandidateAnswersModal
+          open
+          onOpenChange={(open) => {
+            if (!open) setAnswersCandidate(null);
+          }}
+          answers={{
+            jobTitle:
+              job?.title ?? job?.job_title?.title ?? tJob('untitled-job'),
+            questions: answersCandidate.screeningQuestions,
+          }}
+        />
+      ) : null}
       <CandidateProjectModals actions={projectActions} />
       <CandidateAssessmentModals actions={assessmentActions} />
     </>

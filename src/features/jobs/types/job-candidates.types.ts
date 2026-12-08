@@ -4,6 +4,7 @@ import type {
 } from '@/features/company-assessments/types/candidate-assessment.types';
 import type { TalentCandidate } from '@/features/company-talent-database/types/talent-database.types';
 import type { JOB_CANDIDATES_TABS, PIPELINE_FILTER_KEYS } from '../constants';
+import type { CandidateAnswerQuestion } from './candidate-answers.types';
 
 export type JobCandidatesTab = (typeof JOB_CANDIDATES_TABS)[number];
 
@@ -11,8 +12,19 @@ export type JobCandidatesTab = (typeof JOB_CANDIDATES_TABS)[number];
 export type PipelineFilterKey = (typeof PIPELINE_FILTER_KEYS)[number];
 export type PipelineFilters = Record<PipelineFilterKey, string>;
 
+// One screening question of the job with what this applicant picked.
+export type ApiApplicantScreeningQuestion = {
+  id: number;
+  question: string;
+  type: string;
+  is_required: boolean;
+  options: { id: number; answer: string; is_correct: boolean }[];
+  user_answer_ids: number[];
+};
+
 export type ApiApplicationCandidate = {
   id: number;
+  screening_questions?: ApiApplicantScreeningQuestion[];
   user: {
     id: number;
     name: string;
@@ -55,6 +67,7 @@ export type PipelineCandidate = {
   isStarred: boolean;
   addedBy: string | null;
   assessments: CandidateAssessment[];
+  screeningQuestions: CandidateAnswerQuestion[];
 };
 
 export type PipelineCandidatesPage = {

@@ -2953,6 +2953,9 @@
           "wrong": "{count} Wrong",
           "missing": "{count} Missing"
         },
+        "untitled-job": "Untitled Job",
+        "option-yes": "Yes",
+        "option-no": "No",
         "candidate-answer": "Candidate answer",
         "correct-answer": "Correct answer",
         "missing-note-optional": "(Optional) question — the candidate did not answer it",

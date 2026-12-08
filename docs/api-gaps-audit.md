@@ -19,18 +19,19 @@
 
 | # | الأولوية | الجزء | الملف | الوضع الحالي | السؤال |
 | - | -------- | ----- | ----- | ------------ | ------ |
-| 2.1 | 🟠 | CV Match with ATS | `src/features/candidate-cv-match-ats/hooks/useAtsMatch.ts` | مفيش service. timer 2.5 ثانية وبعدها `ATS_PREVIEW_RESULT` ثابتة، و`CV_MATCH_ATS_MODE = 'live'` | الباك عنده endpoint؟ لو لأ، نخلي الـ mode `'coming-soon'` عشان المستخدم ما يشوفش نتيجة مزيفة |
+| 2.1 | 🔴 | CV Match with ATS | `src/features/candidate-cv-match-ats/hooks/useAtsMatch.ts` | الفرونت لسه مش مربوط (timer + `ATS_PREVIEW_RESULT`). الباك أضاف `POST U/analyze-cv-ats` (Bruno: `User/cv builder/get ats score.yml`) والـ body `{ "image": "images/....pdf" }` (مسار ملف مرفوع). اتجرّب على سيرفر الاختبار (8 ديسمبر): من غير `image` أو بمسار مش موجود بيرجّع 422، ولمسار CV حقيقي (CV البروفايل وCV الـ builder) بيرجّع **500 Server Error** في الـ en والـ ar | الباك يصلح الـ 500 ويديلنا مثال للرد (الدرجة ونقاط التحسين). لحد كده الفرونت متعطّل ومفيش شكل رد نبني عليه |
 | 2.2 | 🟡 | زرار «Notify me» في ATS والـ AI JD Builder | `AtsComingSoonModal.tsx` و`AiJdBuilderModal.tsx:47` | toast محلي بس | endpoint للاشتراك في الإشعار، أو شيل الزرار |
-| 2.3 | 🟡 | صفحة `/company/shared-projects/[projectId]` | `app/[locale]/company/shared-projects/[projectId]/page.tsx` و`useSharedProjectReview.ts` | بتقرا `projectPreviewData`، والقرارات والمقابلات في state محلي | فيه feature `hiring-manager` بـ services حقيقية. الصفحة دي لسه مستخدمة ولا نسخة قديمة تتشال؟ |
+| 2.3 | 🟡 | صفحة `/company/shared-projects/[projectId]` | `app/[locale]/company/shared-projects/[projectId]/page.tsx` و`useSharedProjectReview.ts` | بتقرا `projectPreviewData`، والقرارات والمقابلات في state محلي | اللينك الحقيقي اللي بيوصل للـ HR هو `/{locale}/hiring-manager/{projectId}?token=...` (صفحة `HiringManagerReviewPage` المربوطة بالـ API)، فالصفحة دي مش على المسار ده. القرار (8 ديسمبر 2026): تفضل زي ما هي. `company-role-access.ts` بيسمح بيها لـ `hiring_manager` |
 | 2.4 | 🟡 | وضع `?preview` في Dashboard الشركة | `useCompanyDashboard.ts` و`useDashboardJobs.ts` و`useActiveJobsPage.ts` | الربط الحقيقي موجود، والـ preview بديل للديزاين | يتشال لما الصفحة تستقر |
 
 ### مستني الباك
+
+(إجابات الـ Screening اتربطت في 8 ديسمبر 2026 بعد ما الباك رجّع `screening_questions`.)
 
 أرقام البنود من `hiring-management-backend-pending.md`.
 
 | # | الأولوية | المطلوب | بند الباك |
 | - | -------- | ------- | --------- |
-| 3.1 | 🔴 | إجابات أسئلة التقديم لكل متقدم في `GET C/applications/{jobId}`. دلوقتي `PipelineCandidatesTab.tsx:190` بيعرض `CANDIDATE_ANSWERS_PREVIEW` لكل المتقدمين | 2.1 |
 | 3.2 | 🔴 | حالة التقييم و`result_id` لكل متقدم (عمود التقييم بيعرض «Not assigned») | 2.2 |
 | 3.3 | 🔴 | تغيير حالة المرشح في المشروع والملاحظة | 6.4 |
 | 3.4 | 🔴 | قرارات الـ Hiring Manager والمقابلات | 7.1 إلى 7.3 |
@@ -63,5 +64,5 @@
 ## 4. ترتيب مقترح للتنفيذ
 
 1. 2.1: قرار ATS (`coming-soon` أو انتظار الـ endpoint).
-2. 2.3: تحديد مصير صفحة shared-projects القديمة.
+2. (2.3 اتحسم: صفحة shared-projects تفضل زي ما هي)
 3. متابعة الباك على البنود 🔴 في 1 (مستني الباك).

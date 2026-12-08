@@ -13,6 +13,7 @@ import type {
   PipelineCandidatesPage,
   PipelineFilters,
 } from '../types/job-candidates.types';
+import { mapApplicantScreeningQuestions } from '../utils/candidate-answers';
 
 type GetApplicationsCandidatesParams = {
   jobId: number;
@@ -80,5 +81,8 @@ function mapPipelineCandidate(
     isStarred: candidate.is_starred ?? false,
     addedBy: candidate.apply_by ?? null,
     assessments: (user.assessments ?? []).map(mapApiCandidateAssessment),
+    screeningQuestions: mapApplicantScreeningQuestions(
+      candidate.screening_questions,
+    ),
   };
 }

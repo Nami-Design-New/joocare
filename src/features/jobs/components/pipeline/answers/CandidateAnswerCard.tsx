@@ -22,6 +22,14 @@ export default function CandidateAnswerCard({
   const t = useTranslations('companyPage.candidates.answers');
   const result = getAnswerResult(question);
 
+  // The API sends yes/no answers as plain 'yes' / 'no'.
+  const getOptionText = (text: string) => {
+    const value = text.trim().toLowerCase();
+    return question.type === 'yes-no' && (value === 'yes' || value === 'no')
+      ? t(`option-${value}`)
+      : text;
+  };
+
   return (
     <AccordionItem
       value={question.id}
@@ -51,7 +59,7 @@ export default function CandidateAnswerCard({
           {question.options.map((option) => (
             <AnswerOptionRow
               key={option.id}
-              text={option.text}
+              text={getOptionText(option.text)}
               isMulti={question.type === 'multi'}
               isSelected={question.selectedOptionIds.includes(option.id)}
               isCorrect={question.correctOptionIds.includes(option.id)}

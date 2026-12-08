@@ -2953,6 +2953,9 @@
           "wrong": "{count} خاطئة",
           "missing": "{count} بدون إجابة"
         },
+        "untitled-job": "وظيفة بدون عنوان",
+        "option-yes": "نعم",
+        "option-no": "لا",
         "candidate-answer": "إجابة المرشح",
         "correct-answer": "الإجابة الصحيحة",
         "missing-note-optional": "سؤال (اختياري) — لم يُجب عنه المرشح",
