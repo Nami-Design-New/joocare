@@ -1,5 +1,6 @@
 'use client';
 
+import FollowersSummaryCard from '@/features/company-follow/components/FollowersSummaryCard';
 import AboutSection from '@/features/company-profile/components/AboutSection';
 import BaseInfoSection from '@/features/company-profile/components/BaseInfoSection';
 import ProfileHeader from '@/features/company-profile/components/ProfileHeader';
@@ -22,6 +23,7 @@ const MyProfilePage = () => {
         companyProfileData={companyProfileData as TCompanyProfileViewModel}
         isPending={isPending}
       />
+      <FollowersSummaryCard className="relative z-10 ms-auto w-fit sm:-mt-18" />
       <AboutSection
         companyProfileData={companyProfileData as TCompanyProfileViewModel}
         isPending={isPending}

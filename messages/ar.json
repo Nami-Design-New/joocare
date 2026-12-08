@@ -655,6 +655,7 @@
       "cv-match-ats": "مطابقة السيرة الذاتية مع ATS",
       "build-cv": "أنشئ سيرتك الذاتية الاحترافية",
       "ai-job-match": "مطابقة الوظائف بالذكاء الاصطناعي",
+      "following-companies": "الشركات التي أتابعها",
       "profile-insights": "عرض إحصاءات الملف الشخصي",
       "create-cv": "إنشاء السيرة الذاتية",
       "assessment": "التقييم"
@@ -1496,6 +1497,36 @@
     "privacy-policy-title": "سياسة الخصوصية",
     "terms-conditions-title": "الشروط والأحكام",
     "no-description-available": "لا يوجد وصف متاح."
+  },
+  "companyFollow": {
+    "follow": "متابعة",
+    "following": "تتابعها",
+    "followers": "متابعون",
+    "followed": "أنت تتابع هذه الشركة الآن.",
+    "unfollowed": "تم إلغاء متابعة هذه الشركة.",
+    "toggle-failed": "تعذر تحديث حالة المتابعة. يرجى المحاولة مرة أخرى.",
+    "view-profile": "عرض الملف",
+    "view-all": "عرض الكل",
+    "following-since": "تتابعها منذ {date}",
+    "open-jobs": "{count} وظائف متاحة",
+    "search": "بحث",
+    "search-placeholder": "ابحث باسم الشركة....",
+    "no-search-results": "لا توجد شركات تتابعها تطابق بحثك.",
+    "empty-title": "أنت لا تتابع أي شركة بعد",
+    "empty-description": "تابع المستشفيات والعيادات لتصلك وظائفها الجديدة أولًا وتتابعها من هنا.",
+    "explore-jobs": "استكشف الوظائف",
+    "load-failed-title": "حدث خطأ ما",
+    "load-failed": "تعذر تحميل الشركات التي تتابعها الآن.",
+    "followers-load-failed": "تعذر تحميل المتابعين الآن.",
+    "no-followers": "لا يتابع أحد شركتك حتى الآن.",
+    "retry": "حاول مرة أخرى",
+    "columns": {
+      "name": "الاسم",
+      "specialty": "التخصص",
+      "location": "الموقع",
+      "followed-on": "تاريخ المتابعة",
+      "profile": "الملف الشخصي"
+    }
   },
   "sharedCompanyProfilePage": {
     "this-company": "هذه الشركة",

@@ -9,6 +9,8 @@ type EmptyDataStateProps = {
   className?: string;
   icon?: ReactNode;
   titleText?: string;
+  /** Optional call to action shown under the description. */
+  action?: ReactNode;
 };
 
 export default function EmptyDataState({
@@ -17,6 +19,7 @@ export default function EmptyDataState({
   className,
   icon,
   titleText,
+  action,
 }: EmptyDataStateProps) {
   const t = useTranslations();
   return (
@@ -44,6 +47,7 @@ export default function EmptyDataState({
           {description}
         </p>
       ) : null}
+      {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );
 }

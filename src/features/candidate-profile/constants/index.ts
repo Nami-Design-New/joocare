@@ -1,4 +1,4 @@
-import { Settings } from 'lucide-react';
+import { Building2, Settings } from 'lucide-react';
 import type { SidebarLinkItem } from '@/shared/types/sidebar-link.types';
 
 export const CANDIDATE_ROUTES = {
@@ -11,6 +11,7 @@ export const CANDIDATE_ROUTES = {
   buildCv: '/candidate/build-cv',
   buildCvCreate: '/candidate/build-cv/create',
   aiJobMatch: '/candidate/ai-job-match',
+  followingCompanies: '/candidate/following-companies',
   profileInsights: '/candidate/profile-insights',
   settings: '/candidate/settings',
   basicInfo: '/candidate/settings/basic-info',
@@ -31,6 +32,10 @@ export const CANDIDATE_PAGE_TITLES: readonly { path: string; label: string }[] =
     { path: CANDIDATE_ROUTES.buildCvCreate, label: 'sidebar.create-cv' },
     { path: CANDIDATE_ROUTES.buildCv, label: 'sidebar.build-cv' },
     { path: CANDIDATE_ROUTES.aiJobMatch, label: 'sidebar.ai-job-match' },
+    {
+      path: CANDIDATE_ROUTES.followingCompanies,
+      label: 'sidebar.following-companies',
+    },
     {
       path: CANDIDATE_ROUTES.profileInsights,
       label: 'profileInsights.title',
@@ -86,6 +91,11 @@ export const CANDIDATE_SIDEBAR_LINKS: readonly SidebarLinkItem[] = [
     label: 'ai-job-match',
     href: CANDIDATE_ROUTES.aiJobMatch,
     image: '/assets/icons/ai-job-match.svg',
+  },
+  {
+    label: 'following-companies',
+    href: CANDIDATE_ROUTES.followingCompanies,
+    icon: Building2,
   },
 ];
 

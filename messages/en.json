@@ -655,6 +655,7 @@
       "cv-match-ats": "CV match with ATS",
       "build-cv": "Build Your Professional CV",
       "ai-job-match": "AI Job Match",
+      "following-companies": "Following Companies",
       "profile-insights": "View Profile Insights",
       "create-cv": "Create cv",
       "assessment": "Assessment"
@@ -1496,6 +1497,36 @@
     "privacy-policy-title": "Privacy Policy",
     "terms-conditions-title": "Terms And Conditions",
     "no-description-available": "No description available."
+  },
+  "companyFollow": {
+    "follow": "Follow",
+    "following": "Following",
+    "followers": "Followers",
+    "followed": "You are now following this company.",
+    "unfollowed": "You unfollowed this company.",
+    "toggle-failed": "Could not update the follow status. Please try again.",
+    "view-profile": "View Profile",
+    "view-all": "View all",
+    "following-since": "Following since {date}",
+    "open-jobs": "{count} open jobs",
+    "search": "Search",
+    "search-placeholder": "Search by company name....",
+    "no-search-results": "No followed companies match your search.",
+    "empty-title": "You're not following any companies yet",
+    "empty-description": "Follow hospitals and clinics to get their new jobs first and keep track of them here.",
+    "explore-jobs": "Explore Jobs",
+    "load-failed-title": "Something went wrong",
+    "load-failed": "We could not load the companies you follow right now.",
+    "followers-load-failed": "We could not load your followers right now.",
+    "no-followers": "No one follows your company yet.",
+    "retry": "Try again",
+    "columns": {
+      "name": "Name",
+      "specialty": "Specialty",
+      "location": "Location",
+      "followed-on": "Followed on",
+      "profile": "Profile"
+    }
   },
   "sharedCompanyProfilePage": {
     "this-company": "this company",
