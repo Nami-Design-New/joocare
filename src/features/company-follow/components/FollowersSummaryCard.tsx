@@ -19,7 +19,7 @@ export default function FollowersSummaryCard({
 }: FollowersSummaryCardProps) {
   const t = useTranslations('companyFollow');
   const format = useFormatter();
-  const followersQuery = useGetCompanyFollowers(1);
+  const followersQuery = useGetCompanyFollowers({ page: 1, countryId: '' });
 
   if (followersQuery.isError) return null;
 

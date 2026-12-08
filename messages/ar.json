@@ -1519,6 +1519,11 @@
     "load-failed": "تعذر تحميل الشركات التي تتابعها الآن.",
     "followers-load-failed": "تعذر تحميل المتابعين الآن.",
     "no-followers": "لا يتابع أحد شركتك حتى الآن.",
+    "no-followers-in-country": "لا يوجد متابعون من هذه الدولة.",
+    "filter-country": "تصفية المتابعين حسب الدولة",
+    "all-countries": "كل الدول",
+    "search-country": "ابحث عن دولة",
+    "countries-load-failed": "تعذر تحميل الدول.",
     "retry": "حاول مرة أخرى",
     "columns": {
       "name": "الاسم",

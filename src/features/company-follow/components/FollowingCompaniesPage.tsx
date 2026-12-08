@@ -1,6 +1,5 @@
 'use client';
 
-import { Building2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { CustomPagination } from '@/shared/components/CustomPagination';
@@ -8,7 +7,11 @@ import EmptyDataState from '@/shared/components/EmptyDataState';
 import RouteErrorFallback from '@/shared/components/RouteErrorFallback';
 import { Button } from '@/shared/components/ui/button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
-import { EXPLORE_JOBS_ROUTE, FOLLOW_SKELETON_ROWS } from '../constants';
+import {
+  EXPLORE_JOBS_ROUTE,
+  FOLLOW_SKELETON_ROWS,
+  FOLLOWING_COMPANIES_ICON,
+} from '../constants';
 import { useFollowingCompanies } from '../hooks/useFollowingCompanies';
 import FollowingCompaniesSearch from './FollowingCompaniesSearch';
 import FollowingCompanyCard from './FollowingCompanyCard';
@@ -50,7 +53,11 @@ export default function FollowingCompaniesPage() {
           description={t('empty-description')}
           icon={
             <span className="flex size-20 items-center justify-center rounded-full bg-accent text-primary">
-              <Building2 aria-hidden className="size-9" />
+              <span
+                aria-hidden
+                className="block size-9 bg-current mask-contain mask-center mask-no-repeat"
+                style={{ maskImage: `url(${FOLLOWING_COMPANIES_ICON})` }}
+              />
             </span>
           }
           action={

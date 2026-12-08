@@ -7,6 +7,7 @@ import type {
   ApiLaravelPage,
   ApiToggleFollowResult,
   CompanyFollower,
+  CompanyFollowersFilters,
   FollowedCompany,
   FollowingCompaniesFilters,
   FollowPage,
@@ -63,11 +64,14 @@ export async function getFollowingCompanies(
 }
 
 export async function getCompanyFollowers(
-  page: number,
+  { page, countryId }: CompanyFollowersFilters,
   { token, locale }: FollowRequestOptions,
 ): Promise<FollowPage<CompanyFollower>> {
+  const params = createPageParams(page);
+  if (countryId) params.set('country_id', countryId);
+
   const { ok, data, message } = await apiFetch<ApiCompanyFollower[]>(
-    `${getCompanyApiUrl()}/followers?${createPageParams(page).toString()}`,
+    `${getCompanyApiUrl()}/followers?${params.toString()}`,
     { method: 'GET', token, locale },
   );
   if (!ok || !data) throw new Error(message || 'Failed to load followers.');

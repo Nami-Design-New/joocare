@@ -8,6 +8,7 @@ import { Skeleton } from '@/shared/components/ui/skeleton';
 import { FOLLOW_SKELETON_ROWS } from '../constants';
 import { useCompanyFollowers } from '../hooks/useCompanyFollowers';
 import CompanyFollowersTable from './CompanyFollowersTable';
+import FollowersCountryFilter from './FollowersCountryFilter';
 
 export default function CompanyFollowersPage() {
   const t = useTranslations('companyFollow');
@@ -38,7 +39,15 @@ export default function CompanyFollowersPage() {
     }
 
     if (!followers.followers.length) {
-      return <EmptyDataState titleText={t('no-followers')} />;
+      return (
+        <EmptyDataState
+          titleText={
+            followers.hasFilter
+              ? t('no-followers-in-country')
+              : t('no-followers')
+          }
+        />
+      );
     }
 
     return (
@@ -63,16 +72,22 @@ export default function CompanyFollowersPage() {
 
   return (
     <section className="flex flex-col gap-6 lg:mt-4">
-      <h1 className="flex items-baseline gap-2 text-2xl font-semibold text-muted-foreground sm:text-3xl">
-        {followers.isLoading ? (
-          <Skeleton className="h-8 w-16" />
-        ) : (
-          <span className="text-3xl font-bold text-secondary sm:text-4xl">
-            {format.number(followers.total)}
-          </span>
-        )}
-        {t('followers')}
-      </h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="flex items-baseline gap-2 text-2xl font-semibold text-muted-foreground sm:text-3xl">
+          {followers.isLoading ? (
+            <Skeleton className="h-8 w-16" />
+          ) : (
+            <span className="text-3xl font-bold text-secondary sm:text-4xl">
+              {format.number(followers.total)}
+            </span>
+          )}
+          {t('followers')}
+        </h1>
+        <FollowersCountryFilter
+          value={followers.countryId}
+          onChange={followers.setCountryId}
+        />
+      </div>
       {renderFollowers()}
     </section>
   );

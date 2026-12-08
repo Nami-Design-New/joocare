@@ -1519,6 +1519,11 @@
     "load-failed": "We could not load the companies you follow right now.",
     "followers-load-failed": "We could not load your followers right now.",
     "no-followers": "No one follows your company yet.",
+    "no-followers-in-country": "No followers from this country.",
+    "filter-country": "Filter followers by country",
+    "all-countries": "All countries",
+    "search-country": "Search countries",
+    "countries-load-failed": "Could not load countries.",
     "retry": "Try again",
     "columns": {
       "name": "Name",

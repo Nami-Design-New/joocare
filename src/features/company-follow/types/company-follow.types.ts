@@ -56,6 +56,12 @@ export type FollowingCompaniesFilters = {
   search: string;
 };
 
+export type CompanyFollowersFilters = {
+  page: number;
+  /** Empty for every country. */
+  countryId: string;
+};
+
 export type FollowRequestOptions = {
   token: string;
   locale: string;

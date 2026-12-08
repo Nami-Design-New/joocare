@@ -10,6 +10,10 @@ export const COMPANY_FOLLOWERS_QUERY_KEY = 'company-followers';
 export const COMPANY_FOLLOWERS_ROUTE = '/company/company-profile/followers';
 export const EXPLORE_JOBS_ROUTE = '/jobs';
 
+// Figma icon, rendered as a mask so it follows the text color.
+export const FOLLOWING_COMPANIES_ICON =
+  '/assets/icons/following-companies-solid.svg';
+
 export function getCompanyProfileHref(companyId: number) {
   return `/shared-company-profile/${companyId}`;
 }

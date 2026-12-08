@@ -8,7 +8,11 @@ import { useGetCompanyFollowers } from './useGetCompanyFollowers';
 export function useCompanyFollowers() {
   const locale = useLocale();
   const [currentPage, setCurrentPage] = useState(1);
-  const followersQuery = useGetCompanyFollowers(currentPage);
+  const [countryId, setCountryId] = useState('');
+  const followersQuery = useGetCompanyFollowers({
+    page: currentPage,
+    countryId,
+  });
 
   return {
     direction: locale === 'ar' ? ('rtl' as const) : ('ltr' as const),
@@ -16,10 +20,16 @@ export function useCompanyFollowers() {
     total: followersQuery.data?.total ?? 0,
     pageSize: followersQuery.data?.perPage ?? FOLLOW_PAGE_SIZE,
     currentPage,
+    countryId,
+    hasFilter: Boolean(countryId),
     isLoading: followersQuery.isPending,
     isError: followersQuery.isError,
     error: followersQuery.error,
     retry: () => void followersQuery.refetch(),
     setCurrentPage,
+    setCountryId: (value: string) => {
+      setCountryId(value);
+      setCurrentPage(1);
+    },
   };
 }

@@ -7,6 +7,23 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { FOLLOWING_COMPANIES_QUERY_KEY } from '../constants';
 import { toggleCompanyFollow } from '../services/company-follow-service';
+import type {
+  FollowedCompany,
+  FollowPage,
+} from '../types/company-follow.types';
+
+function removeCompanyFromPage(
+  page: FollowPage<FollowedCompany> | undefined,
+  companyId: number,
+) {
+  if (!page?.items.some((company) => company.id === companyId)) return page;
+
+  return {
+    ...page,
+    items: page.items.filter((company) => company.id !== companyId),
+    total: Math.max(0, page.total - 1),
+  };
+}
 
 type UseToggleFollowCompanyOptions = {
   companyId: number;
@@ -48,10 +65,23 @@ export function useToggleFollowCompany({
       }
       setIsFollowing(nextIsFollowing);
       onFollowChange?.(nextIsFollowing);
-      void queryClient.invalidateQueries({
-        queryKey: [FOLLOWING_COMPANIES_QUERY_KEY],
-      });
       toast.success(nextIsFollowing ? t('followed') : t('unfollowed'));
+
+      // The followed-companies list stays cached between visits. On a change:
+      // - an unfollowed company leaves the list on screen with no request;
+      // - every list not on screen (other pages or searches, or all of them
+      //   when following from a company profile) is dropped from the cache,
+      //   so it loads fresh data the next time it opens.
+      if (!nextIsFollowing) {
+        queryClient.setQueriesData<FollowPage<FollowedCompany>>(
+          { queryKey: [FOLLOWING_COMPANIES_QUERY_KEY], type: 'active' },
+          (page) => removeCompanyFromPage(page, companyId),
+        );
+      }
+      queryClient.removeQueries({
+        queryKey: [FOLLOWING_COMPANIES_QUERY_KEY],
+        type: 'inactive',
+      });
     },
     onError: (error) => {
       toast.error(error.message || t('toggle-failed'));

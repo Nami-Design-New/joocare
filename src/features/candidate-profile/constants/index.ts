@@ -1,4 +1,4 @@
-import { Building2, Settings } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import type { SidebarLinkItem } from '@/shared/types/sidebar-link.types';
 
 export const CANDIDATE_ROUTES = {
@@ -95,7 +95,7 @@ export const CANDIDATE_SIDEBAR_LINKS: readonly SidebarLinkItem[] = [
   {
     label: 'following-companies',
     href: CANDIDATE_ROUTES.followingCompanies,
-    icon: Building2,
+    image: '/assets/icons/following-companies.svg',
   },
 ];
 
