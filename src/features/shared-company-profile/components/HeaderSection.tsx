@@ -19,8 +19,8 @@ export default function HeaderSection({
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const follow = useToggleFollowCompany({
     companyId: company.id,
-    initialIsFollowing: company.is_following ?? false,
-    initialFollowersCount: company.followers_count ?? null,
+    initialIsFollowing: company.is_followed ?? false,
+    initialFollowersCount: company.followers_count,
     onAuthRequired: () => setLoginModalOpen(true),
   });
 

@@ -82,7 +82,7 @@ export default function CompanyFollowersPage() {
               {format.number(followers.total)}
             </span>
           )}
-          {t('followers')}
+          {t('followers-label', { count: followers.total })}
         </h1>
         <FollowersCountryFilter
           value={followers.countryId}

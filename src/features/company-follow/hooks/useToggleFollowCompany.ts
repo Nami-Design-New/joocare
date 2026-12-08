@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { FOLLOWING_COMPANIES_QUERY_KEY } from '../constants';
 import { toggleCompanyFollow } from '../services/company-follow-service';
 import type {
+  ApiValue,
   FollowedCompany,
   FollowPage,
 } from '../types/company-follow.types';
@@ -28,8 +29,7 @@ function removeCompanyFromPage(
 type UseToggleFollowCompanyOptions = {
   companyId: number;
   initialIsFollowing: boolean;
-  /** `null` when the API does not return the count. */
-  initialFollowersCount?: number | null;
+  initialFollowersCount?: ApiValue<number>;
   onAuthRequired?: () => void;
   onFollowChange?: (isFollowing: boolean) => void;
 };
@@ -37,7 +37,7 @@ type UseToggleFollowCompanyOptions = {
 export function useToggleFollowCompany({
   companyId,
   initialIsFollowing,
-  initialFollowersCount = null,
+  initialFollowersCount,
   onAuthRequired,
   onFollowChange,
 }: UseToggleFollowCompanyOptions) {
@@ -58,7 +58,7 @@ export function useToggleFollowCompany({
     onSuccess: (nextIsFollowing, _variables, context) => {
       if (nextIsFollowing !== context?.wasFollowing) {
         setFollowersCount((count) =>
-          count === null
+          count === null || count === undefined
             ? count
             : Math.max(0, count + (nextIsFollowing ? 1 : -1)),
         );

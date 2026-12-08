@@ -41,7 +41,11 @@ export default function FollowersSummaryCard({
             {format.number(followersQuery.data.total)}
           </span>
         )}
-        <span className="text-sm text-muted-foreground">{t('followers')}</span>
+        <span className="text-sm text-muted-foreground">
+          {t('followers-label', {
+            count: followersQuery.data?.total ?? 0,
+          })}
+        </span>
       </div>
       <Button
         asChild

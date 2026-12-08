@@ -6,6 +6,7 @@ import type {
   ApiFollowedCompany,
   ApiLaravelPage,
   ApiToggleFollowResult,
+  ApiValue,
   CompanyFollower,
   CompanyFollowersFilters,
   FollowedCompany,
@@ -84,27 +85,47 @@ export async function getCompanyFollowers(
   };
 }
 
-// The list does not return the company type title, the follow date or the
-// open jobs count yet.
+// Reads a nested field and keeps "not sent" (`undefined`) apart from "sent
+// empty" (`null`).
+function readNested<T, V>(
+  value: ApiValue<T>,
+  read: (value: T) => ApiValue<V>,
+): ApiValue<V> {
+  if (value === undefined || value === null) return value;
+  return read(value) ?? null;
+}
+
 function mapFollowedCompany(company: ApiFollowedCompany): FollowedCompany {
   return {
     id: company.id,
-    name: company.name ?? '',
+    name: company.name,
     image: company.image,
-    typeLabel: null,
-    followedAt: null,
-    openJobsCount: null,
+    typeLabel: readNested(company.domain, (domain) => domain.title),
+    followedAt: company.followed_at,
+    openJobsCount: company.open_jobs_count,
   };
 }
 
-// The list does not return the job title, location or follow date yet.
+function mapFollowerLocation(follower: ApiCompanyFollower): ApiValue<string> {
+  if (follower.city === undefined && follower.country === undefined) {
+    return undefined;
+  }
+  const location = [follower.city?.name, follower.country?.name]
+    .filter(Boolean)
+    .join(', ');
+  return location || null;
+}
+
 function mapCompanyFollower(follower: ApiCompanyFollower): CompanyFollower {
   return {
     id: follower.id,
     name: follower.name,
     image: follower.image,
-    jobTitle: null,
-    location: null,
-    followedAt: null,
+    // The free-text title wins; otherwise the title picked from the lookup.
+    jobTitle:
+      follower.title ||
+      readNested(follower.job_title, (jobTitle) => jobTitle.title),
+    location: mapFollowerLocation(follower),
+    followedAt: follower.followed_at,
   };
 }

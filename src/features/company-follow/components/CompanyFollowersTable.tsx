@@ -7,8 +7,8 @@ import DataTable, {
   type DataTableColumn,
 } from '@/shared/components/common/DataTable';
 import { Button } from '@/shared/components/ui/button';
-import { MISSING_API_VALUE } from '../constants';
 import type { CompanyFollower } from '../types/company-follow.types';
+import { formatApiValue } from '../utils/format-api-value';
 import FollowAvatar from './FollowAvatar';
 
 type CompanyFollowersTableProps = {
@@ -33,12 +33,14 @@ export default function CompanyFollowersTable({
       renderCell: (follower) => (
         <div className="flex items-center gap-3">
           <FollowAvatar
-            name={follower.name}
+            name={follower.name ?? ''}
             image={follower.image}
             className="size-9"
             fallbackClassName="text-xs"
           />
-          <span className="truncate font-medium">{follower.name}</span>
+          <span className="truncate font-medium">
+            {formatApiValue(follower.name)}
+          </span>
         </div>
       ),
     },
@@ -47,21 +49,21 @@ export default function CompanyFollowersTable({
       header: t('columns.job-title'),
       headerClassName: 'min-w-40',
       cellClassName: 'min-w-40',
-      renderCell: (follower) => follower.jobTitle ?? MISSING_API_VALUE,
+      renderCell: (follower) => formatApiValue(follower.jobTitle),
     },
     {
       id: 'location',
       header: t('columns.location'),
       headerClassName: 'min-w-36',
       cellClassName: 'min-w-36',
-      renderCell: (follower) => follower.location ?? MISSING_API_VALUE,
+      renderCell: (follower) => formatApiValue(follower.location),
     },
     {
       id: 'followed-on',
       header: t('columns.followed-on'),
       headerClassName: 'min-w-32',
       cellClassName: 'min-w-32 whitespace-nowrap',
-      renderCell: (follower) => follower.followedAt ?? MISSING_API_VALUE,
+      renderCell: (follower) => formatApiValue(follower.followedAt),
     },
     {
       id: 'profile',
@@ -76,7 +78,7 @@ export default function CompanyFollowersTable({
         >
           <Link
             href={getCandidateProfileHref(follower.id)}
-            aria-label={`${t('view-profile')} ${follower.name}`}
+            aria-label={`${t('view-profile')} ${follower.name ?? ''}`.trim()}
           >
             {t('view-profile')}
           </Link>

@@ -7,42 +7,67 @@ export type ApiLaravelPage<T> = {
   total: number;
 };
 
+/**
+ * A value read from the API: `undefined` when the field is not sent at all,
+ * `null` when it is sent empty. The UI shows `#` and `-` for them.
+ */
+export type ApiValue<T> = T | null | undefined;
+
+type ApiNamedLookup = {
+  id: number;
+  name: string;
+};
+
+// Display fields are optional: the API may not send them yet.
 export type ApiFollowedCompany = {
   id: number;
-  name: string | null;
+  name?: string | null;
   image: string | null;
-  employer_type_id: number | null;
+  /** Company domain (Hospital, Healthcare Group, ...). */
+  domain?: { id: number; title: string | null } | null;
+  open_jobs_count?: number | null;
+  /** Already formatted by the API in the request locale, e.g. "8 December 2026". */
+  followed_at?: string | null;
 };
 
 export type ApiCompanyFollower = {
   id: number;
-  name: string;
-  email: string;
+  name?: string | null;
   image: string | null;
-  is_pinned: boolean;
+  /** Free-text job title; `null` when only `job_title_id` is set. */
+  title?: string | null;
+  job_title_id?: number | null;
+  /** Job title picked from the lookup. */
+  job_title?: { id: number; title: string | null } | null;
+  country_id?: number | null;
+  country?: ApiNamedLookup | null;
+  city_id?: number | null;
+  city?: ApiNamedLookup | null;
+  /** Already formatted by the API in the request locale, e.g. "8 December 2026". */
+  followed_at?: string | null;
 };
 
 export type ApiToggleFollowResult = {
   is_following: boolean;
 };
 
-// `null` marks a value the API does not return yet: the UI shows a placeholder.
+// See `ApiValue`: `undefined` = not sent (`#`), `null` = sent empty (`-`).
 export type FollowedCompany = {
   id: number;
-  name: string;
+  name: ApiValue<string>;
   image: string | null;
-  typeLabel: string | null;
-  followedAt: string | null;
-  openJobsCount: number | null;
+  typeLabel: ApiValue<string>;
+  followedAt: ApiValue<string>;
+  openJobsCount: ApiValue<number>;
 };
 
 export type CompanyFollower = {
   id: number;
-  name: string;
+  name: ApiValue<string>;
   image: string | null;
-  jobTitle: string | null;
-  location: string | null;
-  followedAt: string | null;
+  jobTitle: ApiValue<string>;
+  location: ApiValue<string>;
+  followedAt: ApiValue<string>;
 };
 
 export type FollowPage<T> = {

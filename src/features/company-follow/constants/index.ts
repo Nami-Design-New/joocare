@@ -1,8 +1,10 @@
 export const FOLLOW_PAGE_SIZE = 10;
 export const FOLLOW_SKELETON_ROWS = 4;
 
-// Shown in place of a value the API does not return yet.
+// Shown in place of a field the API does not send at all.
 export const MISSING_API_VALUE = '#';
+// Shown in place of a field the API sends as `null` (or empty).
+export const EMPTY_API_VALUE = '-';
 
 export const FOLLOWING_COMPANIES_QUERY_KEY = 'following-companies';
 export const COMPANY_FOLLOWERS_QUERY_KEY = 'company-followers';
