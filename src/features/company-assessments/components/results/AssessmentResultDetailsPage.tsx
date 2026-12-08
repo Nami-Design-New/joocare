@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import HttpStatusState from '@/shared/components/HttpStatusState';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { getHttpStatusCode } from '@/shared/lib/http-error';
@@ -32,6 +32,7 @@ export default function AssessmentResultDetailsPage({
   isExternal = false,
 }: AssessmentResultDetailsPageProps) {
   const t = useTranslations('companyPage.assessments.answers');
+  const router = useRouter();
   const [page, setPage] = useState(1);
   const query = useGetAssessmentResult(resultId, page);
   const result = query.data;
@@ -44,6 +45,12 @@ export default function AssessmentResultDetailsPage({
     <div className="flex min-w-0 flex-col gap-6">
       <Link
         href={backHref}
+        onClick={(event) => {
+          if (window.history.length > 1) {
+            event.preventDefault();
+            router.back();
+          }
+        }}
         className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-assessment-primary"
       >
         <ChevronLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
