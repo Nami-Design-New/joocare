@@ -237,8 +237,8 @@ export function mapCandidateProfile(
     },
     careerPreferences: {
       desiredDesignations: displayList(
-        preference === null ? null : preference?.desired_designations,
-        (entry) => display(lookupName(entry)),
+        preference === null ? null : preference?.job_titles,
+        (entry) => display(lookupName(entry.job_title)),
       ),
       preferredWorkLocations: displayList(
         item.relocation_countries,
@@ -246,7 +246,7 @@ export function mapCandidateProfile(
       ),
       desiredIndustries: industry == null ? placeholder(industry) : [industry],
       noticePeriod: display(
-        lookupName(preference === null ? null : preference?.notice_period),
+        lookupName(preference === null ? null : preference?.availability),
       ),
       willingToRelocate: displayBoolean(item.willing_to_relocate, labels),
     },

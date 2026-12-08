@@ -113,8 +113,10 @@ export type CandidateProfileApiItem = {
   willing_to_relocate?: boolean | null;
   preference?: {
     job_search_status?: string | { value?: string | null } | null;
-    desired_designations?: ProfileLookupApiItem[] | null;
-    notice_period?: string | ProfileLookupApiItem | null;
+    job_titles?:
+      | { id: number; job_title?: ProfileLookupApiItem | null }[]
+      | null;
+    availability?: ProfileLookupApiItem | null;
   } | null;
   experiences?:
     | {
