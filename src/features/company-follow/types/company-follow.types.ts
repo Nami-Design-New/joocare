@@ -40,7 +40,7 @@ export type CompanyFollower = {
   id: number;
   name: string;
   image: string | null;
-  specialty: string | null;
+  jobTitle: string | null;
   location: string | null;
   followedAt: string | null;
 };

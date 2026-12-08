@@ -2,11 +2,13 @@
 
 import { useState } from 'react';
 import { useLocale } from 'next-intl';
-import { FOLLOW_PAGE_SIZE } from '../constants';
+import { useCompanyAccess } from '@/features/company/hooks/useCompanyAccess';
+import { CANDIDATE_PROFILE_PATH, FOLLOW_PAGE_SIZE } from '../constants';
 import { useGetCompanyFollowers } from './useGetCompanyFollowers';
 
 export function useCompanyFollowers() {
   const locale = useLocale();
+  const access = useCompanyAccess();
   const [currentPage, setCurrentPage] = useState(1);
   const [countryId, setCountryId] = useState('');
   const followersQuery = useGetCompanyFollowers({
@@ -22,6 +24,9 @@ export function useCompanyFollowers() {
     currentPage,
     countryId,
     hasFilter: Boolean(countryId),
+    // Every role but the hiring manager sees followers; only some of them
+    // can open a candidate profile.
+    canViewProfile: access.canAccess(CANDIDATE_PROFILE_PATH),
     isLoading: followersQuery.isPending,
     isError: followersQuery.isError,
     error: followersQuery.error,

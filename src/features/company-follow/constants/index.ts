@@ -8,6 +8,7 @@ export const FOLLOWING_COMPANIES_QUERY_KEY = 'following-companies';
 export const COMPANY_FOLLOWERS_QUERY_KEY = 'company-followers';
 
 export const COMPANY_FOLLOWERS_ROUTE = '/company/company-profile/followers';
+export const CANDIDATE_PROFILE_PATH = '/company/candidate-profile';
 export const EXPLORE_JOBS_ROUTE = '/jobs';
 
 // Figma icon, rendered as a mask so it follows the text color.

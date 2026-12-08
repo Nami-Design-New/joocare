@@ -1527,7 +1527,7 @@
     "retry": "حاول مرة أخرى",
     "columns": {
       "name": "الاسم",
-      "specialty": "التخصص",
+      "job-title": "المسمى الوظيفي",
       "location": "الموقع",
       "followed-on": "تاريخ المتابعة",
       "profile": "الملف الشخصي"

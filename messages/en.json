@@ -1527,7 +1527,7 @@
     "retry": "Try again",
     "columns": {
       "name": "Name",
-      "specialty": "Specialty",
+      "job-title": "Job Title",
       "location": "Location",
       "followed-on": "Followed on",
       "profile": "Profile"

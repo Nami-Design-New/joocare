@@ -14,14 +14,17 @@ import FollowAvatar from './FollowAvatar';
 type CompanyFollowersTableProps = {
   followers: CompanyFollower[];
   direction: 'ltr' | 'rtl';
+  /** Hides the profile column for roles that cannot open candidate profiles. */
+  canViewProfile: boolean;
 };
 
 export default function CompanyFollowersTable({
   followers,
   direction,
+  canViewProfile,
 }: CompanyFollowersTableProps) {
   const t = useTranslations('companyFollow');
-  const columns: DataTableColumn<CompanyFollower>[] = [
+  const allColumns: DataTableColumn<CompanyFollower>[] = [
     {
       id: 'name',
       header: t('columns.name'),
@@ -40,11 +43,11 @@ export default function CompanyFollowersTable({
       ),
     },
     {
-      id: 'specialty',
-      header: t('columns.specialty'),
+      id: 'job-title',
+      header: t('columns.job-title'),
       headerClassName: 'min-w-40',
       cellClassName: 'min-w-40',
-      renderCell: (follower) => follower.specialty ?? MISSING_API_VALUE,
+      renderCell: (follower) => follower.jobTitle ?? MISSING_API_VALUE,
     },
     {
       id: 'location',
@@ -81,6 +84,9 @@ export default function CompanyFollowersTable({
       ),
     },
   ];
+  const columns = canViewProfile
+    ? allColumns
+    : allColumns.filter((column) => column.id !== 'profile');
 
   return (
     <div className="rounded-2xl bg-card p-2 sm:p-4">

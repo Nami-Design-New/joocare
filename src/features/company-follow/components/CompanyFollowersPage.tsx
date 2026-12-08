@@ -55,6 +55,7 @@ export default function CompanyFollowersPage() {
         <CompanyFollowersTable
           followers={followers.followers}
           direction={followers.direction}
+          canViewProfile={followers.canViewProfile}
         />
         {followers.total > followers.pageSize ? (
           <CustomPagination

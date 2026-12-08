@@ -97,13 +97,13 @@ function mapFollowedCompany(company: ApiFollowedCompany): FollowedCompany {
   };
 }
 
-// The list does not return the specialty, location or follow date yet.
+// The list does not return the job title, location or follow date yet.
 function mapCompanyFollower(follower: ApiCompanyFollower): CompanyFollower {
   return {
     id: follower.id,
     name: follower.name,
     image: follower.image,
-    specialty: null,
+    jobTitle: null,
     location: null,
     followedAt: null,
   };
