@@ -23,8 +23,7 @@ export default function JobMatchBadge({
   const { data: session } = useSession();
 
   if (session?.authRole !== 'candidate') return null;
-
-  const matchScore = score ?? 90;
+  if (score == null) return null;
 
   return (
     <Badge
@@ -34,7 +33,7 @@ export default function JobMatchBadge({
     >
       {icon ?? <Sparkles aria-hidden="true" />}
       <span className="sr-only">{t('resume-match')}</span>
-      {format.number(matchScore / 100, { style: 'percent' })}
+      {format.number(score / 100, { style: 'percent' })}
     </Badge>
   );
 }

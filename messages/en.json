@@ -1694,7 +1694,6 @@
       "error-description": "Something went wrong while searching candidates. Please try again.",
       "retry": "Try again",
       "options-error": "Could not load options.",
-      "back-to-database": "Back to Talent Database",
       "send-message": "Send Message",
       "close": "Close",
       "recipients": "To · {count, plural, one {# selected candidate} other {# selected candidates}}",

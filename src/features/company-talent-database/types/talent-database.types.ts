@@ -51,11 +51,6 @@ export type TalentCandidate = {
   isPinned: boolean;
 };
 
-// Fixture rows for AI Talent Match, which is still on preview data.
-export type TalentPreviewCandidate = TalentCandidate & {
-  attributes: TalentFilterValues;
-};
-
 export type TalentCandidatesPage = {
   candidates: TalentCandidate[];
   total: number;

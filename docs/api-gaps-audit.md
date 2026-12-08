@@ -1,6 +1,6 @@
 # الناقص في ربط الـ APIs (مراجعة من الكود)
 
-تاريخ المراجعة: 8 ديسمبر 2026. المراجعة بقراءة الكود فقط، من غير تشغيل التطبيق ولا `lint` ولا `tsc`.
+تاريخ المراجعة: 8 ديسمبر 2026. المراجعة بقراءة الكود، مع فحص بالمتصفح لإجابات الـ Screening وروابط بروفايل Talent Database.
 
 القاعدة: لو الملف ده اختلف مع ملفات docs القديمة، الكود هو المرجع. اتقارن بـ `API_PENDING.md` و`hiring-management-*-pending.md`.
 
@@ -12,8 +12,6 @@
 
 | # | الأولوية | الجزء | الملف | الوضع الحالي | المطلوب |
 | - | -------- | ----- | ----- | ------------ | ------- |
-| 1.1 | 🟠 | بروفايل المرشح من Talent Database | `src/features/company-talent-database/utils/candidate-profile.ts` | بيتبني من `candidateProfilePreview` ويبدّل الاسم والإيميل والتليفون بس | استخدام `GET C/users/{id}/profile` زي باقي المصادر |
-| 1.2 | 🟠 | نسبة المطابقة `90%` | `src/features/jobs/components/candidate/JobMatchBadge.tsx:27` | `score ?? 90` | إخفاء الـ badge أو حالة «غير متاح» لما `match_score` مرجعش |
 | 1.3 | 🟡 | فلتر الدول في Talent Database | `src/features/company-talent-database/constants/talent-filters.ts` | `COUNTRIES` ثابتة (4 دول) | lookup الدول من الـ API، والتأكد إن الفلتر بيرجّع نتايج صح |
 | 1.4 | 🟡 | اقتراحات الـ Summary وبروفايل الخريج في CV Builder | `ProfessionalSummaryStep.tsx` و`WorkExperienceStep.tsx` | `SUGGESTED_SUMMARIES` و`FRESH_GRADUATE_PROFILE` من `cv-builder-preview-data.ts` | قرار: تفضل ثابتة ولا تيجي من endpoint |
 
@@ -51,7 +49,9 @@
 
 - اتمسح `ai-job-match-preview-data.ts` و`candidate-assessment-preview-data.ts`.
 - `assessment-data.ts` فضل فيه `CATEGORY_PREVIEW_SIZE` و`ASSESSMENT_PAGE_SIZE` بس، واتشال `categorySeeds` و`assessmentSeeds`.
-- `npx tsc --noEmit` عدّى من غير أخطاء بعد المسح.
+- اتمسح كود بروفايل Talent Database الميت: `utils/candidate-profile.ts` و`talent-preview-data.ts` و`candidate-profile-preview-data.ts` ونوع `TalentPreviewCandidate`، واتبسّطت صفحة `candidate-profile` (من غير `source` و`jobId`). واتشال مفتاح `back-to-database` من `en.json` و`ar.json` لأنه بقى مش مستخدم.
+- اتصلح `JobMatchBadge`: لو `match_score` مرجعش (`null` أو `undefined`) مش بيعرض الـ badge، بدل `90%` الثابتة.
+- `npx tsc --noEmit` عدّى من غير أخطاء بعد كل ده. ما شغلتش `npm run lint` على المشروع كله، والـ ESLint على الملفات المتغيّرة وقع بسبب نقص الذاكرة.
 
 ## 3. الـ docs: اتنفّذ (8 ديسمبر 2026)
 
@@ -62,8 +62,6 @@
 
 ## 4. ترتيب مقترح للتنفيذ
 
-1. 1.1: ربط بروفايل Talent Database بـ `GET C/users/{id}/profile`.
-2. 1.2: إصلاح `JobMatchBadge`.
-3. 2.1: قرار ATS (`coming-soon` أو انتظار الـ endpoint).
-4. 2.3: تحديد مصير صفحة shared-projects القديمة.
-5. متابعة الباك على البنود 🔴 في 1 (مستني الباك).
+1. 2.1: قرار ATS (`coming-soon` أو انتظار الـ endpoint).
+2. 2.3: تحديد مصير صفحة shared-projects القديمة.
+3. متابعة الباك على البنود 🔴 في 1 (مستني الباك).
