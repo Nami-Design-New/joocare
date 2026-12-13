@@ -74,15 +74,18 @@ type SettingBasicInfoMessages = {
   profileImageInvalidSize: string;
   cvInvalidType: string;
   cvInvalidSize: string;
+  cvRequired: string;
   otherJobTitleRequired: string;
 };
 
 type CreateSettingBasicInfoSchemaOptions = {
   messages?: SettingBasicInfoMessages;
+  hasExistingCv?: boolean;
 };
 
 export const createSettingBasicInfoSchema = ({
   messages,
+  hasExistingCv = false,
 }: CreateSettingBasicInfoSchemaOptions = {}) =>
   z
     .object({
@@ -175,7 +178,11 @@ export const createSettingBasicInfoSchema = ({
           'Please enter the other job title.',
         path: ['otherJobTitle'],
       },
-    );
+    )
+    .refine((data) => hasExistingCv || data.uploadCV.length > 0, {
+      message: messages?.cvRequired ?? 'CV is required',
+      path: ['uploadCV'],
+    });
 
 export const SettingBasicInfoSchema = createSettingBasicInfoSchema();
 

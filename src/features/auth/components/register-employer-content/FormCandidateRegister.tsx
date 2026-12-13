@@ -92,6 +92,7 @@ const FormCandidateRegister = () => {
         jobTitleRequired: t('authPage.validation.job-title-required'),
         countryRequired: t('authPage.validation.country-required'),
         cityRequired: t('authPage.validation.city-required'),
+        cvRequired: t('authPage.validation.cv-required'),
         passwordRequired: t('authPage.validation.password-required'),
         passwordMin: t('common.password-validation.minimum-error'),
         passwordMax: t('authPage.validation.password-max'),
@@ -400,7 +401,6 @@ const FormCandidateRegister = () => {
           render={({ field }) => (
             <FilepondUpload
               label={t('authPage.common.upload-cv')}
-              hint={t('authPage.common.optional')}
               value={field.value}
               acceptedFileTypes={CV_ACCEPTED_FILE_TYPES}
               invalidTypeMessage={t('authPage.validation.cv-invalid-type')}

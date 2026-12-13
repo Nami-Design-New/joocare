@@ -115,12 +115,14 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
           ),
           cvInvalidType: t('authPage.validation.cv-invalid-type'),
           cvInvalidSize: t('authPage.validation.max-file-size-5mb'),
+          cvRequired: t('authPage.validation.cv-required'),
           otherJobTitleRequired: t(
             'authPage.validation.other-job-title-required',
           ),
         },
+        hasExistingCv: showExistingCv,
       }),
-    [t],
+    [t, showExistingCv],
   );
   const queryClient = useQueryClient();
   const { mutateAsync: deleteImageUser, isPending: isDeletingImage } =
@@ -630,7 +632,6 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
             label={t('jobDetailsPage.upload-cv')}
             files={field.value}
             onChange={field.onChange}
-            hint={t('candidateSettingsPage.optional')}
             allowImagePreview={false}
             acceptedFileTypes={CV_ACCEPTED_FILE_TYPES}
             invalidTypeMessage={t('authPage.validation.cv-invalid-type')}
@@ -663,7 +664,10 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
               setShowExistingCv(false);
               setUploadedCvPath(null);
               field.onChange([]);
-              clearErrors('uploadCV');
+              setError('uploadCV', {
+                type: 'required',
+                message: t('authPage.validation.cv-required'),
+              });
             }}
             allowMultiple={false}
             maxFiles={1}

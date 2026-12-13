@@ -18,6 +18,7 @@ type CreateRegisterCandidateSchemaOptions = {
   jobTitleRequired?: string;
   countryRequired?: string;
   cityRequired?: string;
+  cvRequired?: string;
   passwordRequired?: string;
   passwordMin?: string;
   passwordMax?: string;
@@ -40,7 +41,8 @@ export const createRegisterCandidateSchema = ({
   jobTitleRequired = 'Job title is required',
   countryRequired = 'Country is required',
   cityRequired = 'City is required',
-  passwordRequired = 'Password is required',
+  cvRequired = 'CV is required',
+  passwordRequired ='Password is required',
   passwordMin = 'Password must be at least 8 characters',
   passwordMax = 'Password must be at most 15 characters',
   passwordRules,
@@ -106,7 +108,10 @@ export const createRegisterCandidateSchema = ({
         rules: passwordRules,
       }),
 
-      uploadCV: optionalString,
+      uploadCV: z
+        .string({ message: cvRequired })
+        .trim()
+        .min(1, { message: cvRequired }),
 
       confirmRegister: z.boolean().default(false),
 
