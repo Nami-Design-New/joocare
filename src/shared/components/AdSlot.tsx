@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
-import { DESKTOP_MEDIA_QUERY } from '@/shared/constants';
+import { AD_SLOTS, DESKTOP_MEDIA_QUERY } from '@/shared/constants';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
-import { getAdsenseClientId } from '@/shared/lib/adsense';
+import { getAdsenseClientId, isAdsensePreview } from '@/shared/lib/adsense';
 import { cn } from '@/shared/lib/utils';
 
 declare global {
@@ -15,25 +15,28 @@ declare global {
 }
 
 type AdSlotProps = {
-  slotId: string;
+  slot: keyof typeof AD_SLOTS;
   className?: string;
   /** Render the ad only on desktop screens (`lg` and up). */
   desktopOnly?: boolean;
 };
 
 export default function AdSlot({
-  slotId,
+  slot,
   className,
   desktopOnly = false,
 }: AdSlotProps) {
   const t = useTranslations();
   const clientId = getAdsenseClientId();
+  const slotId = AD_SLOTS[slot];
+  const isPreview = isAdsensePreview();
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
   const isPushedRef = useRef(false);
-  const isVisible = Boolean(clientId && slotId) && (!desktopOnly || isDesktop);
+  const isEnabled = isPreview || Boolean(clientId && slotId);
+  const isVisible = isEnabled && (!desktopOnly || isDesktop);
 
   useEffect(() => {
-    if (!isVisible) {
+    if (!isVisible || isPreview) {
       isPushedRef.current = false;
       return;
     }
@@ -47,7 +50,7 @@ export default function AdSlot({
     } catch {
       // AdSense throws when the ad is blocked or the slot is already filled.
     }
-  }, [isVisible]);
+  }, [isVisible, isPreview]);
 
   if (!isVisible) return null;
 
@@ -62,13 +65,19 @@ export default function AdSlot({
       <span className="text-xs text-muted-foreground">
         {t('common.ads.label')}
       </span>
-      <ins
-        className="adsbygoogle block min-h-62.5 w-full"
-        data-ad-client={clientId ?? undefined}
-        data-ad-slot={slotId}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
+      {isPreview ? (
+        <div className="flex min-h-62.5 w-full items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted text-sm text-muted-foreground">
+          {slot}
+        </div>
+      ) : (
+        <ins
+          className="adsbygoogle block min-h-62.5 w-full"
+          data-ad-client={clientId ?? undefined}
+          data-ad-slot={slotId}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      )}
     </aside>
   );
 }

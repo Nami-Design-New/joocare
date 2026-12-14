@@ -12,7 +12,6 @@ import TopEmployers from '@/features/home/components/TopEmployers';
 import WhyUs from '@/features/home/components/WhyUs';
 import AdSlot from '@/shared/components/AdSlot';
 import HttpStatusState from '@/shared/components/HttpStatusState';
-import { AD_SLOTS } from '@/shared/constants';
 import { getHttpStatusCode } from '@/shared/lib/http-error';
 
 export const revalidate = 300;
@@ -87,7 +86,7 @@ export default async function Home({
       />
       <div className="layout-shell bg-white">
         <div className="layout-content">
-          <AdSlot slotId={AD_SLOTS.homePage} className="pb-10 md:pb-20" />
+          <AdSlot slot="homePage" className="pb-10 md:pb-20" />
         </div>
       </div>
       <Testimonials

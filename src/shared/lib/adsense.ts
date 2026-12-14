@@ -9,3 +9,11 @@ export function getAdsenseClientId(): string | null {
 
   return clientId;
 }
+
+// Shows placeholder boxes instead of real ads. Never active in production builds.
+export function isAdsensePreview(): boolean {
+  return (
+    process.env.NODE_ENV !== 'production' &&
+    process.env.NEXT_PUBLIC_ADSENSE_PREVIEW === 'true'
+  );
+}

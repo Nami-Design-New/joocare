@@ -6,7 +6,7 @@ import { JobsSearchFilters } from '@/features/jobs/types/index.types';
 import AdSlot from '@/shared/components/AdSlot';
 import { CustomPagination } from '@/shared/components/CustomPagination';
 import EmptyDataState from '@/shared/components/EmptyDataState';
-import { AD_SLOTS, JOBS_LIST_AD_INTERVAL } from '@/shared/constants';
+import { JOBS_LIST_AD_INTERVAL } from '@/shared/constants';
 import CandidateJobCard from './CandidateJobCard';
 import { useTranslations } from 'next-intl';
 import { Fragment } from 'react';
@@ -48,10 +48,7 @@ export default function JobsList({
               <Fragment key={job.id}>
                 <CandidateJobCard job={job} href={`/jobs/${job.id}`} />
                 {showAd ? (
-                  <AdSlot
-                    slotId={AD_SLOTS.jobsListInFeed}
-                    className="col-span-full"
-                  />
+                  <AdSlot slot="jobsListInFeed" className="col-span-full" />
                 ) : null}
               </Fragment>
             );

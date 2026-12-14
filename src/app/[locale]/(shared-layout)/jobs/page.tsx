@@ -21,7 +21,6 @@ import {
 } from '@/features/jobs/utils';
 import AdSlot from '@/shared/components/AdSlot';
 import Breadcrumb from '@/shared/components/Breadcrumb';
-import { AD_SLOTS } from '@/shared/constants';
 import { getTranslations } from 'next-intl/server';
 import GpuFixClient from '@/shared/components/GpuFixClient';
 import { getSharedOgImage } from '@/shared/util/metadata';
@@ -328,7 +327,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                   salaryTypeOptions={filtersData.salaryTypes}
                 />
                 <AdSlot
-                  slotId={AD_SLOTS.jobsListSidebar}
+                  slot="jobsListSidebar"
                   className="mt-6"
                   desktopOnly
                 />
