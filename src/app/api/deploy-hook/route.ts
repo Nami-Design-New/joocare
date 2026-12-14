@@ -59,7 +59,7 @@ function spawnDeploy(target: string) {
     cwd: "/home/quickzap",
     detached: true,
     stdio: "ignore",
-    env: DEPLOY_ENV,
+    env: DEPLOY_ENV as unknown as NodeJS.ProcessEnv,
   });
 
   child.unref();
