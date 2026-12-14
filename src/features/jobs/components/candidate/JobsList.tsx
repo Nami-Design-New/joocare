@@ -3,10 +3,13 @@
 import { buildJobsPagePath } from '@/features/jobs/utils';
 import { JobListItem } from '@/features/jobs/types/jobs.types';
 import { JobsSearchFilters } from '@/features/jobs/types/index.types';
+import AdSlot from '@/shared/components/AdSlot';
 import { CustomPagination } from '@/shared/components/CustomPagination';
 import EmptyDataState from '@/shared/components/EmptyDataState';
+import { AD_SLOTS, JOBS_LIST_AD_INTERVAL } from '@/shared/constants';
 import CandidateJobCard from './CandidateJobCard';
 import { useTranslations } from 'next-intl';
+import { Fragment } from 'react';
 
 type JobsListProps = {
   jobs: JobListItem[];
@@ -36,9 +39,23 @@ export default function JobsList({
     <>
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {jobs.length > 0 ? (
-          jobs.map((job) => (
-            <CandidateJobCard key={job.id} job={job} href={`/jobs/${job.id}`} />
-          ))
+          jobs.map((job, index) => {
+            const position = index + 1;
+            const showAd =
+              position % JOBS_LIST_AD_INTERVAL === 0 && position < jobs.length;
+
+            return (
+              <Fragment key={job.id}>
+                <CandidateJobCard job={job} href={`/jobs/${job.id}`} />
+                {showAd ? (
+                  <AdSlot
+                    slotId={AD_SLOTS.jobsListInFeed}
+                    className="col-span-full"
+                  />
+                ) : null}
+              </Fragment>
+            );
+          })
         ) : (
           <EmptyDataState
             title={t('jobsPage.empty-title')}

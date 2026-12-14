@@ -6,6 +6,9 @@
       "next": "Next page",
       "page": "Page {page, number}"
     },
+    "ads": {
+      "label": "Advertisement"
+    },
     "password-validation": {
       "title": "Your password must contain:",
       "length": "At least 8 characters",

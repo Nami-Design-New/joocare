@@ -15,7 +15,9 @@ import {
   getPublicJobDetailsCached,
 } from '@/features/jobs/services/job-details-service';
 import { stripHtml, truncateText } from '@/features/jobs/utils';
+import AdSlot from '@/shared/components/AdSlot';
 import Breadcrumb from '@/shared/components/Breadcrumb';
+import { AD_SLOTS } from '@/shared/constants';
 import HttpStatusState from '@/shared/components/HttpStatusState';
 import { getHttpStatusCode } from '@/shared/lib/http-error';
 import { toAbsoluteUrl } from '@/shared/lib/request-origin';
@@ -219,8 +221,13 @@ export default async function page({ params }: PageProps) {
                   jobDetails?.job?.title ?? jobDetails?.job?.job_title?.title
                 }
               />
+              <AdSlot
+                slotId={AD_SLOTS.jobDetailsSidebar}
+                desktopOnly
+              />
             </div>
           </div>
+          <AdSlot slotId={AD_SLOTS.jobDetailsBottom} className="mt-8" />
           <SimilarJobsSection jobs={jobDetails.similar_jobs} />
         </section>{' '}
       </section>

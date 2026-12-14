@@ -6,6 +6,9 @@
       "next": "الصفحة التالية",
       "page": "صفحة {page, number}"
     },
+    "ads": {
+      "label": "إعلان"
+    },
     "password-validation": {
       "title": "يجب أن تحتوي كلمة المرور على:",
       "length": "8 أحرف على الأقل",
