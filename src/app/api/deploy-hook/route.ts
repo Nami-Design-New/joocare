@@ -8,6 +8,15 @@ export const dynamic = "force-dynamic";
 const DEFAULT_SCRIPT = "/home/quickzap/deploy/deploy.sh";
 const ZERO_SHA = "0000000000000000000000000000000000000000";
 
+// Inherited .env values would leak into other targets' builds.
+const DEPLOY_ENV = {
+  HOME: "/home/quickzap",
+  USER: "quickzap",
+  LOGNAME: "quickzap",
+  LANG: "C.UTF-8",
+  PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+};
+
 // repository full name -> branch -> target understood by the server deploy script
 const DEPLOY_TARGETS: Record<string, Record<string, string>> = {
   "Nami-Design-New/joocare": {
@@ -50,6 +59,7 @@ function spawnDeploy(target: string) {
     cwd: "/home/quickzap",
     detached: true,
     stdio: "ignore",
+    env: DEPLOY_ENV,
   });
 
   child.unref();
