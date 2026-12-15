@@ -51,7 +51,11 @@ export default function DashboardReportsBanner({
         {isExporting ? (
           <Loader2 aria-hidden="true" className="size-4 animate-spin" />
         ) : (
-          <DashboardIcon name="download" width={16} />
+          <DashboardIcon
+            name="download"
+            width={16}
+            className={cn(DASHBOARD_EXPORT_ENABLED && 'brightness-0 invert')}
+          />
         )}
         {t(isExporting ? 'exporting-report' : 'export-report')}
       </Button>
