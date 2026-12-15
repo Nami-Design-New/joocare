@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react';
+import { Download, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/lib/utils';
@@ -51,11 +51,7 @@ export default function DashboardReportsBanner({
         {isExporting ? (
           <Loader2 aria-hidden="true" className="size-4 animate-spin" />
         ) : (
-          <DashboardIcon
-            name="download"
-            width={16}
-            className={cn(DASHBOARD_EXPORT_ENABLED && 'brightness-0 invert')}
-          />
+          <Download aria-hidden="true" className="size-4" />
         )}
         {t(isExporting ? 'exporting-report' : 'export-report')}
       </Button>
