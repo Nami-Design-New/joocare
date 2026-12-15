@@ -2551,6 +2551,8 @@
         "reports-description": "Export your full dashboard data (jobs, applications, hiring alerts and recruiter activity) as Excel reports for any period.",
         "coming-soon": "Coming soon",
         "export-report": "Export Report",
+        "exporting-report": "Exporting...",
+        "export-failed": "Unable to export the report. Please try again.",
         "active-jobs-title": "Active Job Listings",
         "active-jobs-description": "Current Active Job Listings",
         "applications-title": "Total Applications",

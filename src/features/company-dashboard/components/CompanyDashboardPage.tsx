@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import RouteErrorFallback from '@/shared/components/RouteErrorFallback';
 import { useCompanyDashboard } from '../hooks/useCompanyDashboard';
 import { useDashboardJobs } from '../hooks/useDashboardJobs';
+import { useExportDashboard } from '../hooks/useExportDashboard';
 import {
   formatDashboardNumber,
   formatGrowthRate,
@@ -29,7 +30,21 @@ export default function CompanyDashboardPage({
   const locale = useLocale();
   const dashboard = useCompanyDashboard(designPreview);
   const jobs = useDashboardJobs(designPreview);
+  const exportMutation = useExportDashboard();
   const data = dashboard.data;
+  const { periods } = dashboard;
+  function exportReport() {
+    if (exportMutation.isPending) return;
+    exportMutation.mutate({
+      months: {
+        applications: periods.applications,
+        duration: periods.duration,
+        cvDownloads: periods.cvDownloads,
+        visits: periods.visits,
+      },
+      recruitersMonth: periods.recruiters,
+    });
+  }
   const number = (value: number | undefined, compact = false) =>
     value === undefined
       ? t('no-data')
@@ -60,7 +75,11 @@ export default function CompanyDashboardPage({
         <h1 className="text-[21px] leading-6.5 font-semibold text-foreground">
           {t('title')}
         </h1>
-        <DashboardReportsBanner />
+        <DashboardReportsBanner
+          onExport={exportReport}
+          isExporting={exportMutation.isPending}
+          disabled={designPreview || dashboard.loading}
+        />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 md:[&>section:last-child]:col-span-2 xl:[&>section:last-child]:col-span-1">
           <DashBoardStatsCard
             title={t('active-jobs-title')}

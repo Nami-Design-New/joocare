@@ -1,8 +1,21 @@
+import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/components/ui/button';
+import { cn } from '@/shared/lib/utils';
+import { DASHBOARD_EXPORT_ENABLED } from '../constants/dashboard-config';
 import DashboardIcon from './DashboardIcon';
 
-export default function DashboardReportsBanner() {
+type DashboardReportsBannerProps = {
+  onExport: () => void;
+  isExporting: boolean;
+  disabled?: boolean;
+};
+
+export default function DashboardReportsBanner({
+  onExport,
+  isExporting,
+  disabled = false,
+}: DashboardReportsBannerProps) {
   const t = useTranslations('companyPage.dashboard.design');
   return (
     <section className="flex min-h-22 flex-wrap items-center gap-4 rounded-2xl bg-card px-6 py-5 lg:flex-nowrap">
@@ -14,9 +27,11 @@ export default function DashboardReportsBanner() {
           <h2 className="text-base leading-5 font-semibold text-secondary">
             {t('reports-title')}
           </h2>
-          <span className="rounded-full border border-warning/50 bg-warning-bg px-2.5 py-0.5 text-xs leading-4 text-dashboard-coming">
-            {t('coming-soon')}
-          </span>
+          {DASHBOARD_EXPORT_ENABLED ? null : (
+            <span className="rounded-full border border-warning/50 bg-warning-bg px-2.5 py-0.5 text-xs leading-4 text-dashboard-coming">
+              {t('coming-soon')}
+            </span>
+          )}
         </div>
         <p className="mt-1.5 text-sm leading-4.5 text-muted-foreground">
           {t('reports-description')}
@@ -24,11 +39,21 @@ export default function DashboardReportsBanner() {
       </div>
       <Button
         type="button"
-        disabled
-        className="h-9.5 gap-2 rounded-full bg-muted px-4.5 text-sm text-muted-foreground disabled:opacity-50"
+        disabled={!DASHBOARD_EXPORT_ENABLED || disabled || isExporting}
+        aria-busy={isExporting}
+        onClick={onExport}
+        className={cn(
+          'h-9.5 gap-2 rounded-full px-4.5 text-sm',
+          !DASHBOARD_EXPORT_ENABLED &&
+            'bg-muted text-muted-foreground disabled:opacity-50',
+        )}
       >
-        <DashboardIcon name="download" width={16} />
-        {t('export-report')}
+        {isExporting ? (
+          <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+        ) : (
+          <DashboardIcon name="download" width={16} />
+        )}
+        {t(isExporting ? 'exporting-report' : 'export-report')}
       </Button>
     </section>
   );
