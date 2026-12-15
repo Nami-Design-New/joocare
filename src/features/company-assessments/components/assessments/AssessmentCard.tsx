@@ -54,6 +54,7 @@ export default function AssessmentCard({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const isPaused = assessment.isPaused;
   const title = assessment.title;
+  const { canUpdate, canDelete } = assessment;
 
   return (
     <Card className="gap-4 rounded-[28px] border-none p-4 shadow-none">
@@ -88,14 +89,16 @@ export default function AssessmentCard({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-44">
-                <DropdownMenuItem asChild>
-                  <Link
-                    href={`/company/assessments/${assessment.categoryId}/create?assessmentId=${assessment.id}`}
-                  >
-                    <Pencil aria-hidden="true" className="size-4" />
-                    {detailsT('edit-assessment')}
-                  </Link>
-                </DropdownMenuItem>
+                {canUpdate ? (
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={`/company/assessments/${assessment.categoryId}/create?assessmentId=${assessment.id}`}
+                    >
+                      <Pencil aria-hidden="true" className="size-4" />
+                      {detailsT('edit-assessment')}
+                    </Link>
+                  </DropdownMenuItem>
+                ) : null}
                 <DropdownMenuItem onSelect={() => setPauseOpen(true)}>
                   {isPaused ? (
                     <Play aria-hidden="true" className="size-4" />
@@ -104,16 +107,18 @@ export default function AssessmentCard({
                   )}
                   {isPaused ? detailsT('unpause') : detailsT('pause')}
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="text-destructive focus:text-destructive"
-                  onSelect={() => setDeleteOpen(true)}
-                >
-                  <Trash2
-                    aria-hidden="true"
-                    className="size-4 text-destructive"
-                  />
-                  {t('delete-action')}
-                </DropdownMenuItem>
+                {canDelete ? (
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onSelect={() => setDeleteOpen(true)}
+                  >
+                    <Trash2
+                      aria-hidden="true"
+                      className="size-4 text-destructive"
+                    />
+                    {t('delete-action')}
+                  </DropdownMenuItem>
+                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

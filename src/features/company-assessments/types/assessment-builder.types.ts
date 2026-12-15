@@ -50,6 +50,8 @@ export type SavedAssessment = {
   /** Relative text from the API (e.g. "2 days ago"), shown as is. */
   createdAt: string;
   isPaused: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
   createdBy: { name: string; role: string | null } | null;
 };
 

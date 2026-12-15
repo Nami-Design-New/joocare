@@ -28,6 +28,8 @@ function mapAssessment(item: AssessmentApiItem): Assessment {
     associatedJobs: item.jobs_count ?? 0,
     externalInvitations: item.invitations_count ?? 0,
     isPaused: item.is_active === false,
+    canUpdate: item.can_update === true,
+    canDelete: item.can_delete === true,
   };
 }
 
@@ -64,6 +66,8 @@ function mapSavedAssessment(item: AssessmentApiItem): SavedAssessment {
     ),
     createdAt: item.created_at,
     isPaused: item.is_active === false,
+    canUpdate: item.can_update === true,
+    canDelete: item.can_delete === true,
     createdBy: item.company_admin
       ? {
           name: item.company_admin.name,

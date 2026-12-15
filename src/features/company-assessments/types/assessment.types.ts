@@ -76,6 +76,8 @@ export type AssessmentApiItem = {
   invitations_count?: number;
   /** `false` while the company has paused the assessment. */
   is_active?: boolean;
+  can_update?: boolean;
+  can_delete?: boolean;
   /** Company admin who created it (details endpoint only). */
   company_admin?: AssessmentCreatorApiItem | null;
   created_at: string;
@@ -101,4 +103,6 @@ export type Assessment = {
   associatedJobs: number;
   externalInvitations: number;
   isPaused: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
 };

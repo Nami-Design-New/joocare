@@ -23,8 +23,8 @@ type AssessmentDetailsActionsProps = {
   assessmentTitle: string;
   categoryId: string;
   isPaused: boolean;
-  /** Joocare library assessments can only be shared. */
-  canManage: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
 };
 
 export default function AssessmentDetailsActions({
@@ -32,7 +32,8 @@ export default function AssessmentDetailsActions({
   assessmentTitle,
   categoryId,
   isPaused,
-  canManage,
+  canUpdate,
+  canDelete,
 }: AssessmentDetailsActionsProps) {
   const t = useTranslations('companyPage.assessments.details');
   const assessmentT = useTranslations('companyPage.assessments');
@@ -47,45 +48,45 @@ export default function AssessmentDetailsActions({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {canManage ? (
-        <>
-          <Button
-            size="sm"
-            variant="destructive"
-            className="rounded-full px-4"
-            onClick={() => setDeleteOpen(true)}
-          >
-            <Trash2 aria-hidden="true" className="size-3.5" />
-            {t('delete')}
-          </Button>
-          <Button
-            size="sm"
-            variant={isPaused ? 'secondary' : 'ghost'}
-            className={
-              isPaused
-                ? 'rounded-full bg-success px-4 text-white hover:bg-success/90'
-                : 'rounded-full bg-warning/20 px-4 text-warning-foreground hover:bg-warning/30'
-            }
-            onClick={() => setPauseOpen(true)}
-          >
-            {isPaused ? (
-              <RefreshCw aria-hidden="true" className="size-3.5" />
-            ) : (
-              <EyeOff aria-hidden="true" className="size-3.5" />
-            )}
-            {isPaused ? t('unpause') : t('pause')}
-          </Button>
-          <Button
-            asChild
-            size="sm"
-            className="rounded-full bg-success px-4 text-white hover:bg-success/90"
-          >
-            <Link href={editHref}>
-              <Pencil aria-hidden="true" className="size-3.5" />
-              {t('edit-assessment')}
-            </Link>
-          </Button>
-        </>
+      {canDelete ? (
+        <Button
+          size="sm"
+          variant="destructive"
+          className="rounded-full px-4"
+          onClick={() => setDeleteOpen(true)}
+        >
+          <Trash2 aria-hidden="true" className="size-3.5" />
+          {t('delete')}
+        </Button>
+      ) : null}
+      <Button
+        size="sm"
+        variant={isPaused ? 'secondary' : 'ghost'}
+        className={
+          isPaused
+            ? 'rounded-full bg-success px-4 text-white hover:bg-success/90'
+            : 'rounded-full bg-warning/20 px-4 text-warning-foreground hover:bg-warning/30'
+        }
+        onClick={() => setPauseOpen(true)}
+      >
+        {isPaused ? (
+          <RefreshCw aria-hidden="true" className="size-3.5" />
+        ) : (
+          <EyeOff aria-hidden="true" className="size-3.5" />
+        )}
+        {isPaused ? t('unpause') : t('pause')}
+      </Button>
+      {canUpdate ? (
+        <Button
+          asChild
+          size="sm"
+          className="rounded-full bg-success px-4 text-white hover:bg-success/90"
+        >
+          <Link href={editHref}>
+            <Pencil aria-hidden="true" className="size-3.5" />
+            {t('edit-assessment')}
+          </Link>
+        </Button>
       ) : null}
       <Button
         variant="ghost"

@@ -46,6 +46,8 @@ const exampleAssessment: Assessment = {
   associatedJobs: 12,
   externalInvitations: 8,
   isPaused: false,
+  canUpdate: true,
+  canDelete: true,
 };
 
 const exampleGroup: PermissionGroup = {
