@@ -31,7 +31,7 @@ export default function WhyUs({
           <h2 className="mt-4 mb-3.5 text-[clamp(30px,3.6vw,50px)] leading-[1.08] font-semibold tracking-[-.02em] text-why-ink rtl:tracking-normal">
             {title}
           </h2>
-          <p className="mx-auto max-w-[800px] text-base leading-relaxed font-light text-why-ink-muted md:text-[16.5px]">
+          <p className="mx-auto text-base leading-relaxed font-light text-why-ink-muted md:text-[16.5px]">
             {t('why-subtitle')}
           </p>
         </header>

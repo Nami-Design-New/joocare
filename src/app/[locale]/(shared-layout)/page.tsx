@@ -48,6 +48,7 @@ export default async function Home({
     throw error;
   }
 
+  console.log('homeData', homeData);
   return (
     <section className="">
       <Hero
