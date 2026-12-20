@@ -39,6 +39,7 @@ const CV_ACCEPTED_FILE_TYPES = [
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
+const CV_MAX_SIZE = 10 * 1024 * 1024;
 
 const FormCandidateRegister = () => {
   const t = useTranslations();
@@ -163,6 +164,19 @@ const FormCandidateRegister = () => {
 
   const { mutate: extractCv } = useExtractCv(handleCvExtracted);
 
+  // A city only belongs to one country, so a new country clears the city.
+  const handleCountryChange = (
+    nextCountry: string,
+    onChange: (value: string) => void,
+  ) => {
+    const previousCountry = getValues('country');
+    onChange(nextCountry);
+    if (nextCountry === previousCountry) return;
+
+    setValue('city', '');
+    setCvOptionLabels((prev) => ({ ...prev, city: undefined }));
+  };
+
   useEffect(() => {
     if (confirmRegisterValue) {
       return;
@@ -200,7 +214,7 @@ const FormCandidateRegister = () => {
       city_id: data.city,
       password: data.createPassword,
       has_medical_license: data.confirmRegister,
-      license_country_id: data.country,
+      license_country_id: data.specificCountry,
       license_title: data.licenseTitle,
       license_number: data.licenseNumber,
       cv: data.uploadCV,
@@ -336,6 +350,9 @@ const FormCandidateRegister = () => {
                   id="country"
                   placeholder={t('authPage.common.country-lower')}
                   {...field}
+                  onChange={(value) =>
+                    handleCountryChange(value, field.onChange)
+                  }
                   options={withExtractedOption(
                     currentCountries.map((c) => ({
                       label: c.name,
@@ -416,7 +433,7 @@ const FormCandidateRegister = () => {
               }}
               allowMultiple={false}
               maxFiles={1}
-              maxSize={5 * 1024 * 1024}
+              maxSize={CV_MAX_SIZE}
               error={errors.uploadCV?.message}
             />
           )}
