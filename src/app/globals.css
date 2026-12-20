@@ -171,6 +171,53 @@
   --color-why-core-edge: var(--why-core-edge);
   --color-why-danger: var(--why-danger);
   --color-why-danger-light: var(--why-danger-light);
+
+  /* AI engine: one meteor turn, and each step lights up as the meteor passes it. */
+  --animate-ai-engine-orbit: spin 14s linear infinite;
+  --animate-ai-engine-step-icon: ai-engine-step-icon 14s ease-in-out infinite;
+  --animate-ai-engine-step-label: ai-engine-step-label 14s ease-in-out infinite;
+
+  @keyframes ai-engine-step-icon {
+    0%,
+    6%,
+    100% {
+      scale: 1.12;
+      border-color: var(--color-why-glow);
+      background-color: color-mix(
+        in oklab,
+        var(--color-why-glow) 22%,
+        var(--color-why-core)
+      );
+      box-shadow: 0 0 18px
+        color-mix(in oklab, var(--color-why-glow) 55%, transparent);
+    }
+    18%,
+    92% {
+      scale: 1;
+      border-color: color-mix(in oklab, var(--color-why-glow) 25%, transparent);
+      background-color: color-mix(
+        in oklab,
+        var(--color-why-core) 70%,
+        transparent
+      );
+      box-shadow: 0 0 0 transparent;
+    }
+  }
+
+  @keyframes ai-engine-step-label {
+    0%,
+    6%,
+    100% {
+      color: var(--color-why-ink);
+      text-shadow: 0 0 12px
+        color-mix(in oklab, var(--color-why-glow) 60%, transparent);
+    }
+    18%,
+    92% {
+      color: var(--color-why-label);
+      text-shadow: 0 0 0 transparent;
+    }
+  }
 }
 
 /* ════════════════════════════════════════

@@ -18,6 +18,8 @@ export type AiEngineStep = {
   icon: LucideIcon;
   side: AiEngineSide;
   row: AiEngineRow;
+  /** Clockwise angle from the top of the core to the icon, in LTR. */
+  angle: number;
   /** Distance from the top of the diagram to the icon, in % of its height. */
   topClassName: string;
 };
@@ -26,6 +28,7 @@ export type AiEngineStep = {
 export const AI_ENGINE_STEPS: AiEngineStep[] = [
   {
     key: 'review-cvs',
+    angle: 337.4,
     icon: FileText,
     side: 'start',
     row: 'outer',
@@ -33,6 +36,7 @@ export const AI_ENGINE_STEPS: AiEngineStep[] = [
   },
   {
     key: 'assess-qualifications',
+    angle: 292.6,
     icon: GraduationCap,
     side: 'start',
     row: 'inner',
@@ -40,6 +44,7 @@ export const AI_ENGINE_STEPS: AiEngineStep[] = [
   },
   {
     key: 'verify-credentials',
+    angle: 247.4,
     icon: ShieldCheck,
     side: 'start',
     row: 'inner',
@@ -47,6 +52,7 @@ export const AI_ENGINE_STEPS: AiEngineStep[] = [
   },
   {
     key: 'evaluate-assessments',
+    angle: 202.4,
     icon: ClipboardCheck,
     side: 'start',
     row: 'outer',
@@ -54,6 +60,7 @@ export const AI_ENGINE_STEPS: AiEngineStep[] = [
   },
   {
     key: 'rank-candidates',
+    angle: 22.6,
     icon: Trophy,
     side: 'end',
     row: 'outer',
@@ -61,6 +68,7 @@ export const AI_ENGINE_STEPS: AiEngineStep[] = [
   },
   {
     key: 'filter-candidates',
+    angle: 67.4,
     icon: Funnel,
     side: 'end',
     row: 'inner',
@@ -68,6 +76,7 @@ export const AI_ENGINE_STEPS: AiEngineStep[] = [
   },
   {
     key: 'qualified-talent',
+    angle: 112.6,
     icon: UserCheck,
     side: 'end',
     row: 'inner',
@@ -75,12 +84,16 @@ export const AI_ENGINE_STEPS: AiEngineStep[] = [
   },
   {
     key: 'repeat-screening',
+    angle: 157.6,
     icon: RefreshCw,
     side: 'end',
     row: 'outer',
     topClassName: 'top-[69.49%]',
   },
 ];
+
+// One turn of the meteor around the core; matches --animate-ai-engine-orbit in globals.css.
+export const AI_ENGINE_CYCLE_SECONDS = 14;
 
 export const AI_ENGINE_FOOTER_KEYS = ['1', '2', '3'] as const;
 

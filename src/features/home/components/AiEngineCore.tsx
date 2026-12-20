@@ -155,34 +155,40 @@ export default function AiEngineCore({ label, className }: AiEngineCoreProps) {
         {label}
       </text>
 
+      {/* Mirrored in RTL so the meteor meets the mirrored steps in the same order. */}
       <g
         style={{ transformOrigin: `${CENTER}px ${CENTER}px` }}
-        className="motion-safe:animate-[spin_14s_linear_infinite]"
+        className="rtl:[transform:scaleX(-1)]"
       >
-        <path
-          d={METEOR_ARC}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          stroke="url(#ai-engine-meteor)"
-          fill="none"
-        />
-        {AI_ENGINE_SPARKS.map(([x, y, r], index) => (
-          <circle
-            key={`${x}-${y}`}
-            cx={x + CORE_OFFSET}
-            cy={y + CORE_OFFSET}
-            r={r}
-            fillOpacity={0.9 - index * 0.07}
-            className="fill-why-glow"
+        <g
+          style={{ transformOrigin: `${CENTER}px ${CENTER}px` }}
+          className="motion-safe:animate-ai-engine-orbit"
+        >
+          <path
+            d={METEOR_ARC}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            stroke="url(#ai-engine-meteor)"
+            fill="none"
           />
-        ))}
-        <circle
-          cx={CENTER}
-          cy={CORE_OFFSET + 2}
-          r="3"
-          filter="url(#ai-engine-head-glow)"
-          className="fill-why-label"
-        />
+          {AI_ENGINE_SPARKS.map(([x, y, r], index) => (
+            <circle
+              key={`${x}-${y}`}
+              cx={x + CORE_OFFSET}
+              cy={y + CORE_OFFSET}
+              r={r}
+              fillOpacity={0.9 - index * 0.07}
+              className="fill-why-glow"
+            />
+          ))}
+          <circle
+            cx={CENTER}
+            cy={CORE_OFFSET + 2}
+            r="3"
+            filter="url(#ai-engine-head-glow)"
+            className="fill-why-label"
+          />
+        </g>
       </g>
     </svg>
   );
