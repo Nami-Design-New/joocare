@@ -8,7 +8,7 @@
     },
     "password-validation": {
       "title": "Your password must contain:",
-      "length": "At least 8 characters",
+      "length": "8 to 15 characters",
       "case": "One uppercase and one lowercase letter",
       "number": "At least one number",
       "special": "At least one special character (!@#$%)",
