@@ -803,6 +803,7 @@
       "title": "المحادثات",
       "list-title": "الرسائل",
       "search-placeholder": "ابحث عن شركة أو مسؤول توظيف...",
+      "search-empty-description": "جرّب اسم شركة أو مسؤول توظيف آخر.",
       "conversation-closed": "المحادثة مغلقة",
       "closed-by-company": "أغلقت {company} المحادثة · {date}",
       "closed-notice-title": "أغلقت {company} هذه المحادثة",

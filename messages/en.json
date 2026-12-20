@@ -803,6 +803,7 @@
       "title": "Chat",
       "list-title": "Message",
       "search-placeholder": "Search companies or recruiters...",
+      "search-empty-description": "Try another company or recruiter name.",
       "conversation-closed": "Conversation closed",
       "closed-by-company": "Conversation closed by {company} · {date}",
       "closed-notice-title": "This conversation has been closed by {company}",

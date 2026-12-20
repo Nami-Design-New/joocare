@@ -19,6 +19,9 @@ export function useChatCopy(role: ChatRole) {
     searchPlaceholder: isCandidate
       ? tCandidate('search-placeholder')
       : tCompany('search-placeholder'),
+    searchEmptyDescription: isCandidate
+      ? tCandidate('search-empty-description')
+      : tCompany('search-empty-description'),
     closedLabel,
     closedTimeline: (conversation: ChatConversation) => {
       // The close date comes with `closed_at` (pending on the backend).
