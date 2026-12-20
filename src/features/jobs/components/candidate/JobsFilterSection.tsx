@@ -27,6 +27,7 @@ export default function JobsFilterSection({
   actionPath,
   search,
   country,
+  countries,
   popularSearches,
   popularSearchesCurrentPage = 1,
   popularSearchesLastPage = 1,
@@ -42,6 +43,9 @@ export default function JobsFilterSection({
     fetchNextPage: fetchCountriesNextPage,
     isFetchingNextPage: countriesFetchingNextPage,
   } = useGetCountries(countrySearch);
+  const selectedCountryFromServer = countries.find(
+    (option) => option.value === location,
+  );
 
   return (
     <section className="">
@@ -91,6 +95,7 @@ export default function JobsFilterSection({
               )}
               placeholder={t('search-filter.by-country')}
               value={location}
+              fallbackSelectedOption={selectedCountryFromServer}
               onChange={setLocation}
               disabled={countriesLoading}
               searchPlaceholder={t('search-filter.country')}
