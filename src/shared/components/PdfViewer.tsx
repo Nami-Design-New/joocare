@@ -187,7 +187,7 @@ export default function PdfViewer({ url, fileName }: PdfViewerProps) {
     return (
       <div
         ref={containerRef}
-        className="mt-6 no-scrollbar flex h-125 w-full flex-col items-center overflow-x-hidden overflow-y-auto text-4xl"
+        className="mt-6 flex h-125 w-full flex-col items-center overflow-x-hidden overflow-y-auto pe-1 text-4xl [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_40%,transparent)_transparent] [scrollbar-width:thin]"
       >
         {isDocxReady ? (
           <iframe
@@ -212,7 +212,7 @@ export default function PdfViewer({ url, fileName }: PdfViewerProps) {
   return (
     <div
       ref={containerRef}
-      className="mt-6 no-scrollbar flex h-125 w-full flex-col items-center overflow-x-hidden overflow-y-auto text-4xl"
+      className="mt-6 flex h-125 w-full flex-col items-center overflow-x-hidden overflow-y-auto pe-1 text-4xl [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_40%,transparent)_transparent] [scrollbar-width:thin]"
     >
       <Document
         file={fileUrl}
