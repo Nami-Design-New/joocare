@@ -25,7 +25,8 @@ export default function CandidateLayoutColumns({
 
   return (
     <section className="mt-4 grid grid-cols-12 gap-4 lg:mt-6 lg:items-stretch">
-      <section className="col-span-12 lg:col-span-3 lg:h-full">
+      {/* Sticks under the sticky header (h-19) with a 1.5rem gap above and below. */}
+      <section className="col-span-12 lg:sticky lg:top-25 lg:col-span-3 lg:h-[calc(100dvh-7.75rem)] lg:self-start">
         {sidebar}
       </section>
       <section className="col-span-12 lg:col-span-9 lg:min-w-0">
