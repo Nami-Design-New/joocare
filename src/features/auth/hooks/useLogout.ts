@@ -1,21 +1,25 @@
 'use client';
 
-import { useRouter } from '@/i18n/navigation';
+import { getPathname } from '@/i18n/navigation';
 import { useLocale } from 'next-intl';
 import { signOut, useSession } from 'next-auth/react';
-import { toast } from 'sonner';
 import { getAuthApiUrl } from '@/shared/lib/api-endpoints';
 import { apiFetch } from '@/shared/lib/fetch-manager';
 import { useQueryClient } from '@tanstack/react-query';
+import {
+  type PendingLogoutToast,
+  savePendingLogoutToast,
+} from '@/features/auth/lib/pending-logout-toast';
 
 type LogoutOptions = {
   redirectTo?: string;
   showSuccessToast?: boolean;
   showErrorToast?: boolean;
+  // Shown after the redirect instead of the logout result toast.
+  toastAfterLogout?: PendingLogoutToast;
 };
 
 export const useLogout = () => {
-  const router = useRouter();
   const locale = useLocale();
   const { data: session } = useSession();
   const queryClient = useQueryClient();
@@ -24,10 +28,12 @@ export const useLogout = () => {
       redirectTo,
       showSuccessToast = true,
       showErrorToast = true,
+      toastAfterLogout,
     } = options;
     const authRole = session?.authRole;
     const accessToken = session?.accessToken;
     const resolvedRedirectTo = redirectTo ?? '/';
+    let pendingToast: PendingLogoutToast | null = null;
 
     try {
       if (authRole && accessToken) {
@@ -47,19 +53,25 @@ export const useLogout = () => {
         }
 
         if (showSuccessToast) {
-          toast.success(message || 'Logged out successfully.');
+          pendingToast = {
+            type: 'success',
+            message: message || 'Logged out successfully.',
+          };
         }
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Logout failed.';
       if (showErrorToast) {
-        toast.error(message);
+        pendingToast = { type: 'error', message };
       }
     } finally {
       await signOut({ redirect: false });
       queryClient.clear();
-      router.push(resolvedRedirectTo);
-      router.refresh();
+      const toastToShow = toastAfterLogout ?? pendingToast;
+      if (toastToShow) savePendingLogoutToast(toastToShow);
+      // Full page load: the client router cache still holds redirects resolved while
+      // logged in (e.g. "/" -> "/for-employers"), so a soft navigation would reuse them.
+      window.location.assign(getPathname({ href: resolvedRedirectTo, locale }));
     }
   };
 

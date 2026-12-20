@@ -48,6 +48,8 @@ type SelectInputFieldProps = {
   portalContainer?: HTMLElement | null;
   allowDeselect?: boolean;
   clearOptionLabel?: string;
+  // Label for a value that isn't in the loaded options (e.g. a value read from the URL).
+  fallbackSelectedOption?: Option;
 };
 
 const CLEAR_OPTION = '__clear__';
@@ -79,6 +81,7 @@ export const SelectInputField = React.forwardRef<
       portalContainer,
       allowDeselect = false,
       clearOptionLabel,
+      fallbackSelectedOption,
       ...props
     },
     ref,
@@ -126,7 +129,10 @@ export const SelectInputField = React.forwardRef<
     }, [loadedSelectedOption]);
     const selectedOption =
       loadedSelectedOption ??
-      (rememberedOption?.value === value ? rememberedOption : undefined);
+      (rememberedOption?.value === value ? rememberedOption : undefined) ??
+      (fallbackSelectedOption?.value === value
+        ? fallbackSelectedOption
+        : undefined);
     const lookupOptions =
       selectedOption && !loadedSelectedOption
         ? [selectedOption, ...options]
@@ -159,6 +165,12 @@ export const SelectInputField = React.forwardRef<
           // query synced to the selected label, which can go stale after a
           // programmatic value change and silently drop items from the list.
           filter={withSearchInput ? undefined : null}
+          // Base UI clears the search input on close without firing its onChange,
+          // so the caller's search would keep the list limited to the last results.
+          // Reset it on open (not on close) so the list doesn't change mid-close animation.
+          onOpenChange={(open) => {
+            if (open && withSearchInput) onSearchChange?.('');
+          }}
           onValueChange={(option) => {
             const nextValue = (option as Option | null)?.value ?? '';
 
@@ -172,6 +184,9 @@ export const SelectInputField = React.forwardRef<
               return;
             }
 
+            // Keep the picked option: closing resets the search, so it may not
+            // be in the loaded options any more.
+            if (option) setRememberedOption(option as Option);
             onChange?.(nextValue);
           }}
           disabled={disabled}

@@ -5,7 +5,6 @@ import { usePathname } from '@/i18n/navigation';
 import { useLogout } from '@/features/auth/hooks/useLogout';
 import { UNAUTHORIZED_EVENT } from '@/shared/lib/fetch-manager';
 import { useSession } from 'next-auth/react';
-import { toast } from 'sonner';
 
 export default function UnauthorizedSessionHandler() {
   const pathname = usePathname();
@@ -35,8 +34,11 @@ export default function UnauthorizedSessionHandler() {
         redirectTo,
         showSuccessToast: false,
         showErrorToast: false,
+        toastAfterLogout: {
+          type: 'error',
+          message: 'Your session has expired. Please log in again.',
+        },
       });
-      toast.error('Your session has expired. Please log in again.');
     };
 
     window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
