@@ -30,6 +30,11 @@ import {
   TRegisterCandidateSchema,
 } from '../../validation/candidate-register-schema';
 import { OTPModal } from '../forget-password/OtpModal';
+import {
+  clearPendingEmailVerification,
+  savePendingEmailVerification,
+} from '../../lib/pending-email-verification';
+import { usePendingEmailVerification } from '../../hooks/usePendingEmailVerification';
 import useGetCountries from '@/shared/hooks/useGetCountries';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import { FilepondUpload } from '@/shared/components/FilepondUpload';
@@ -43,7 +48,7 @@ const CV_MAX_SIZE = 10 * 1024 * 1024;
 
 const FormCandidateRegister = () => {
   const t = useTranslations();
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const verificationEmail = usePendingEmailVerification('candidate');
   const [countrySearchCurrent, setCountrySearchCurrent] = useState('');
   const [countrySearch, setCountrySearch] = useState('');
   const [jobTitleSearch, setJobTitleSearch] = useState('');
@@ -118,7 +123,6 @@ const FormCandidateRegister = () => {
     shouldUnregister: true,
   });
 
-  const verificationEmail = useWatch({ control, name: 'email' });
   const countryId = useWatch({ control, name: 'country' });
   const selectedJobTitle = useWatch({ control, name: 'jobTitle' });
   const {
@@ -139,8 +143,15 @@ const FormCandidateRegister = () => {
     ),
   ];
   const { mutate: submitRegister, isPending } = useRegisterCandidate(() =>
-    setIsModalOpen(true),
+    savePendingEmailVerification({
+      email: getValues('email'),
+      role: 'candidate',
+    }),
   );
+
+  const handleEmailVerificationOpenChange = (open: boolean) => {
+    if (!open) clearPendingEmailVerification();
+  };
 
   const handleCvExtracted = (data: ExtractedCvData) => {
     const { values, optionLabels } = getCvAutofillValues(data, {
@@ -549,9 +560,9 @@ const FormCandidateRegister = () => {
         </div>
       </form>
       <OTPModal
-        open={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        email={verificationEmail}
+        open={verificationEmail !== null}
+        onOpenChange={handleEmailVerificationOpenChange}
+        email={verificationEmail ?? undefined}
         role="candidate"
         purpose="email-confirm"
       />
