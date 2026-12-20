@@ -108,35 +108,53 @@ export function useAiJdBuilder(jobId: number | string | null) {
     setDraftValue('');
     setPendingFiles([]);
 
-    try {
-      const file = entry ? await upload(entry.file) : undefined;
-      const html = await generate({
-        jobId,
-        input: text || AI_JD_DEFAULT_PROMPT,
-        file,
-      });
-      updateMessages((messages) => [
-        ...messages,
-        {
-          id: crypto.randomUUID(),
-          author: 'assistant',
-          sentAt: new Date().toISOString(),
-          text: '',
-          html,
-        },
-      ]);
-    } catch (error) {
+    // Puts the message back in the input so the user can send it again.
+    const restore = () => {
       updateMessages((messages) =>
         messages.filter((message) => message.id !== userMessage.id),
       );
       setDraftValue(text);
       setPendingFiles(entry ? [entry] : []);
+    };
+
+    let file: string | undefined;
+    try {
+      file = entry ? await upload(entry.file) : undefined;
+    } catch (error) {
+      restore();
       toast.error(
         error instanceof Error && error.message
           ? error.message
           : t('send-failed'),
       );
+      return;
     }
+
+    let html: string;
+    try {
+      html = await generate({
+        jobId,
+        input: text || AI_JD_DEFAULT_PROMPT,
+        file,
+      });
+    } catch {
+      // Any failed generate-job-description call means the AI service is not available;
+      // shown above the input, and cleared once the user edits the message.
+      restore();
+      setInputError(t('ai-unavailable'));
+      return;
+    }
+
+    updateMessages((messages) => [
+      ...messages,
+      {
+        id: crypto.randomUUID(),
+        author: 'assistant',
+        sentAt: new Date().toISOString(),
+        text: '',
+        html,
+      },
+    ]);
   };
 
   return {

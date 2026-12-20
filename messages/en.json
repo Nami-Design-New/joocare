@@ -2365,7 +2365,8 @@
         "upload-failed": "Couldn’t upload the file",
         "missing-job": "Save the job details first to use the AI JD Builder",
         "message-too-short": "The provided information is too short.",
-        "invalid-file-type": "Only PDF and DOCX files are supported."
+        "invalid-file-type": "Only PDF and DOCX files are supported.",
+        "ai-unavailable": "AI is currently unavailable. Please try again later."
       },
       "questions": {
         "title": "Questions",
