@@ -20,20 +20,20 @@ const BaseInfoSection = ({
         </h2>
       </div>
 
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-muted-foreground">
+      <div className="flex items-center justify-between gap-4">
+        <span className="shrink-0 text-sm font-semibold text-muted-foreground">
           {t('companyPage.profile.baseInfo.official-email')}
         </span>
         {isPending ? (
           <TextSkeleton />
         ) : (
-          <span className="text-sm font-semibold">
+          <span className="min-w-0 text-end text-sm font-semibold break-all">
             {companyProfileData?.email}
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-muted-foreground">
+      <div className="flex items-center justify-between gap-4">
+        <span className="shrink-0 text-sm font-semibold text-muted-foreground">
           {t('companyPage.profile.baseInfo.location')}
         </span>
         {isPending ? (
@@ -45,8 +45,8 @@ const BaseInfoSection = ({
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-muted-foreground">
+      <div className="flex items-center justify-between gap-4">
+        <span className="shrink-0 text-sm font-semibold text-muted-foreground">
           {t('companyPage.profile.baseInfo.official-phone')}
         </span>
         {isPending ? (
@@ -58,8 +58,8 @@ const BaseInfoSection = ({
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-muted-foreground">
+      <div className="flex items-center justify-between gap-4">
+        <span className="shrink-0 text-sm font-semibold text-muted-foreground">
           {t('companyPage.profile.baseInfo.founded')}
         </span>
         {isPending ? (
