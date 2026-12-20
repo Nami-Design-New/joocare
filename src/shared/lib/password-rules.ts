@@ -9,7 +9,9 @@ export const PASSWORD_RULE_KEYS = [
 
 export function getPasswordRules(value: string) {
   return {
-    length: value.length >= PASSWORD_MIN_LENGTH,
+    length:
+      value.length >= PASSWORD_MIN_LENGTH &&
+      value.length <= PASSWORD_MAX_LENGTH,
     case: /[A-Z]/.test(value) && /[a-z]/.test(value),
     number: /[0-9]/.test(value),
     special: /[^\p{L}\p{N}\s]/u.test(value),
