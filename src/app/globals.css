@@ -162,13 +162,15 @@
   --color-why-bg-glow: var(--why-bg-glow);
   --color-why-bg-mid: var(--why-bg-mid);
   --color-why-ink: var(--why-ink);
-  --color-why-ink-muted: var(--why-ink-muted);
-  --color-why-line: var(--why-line);
-  --color-why-mint: var(--why-mint);
-  --color-why-green: var(--why-green);
-  --color-why-green-light: var(--why-green-light);
-  --color-legacy-accent: var(--legacy-accent);
-  --color-legacy-accent-light: var(--legacy-accent-light);
+  --color-why-ink-soft: var(--why-ink-soft);
+  --color-why-aqua: var(--why-aqua);
+  --color-why-glow: var(--why-glow);
+  --color-why-glow-soft: var(--why-glow-soft);
+  --color-why-label: var(--why-label);
+  --color-why-core: var(--why-core);
+  --color-why-core-edge: var(--why-core-edge);
+  --color-why-danger: var(--why-danger);
+  --color-why-danger-light: var(--why-danger-light);
 }
 
 /* ════════════════════════════════════════
@@ -310,18 +312,19 @@
   --avatar-green-bg: #d8fae0;
 
   /* Home "Why Joocare" — dark AI engine section */
-  --why-bg: #0b1012;
-  --why-bg-glow: #17211f;
-  --why-bg-mid: #111819;
-  --why-ink: #e9f1ec;
-  --why-ink-muted: rgba(233, 241, 236, 0.68);
-  --why-line: rgba(206, 243, 213, 0.12);
-  --why-grid: rgba(206, 243, 213, 0.045);
-  --why-mint: #cef3d5;
-  --why-green: #1fad36;
-  --why-green-light: #61d174;
-  --legacy-accent: #c9806f;
-  --legacy-accent-light: #de9886;
+  --why-bg: #09211a;
+  --why-bg-glow: #052a22;
+  --why-bg-mid: #0b362b;
+  --why-ink: #f4fffb;
+  --why-ink-soft: #d6ebe2;
+  --why-aqua: #65fbd2;
+  --why-glow: #3cffb4;
+  --why-glow-soft: #7dffe3;
+  --why-label: #d8fff6;
+  --why-core: #0e3a2f;
+  --why-core-edge: #061f19;
+  --why-danger: #ff5353;
+  --why-danger-light: #ff7b7b;
 
   /* Accent — lighter green tint for hover/active states */
   --accent: oklch(0.468 0.148 145 / 8%); /* second-color08 */
@@ -542,18 +545,6 @@
 @layer utilities {
   .bg-primary-gradient {
     background: var(--bg-primary-gradient);
-  }
-  .bg-why-grid {
-    background-image:
-      linear-gradient(var(--why-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--why-grid) 1px, transparent 1px);
-    background-size: 44px 44px;
-    background-position: center;
-    mask-image: radial-gradient(
-      ellipse 80% 75% at 50% 55%,
-      black 35%,
-      rgb(0 0 0 / 50%) 100%
-    );
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;

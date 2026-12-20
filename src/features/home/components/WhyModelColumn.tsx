@@ -18,17 +18,21 @@ export default function WhyModelColumn({
   items,
 }: WhyModelColumnProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-3.5">
+    <div className="flex min-w-0 flex-col gap-6">
       <WhyTagPill tone={tone} className="self-start">
         {tag}
       </WhyTagPill>
-      <h3 className="mt-1.5 text-2xl leading-tight font-semibold">{title}</h3>
-      <p className="mb-1.5 text-sm leading-relaxed font-light text-why-ink-muted">
+      <h3 className="text-2xl leading-tight font-bold md:text-[28px]">
+        {title}
+      </h3>
+      <p className="text-[15px] leading-[1.55] text-why-ink-soft/62">
         {description}
       </p>
-      {items.map((item) => (
-        <WhyModelCard key={item.id} tone={tone} item={item} />
-      ))}
+      <div className="flex flex-col gap-3">
+        {items.map((item) => (
+          <WhyModelCard key={item.id} tone={tone} item={item} />
+        ))}
+      </div>
     </div>
   );
 }

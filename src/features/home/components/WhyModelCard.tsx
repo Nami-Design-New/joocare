@@ -3,16 +3,25 @@ import type { HomeWhyModel, HomeWhyTone } from '../types/home.types';
 import WhyModelIcon from './WhyModelIcon';
 
 const modelCardVariants = cva(
-  'grid grid-cols-[auto_1fr] items-start gap-3.5 rounded-[14px] border bg-linear-to-b p-4',
+  'grid grid-cols-[auto_1fr] items-center gap-3.5 rounded-2xl border p-4',
   {
     variants: {
       tone: {
-        legacy: 'border-why-line from-white/[3.2%] to-white/[1.2%]',
-        model: 'border-why-green-light/18 from-why-green/7 to-why-green/2',
+        legacy: 'border-white/10 bg-white/5',
+        model: 'border-why-aqua/14 bg-why-aqua/6',
       },
     },
   },
 );
+
+const descriptionVariants = cva('text-[13px] leading-[19px]', {
+  variants: {
+    tone: {
+      legacy: 'text-why-ink-soft/56',
+      model: 'text-why-ink-soft/62',
+    },
+  },
+});
 
 type WhyModelCardProps = {
   tone: HomeWhyTone;
@@ -24,12 +33,10 @@ export default function WhyModelCard({ tone, item }: WhyModelCardProps) {
     <article className={modelCardVariants({ tone })}>
       <WhyModelIcon tone={tone} />
       <div>
-        <h4 className="mt-px mb-1 text-[14.5px] leading-snug font-semibold">
+        <h4 className="mb-0.5 text-base leading-tight font-semibold">
           {item.title}
         </h4>
-        <p className="text-[12.5px] leading-normal font-light text-why-ink-muted">
-          {item.description}
-        </p>
+        <p className={descriptionVariants({ tone })}>{item.description}</p>
       </div>
     </article>
   );
