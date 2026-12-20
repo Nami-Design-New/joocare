@@ -365,8 +365,10 @@
     },
     "validation": {
       "name-required": "Name is required",
+      "email-required": "Email is required",
       "email-invalid": "Email is invalid",
       "inquiry-type-required": "Inquiry type is required",
+      "message-required": "Message is required",
       "message-min": "Message must be at least 10 characters",
       "other-inquiry-type-required": "Other inquiry type is required",
       "phone-required": "Phone number is required",
