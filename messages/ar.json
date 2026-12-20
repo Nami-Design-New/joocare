@@ -365,8 +365,10 @@
     },
     "validation": {
       "name-required": "الاسم مطلوب",
+      "email-required": "البريد الإلكتروني مطلوب",
       "email-invalid": "البريد الإلكتروني غير صالح",
       "inquiry-type-required": "نوع الاستفسار مطلوب",
+      "message-required": "الرسالة مطلوبة",
       "message-min": "يجب أن تحتوي الرسالة على 10 أحرف على الأقل",
       "other-inquiry-type-required": "نوع الاستفسار الآخر مطلوب",
       "phone-required": "رقم الهاتف مطلوب",

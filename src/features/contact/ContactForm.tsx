@@ -83,8 +83,10 @@ export default function ContactForm({
     resolver: zodResolver(
       createContactSchema({
         nameRequired: t('contactPage.validation.name-required'),
+        emailRequired: t('contactPage.validation.email-required'),
         emailInvalid: t('contactPage.validation.email-invalid'),
         inquiryTypeRequired: t('contactPage.validation.inquiry-type-required'),
+        messageRequired: t('contactPage.validation.message-required'),
         messageMin: t('contactPage.validation.message-min'),
         otherInquiryTypeRequired: t(
           'contactPage.validation.other-inquiry-type-required',
