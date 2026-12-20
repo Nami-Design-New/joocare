@@ -6,6 +6,7 @@ import DataTable, {
   type DataTableColumn,
 } from '@/shared/components/common/DataTable';
 import { Button } from '@/shared/components/ui/button';
+import { SUPER_ADMIN_ROLE_VALUE } from '../constants';
 import type { CompanyMember } from '../types/member.types';
 
 type MembersTableProps = {
@@ -85,31 +86,32 @@ export default function MembersTable({
       header: t('columns.actions'),
       headerClassName: 'min-w-40',
       cellClassName: 'min-w-40',
-      renderCell: (member) => (
-        <div className="flex items-center justify-center gap-1.5">
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => onEdit(member)}
-            className="h-8 rounded-full bg-secondary px-3 text-xs text-white hover:bg-secondary/90"
-            aria-label={`${t('edit')} ${member.name}`}
-          >
-            <Pencil className="size-3" />
-            {t('edit')}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="destructive"
-            onClick={() => onDelete(member)}
-            className="h-8 rounded-full px-3 text-xs"
-            aria-label={`${t('delete')} ${member.name}`}
-          >
-            <Trash2 className="size-3" />
-            {t('delete')}
-          </Button>
-        </div>
-      ),
+      renderCell: (member) =>
+        member.roleValue === SUPER_ADMIN_ROLE_VALUE ? null : (
+          <div className="flex items-center justify-center gap-1.5">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => onEdit(member)}
+              className="h-8 rounded-full bg-secondary px-3 text-xs text-white hover:bg-secondary/90"
+              aria-label={`${t('edit')} ${member.name}`}
+            >
+              <Pencil className="size-3" />
+              {t('edit')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="destructive"
+              onClick={() => onDelete(member)}
+              className="h-8 rounded-full px-3 text-xs"
+              aria-label={`${t('delete')} ${member.name}`}
+            >
+              <Trash2 className="size-3" />
+              {t('delete')}
+            </Button>
+          </div>
+        ),
     },
   ];
 
