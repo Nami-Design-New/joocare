@@ -60,7 +60,8 @@ export const Testimonials = ({
 }) => {
   const t = useTranslations();
   const locale = useLocale();
-  // console.log("review ::", reviews);
+  const navButtonClass =
+    'static size-10 translate-y-0 rounded-full border border-border text-secondary transition-all hover:bg-secondary hover:text-white sm:size-12 rtl:[&_svg]:rotate-180';
 
   return (
     <section className="bg-background py-10 md:py-20">
@@ -70,6 +71,7 @@ export const Testimonials = ({
             opts={{
               align: 'start',
               loop: false,
+              direction: locale === 'ar' ? 'rtl' : 'ltr',
             }}
           >
             {/* Header */}
@@ -80,11 +82,9 @@ export const Testimonials = ({
               </div>
 
               {/* Shadcn carousel controls wired to the same Carousel context */}
-              <div
-                className={`flex shrink-0 gap-2 sm:gap-4 ${locale === 'ar' ? 'flex-row-reverse' : ''}`}
-              >
-                <CarouselPrevious className="static size-10 translate-y-0 rounded-full border border-border text-secondary transition-all hover:bg-secondary hover:text-white sm:size-12" />
-                <CarouselNext className="static size-10 translate-y-0 rounded-full border border-border text-secondary transition-all hover:bg-secondary hover:text-white sm:size-12" />
+              <div className="flex shrink-0 gap-2 sm:gap-4">
+                <CarouselPrevious className={navButtonClass} />
+                <CarouselNext className={navButtonClass} />
               </div>
             </div>
 
