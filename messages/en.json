@@ -365,8 +365,10 @@
     },
     "validation": {
       "name-required": "Name is required",
+      "email-required": "Email is required",
       "email-invalid": "Email is invalid",
       "inquiry-type-required": "Inquiry type is required",
+      "message-required": "Message is required",
       "message-min": "Message must be at least 10 characters",
       "other-inquiry-type-required": "Other inquiry type is required",
       "phone-required": "Phone number is required",
@@ -554,6 +556,7 @@
       "confirm-authorized": "You must confirm that you are authorized to represent this company",
       "terms-required": "You must accept the Privacy Policy and Terms & Conditions",
       "max-file-size-5mb": "Max file size is 5MB",
+      "max-file-size": "Max file size is {size}MB",
       "invalid-file-type": "Invalid file type",
       "upload-failed": "Upload failed"
     },
