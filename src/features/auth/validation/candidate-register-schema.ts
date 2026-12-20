@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hasValidNationalPhoneLength } from '@/shared/lib/phone';
 import { createPasswordSchema } from '@/shared/validation/password-schema';
 
 // Reusable transforms
@@ -42,7 +43,7 @@ export const createRegisterCandidateSchema = ({
   countryRequired = 'Country is required',
   cityRequired = 'City is required',
   cvRequired = 'CV is required',
-  passwordRequired ='Password is required',
+  passwordRequired = 'Password is required',
   passwordMin = 'Password must be at least 8 characters',
   passwordMax = 'Password must be at most 15 characters',
   passwordRules,
@@ -60,13 +61,7 @@ export const createRegisterCandidateSchema = ({
     .regex(/^[\d\s\-\+\(\)]+$/, {
       message: phoneInvalid,
     })
-    .refine(
-      (value) => {
-        const digitsOnly = value.replace(/\D/g, '');
-        return digitsOnly.length >= 7 && digitsOnly.length <= 15;
-      },
-      { message: phoneDigits },
-    );
+    .refine(hasValidNationalPhoneLength, { message: phoneDigits });
 
   return z
     .object({

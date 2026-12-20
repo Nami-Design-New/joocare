@@ -7,6 +7,17 @@ import {
 
 export const DEFAULT_PHONE_COUNTRY: Country = 'AE';
 export const MIN_PHONE_NUMBER_LENGTH = 7;
+export const MAX_PHONE_NUMBER_LENGTH = 15;
+
+// The phone input stores the full international value (+966...): the 7–15 digit rule
+// applies to the national number only, without the country code.
+export const hasValidNationalPhoneLength = (value: string) => {
+  const nationalLength = parsePhoneNumber(value)?.nationalNumber.length ?? 0;
+  return (
+    nationalLength >= MIN_PHONE_NUMBER_LENGTH &&
+    nationalLength <= MAX_PHONE_NUMBER_LENGTH
+  );
+};
 
 export const getCountryCodeByPhoneCode = (
   phoneCode?: string | null,

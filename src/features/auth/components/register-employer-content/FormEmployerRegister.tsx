@@ -53,7 +53,7 @@ const FormEmployerRegister = () => {
         personFullNameMin: t('authPage.validation.person-full-name-min'),
         personFullNameMax: t('authPage.validation.person-full-name-max'),
         phoneRequired: t('authPage.validation.phone-required'),
-        phoneMax: t('authPage.validation.phone-max'),
+        phoneDigits: t('authPage.validation.phone-digits'),
         passwordRequired: t('authPage.validation.password-required'),
         passwordMin: t('common.password-validation.minimum-error'),
         passwordMax: t('authPage.validation.password-max'),

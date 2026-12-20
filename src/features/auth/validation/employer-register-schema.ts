@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hasValidNationalPhoneLength } from '@/shared/lib/phone';
 import { createPasswordSchema } from '@/shared/validation/password-schema';
 
 type CreateRegisterEmployerSchemaOptions = {
@@ -12,7 +13,7 @@ type CreateRegisterEmployerSchemaOptions = {
   personFullNameMin?: string;
   personFullNameMax?: string;
   phoneRequired?: string;
-  phoneMax?: string;
+  phoneDigits?: string;
   passwordMin?: string;
   passwordMax?: string;
   passwordRequired?: string;
@@ -32,7 +33,7 @@ export const createRegisterEmployerSchema = ({
   personFullNameMin = 'Person full name must be at least 3 characters',
   personFullNameMax = 'Person full name must be less than 100 characters',
   phoneRequired = 'Phone number is required',
-  phoneMax = 'Phone number must be less than 15 characters',
+  phoneDigits = 'Phone number must be between 7-15 digits',
   passwordMin = 'Password must be at least 8 characters',
   passwordMax = 'Password must be less than 15 characters',
   passwordRequired,
@@ -66,8 +67,8 @@ export const createRegisterEmployerSchema = ({
       .string({
         message: phoneRequired,
       })
-      .min(7, { message: phoneRequired })
-      .max(15, { message: phoneMax }),
+      .min(1, { message: phoneRequired })
+      .refine(hasValidNationalPhoneLength, { message: phoneDigits }),
     createPassword: createPasswordSchema({
       required: passwordRequired,
       min: passwordMin,

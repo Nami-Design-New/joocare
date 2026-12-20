@@ -533,7 +533,6 @@
       "phone-required": "Phone number is required",
       "phone-invalid": "Phone number contains invalid characters",
       "phone-digits": "Phone number must be between 7-15 digits",
-      "phone-max": "Phone number must be less than 15 characters",
       "full-name-required": "Full name is required",
       "full-name-min": "Full name must be at least 2 characters",
       "job-title-required": "Job title is required",
