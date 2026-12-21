@@ -216,8 +216,8 @@ function mapValues(record: ApiRecord): CvBuilderValues {
       getId(record, 'experience_id') ||
       getId(jobProfile ?? {}, 'experience_id'),
     specialty:
-      getId(record, 'specialty_id') || getId(jobProfile ?? {}, 'specialty_id'),
-    specialtyLabel: lookupLabel(jobSource('specialty')),
+      asString(jobSource('specialty_title')) ||
+      lookupLabel(jobSource('specialty')),
     subspecialty: asString(
       jobSource('subspecialty_title') ?? jobSource('sub_specialty_title'),
     ),

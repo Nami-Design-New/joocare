@@ -75,7 +75,6 @@ export function getEmptyCvValues(): CvBuilderValues {
       yearsOfExperience: '',
       experienceLabel: '',
       specialty: '',
-      specialtyLabel: '',
       subspecialty: '',
       hasLicense: false,
       availableNow: false,

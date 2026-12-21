@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import useGetExperiences from '@/shared/hooks/useGetExperiences';
 import useGetJobTitles from '@/shared/hooks/useGetJobTitles';
-import useGetSpecialties from '@/shared/hooks/useGetSpecialties';
 import CvSelectField from '../fields/CvSelectField';
 import CvSwitchCard from '../fields/CvSwitchCard';
 import CvTextField from '../fields/CvTextField';
@@ -15,10 +14,8 @@ export default function JobProfileStep() {
   const t = useTranslations('candidatePage.buildCv');
   const [jobTitleSearch, setJobTitleSearch] = useState('');
   const [experienceSearch, setExperienceSearch] = useState('');
-  const [specialtySearch, setSpecialtySearch] = useState('');
   const jobTitles = useGetJobTitles(jobTitleSearch);
   const experiences = useGetExperiences(experienceSearch);
-  const specialties = useGetSpecialties(specialtySearch);
   const jobTitleOptions = useMemo(
     () =>
       jobTitles.jobTitles
@@ -38,16 +35,6 @@ export default function JobProfileStep() {
         }))
         .filter((item) => item.label && item.value),
     [experiences.experiences],
-  );
-  const specialtyOptions = useMemo(
-    () =>
-      specialties.specialties
-        .map((item) => ({
-          label: String(item.title ?? item.name ?? ''),
-          value: String(item.id ?? ''),
-        }))
-        .filter((item) => item.label && item.value),
-    [specialties.specialties],
   );
 
   return (
@@ -82,18 +69,10 @@ export default function JobProfileStep() {
         isFetchingNextPage={experiences.isFetchingNextPage}
       />
       <div className="grid gap-5 sm:grid-cols-2">
-        <CvSelectField
+        <CvTextField
           name="jobProfile.specialty"
           label={t('job-profile.specialty')}
           placeholder={t('job-profile.specialty-placeholder')}
-          options={specialtyOptions}
-          disabled={specialties.isLoading}
-          withSearchInput
-          onSearchChange={setSpecialtySearch}
-          clearable
-          onReachEnd={() => void specialties.fetchNextPage()}
-          hasNextPage={specialties.hasNextPage}
-          isFetchingNextPage={specialties.isFetchingNextPage}
         />
         <CvTextField
           name="jobProfile.subspecialty"

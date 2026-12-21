@@ -138,7 +138,6 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
       yearsOfExperience: required,
       experienceLabel: z.string().optional(),
       specialty: required,
-      specialtyLabel: z.string().optional(),
       subspecialty: optional,
       hasLicense: z.boolean(),
       availableNow: z.boolean(),

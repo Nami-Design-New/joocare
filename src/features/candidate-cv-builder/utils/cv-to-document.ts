@@ -146,7 +146,7 @@ export function toCvDocument(
       : [],
     highlights: [
       jobProfile.experienceLabel,
-      jobProfile.specialtyLabel && labels.specialty(jobProfile.specialtyLabel),
+      jobProfile.specialty && labels.specialty(jobProfile.specialty),
       jobProfile.subspecialty && labels.subspecialty(jobProfile.subspecialty),
       jobProfile.hasLicense && labels.licensed,
       jobProfile.availableNow && labels.availableNow,

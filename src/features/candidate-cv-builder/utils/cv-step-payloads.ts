@@ -67,8 +67,8 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
         ...(values.jobProfile.yearsOfExperience
           ? { experience_id: toId(values.jobProfile.yearsOfExperience) }
           : {}),
-        ...(values.jobProfile.specialty
-          ? { specialty_id: toId(values.jobProfile.specialty) }
+        ...(text(values.jobProfile.specialty)
+          ? { specialty_title: text(values.jobProfile.specialty) }
           : {}),
         ...(text(values.jobProfile.subspecialty)
           ? {
