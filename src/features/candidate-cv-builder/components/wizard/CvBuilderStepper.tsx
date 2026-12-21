@@ -43,7 +43,7 @@ export default function CvBuilderStepper({ wizard }: CvBuilderStepperProps) {
                     // Mobile/tablet: horizontal, starts after this circle, reaches to where the next circle begins
                     'absolute start-8.5 end-0 top-3.25 h-2',
                     // Desktop: vertical, starts below this circle, stops before next circle top
-                    'lg:start-3.25 lg:end-auto lg:top-8 lg:bottom-0 lg:w-2 lg:h-auto',
+                    'lg:start-3.25 lg:end-auto lg:top-8 lg:bottom-0 lg:h-auto lg:w-2',
                     isCompleted ? 'bg-cv-builder-primary' : 'bg-muted',
                   )}
                 />

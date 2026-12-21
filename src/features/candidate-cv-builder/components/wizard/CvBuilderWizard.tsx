@@ -4,10 +4,12 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useRouter } from '@/i18n/navigation';
+import DeleteModal from '@/shared/components/modals/DeleteModal';
 import SuccessModal from '@/shared/components/modals/SuccessModal';
 import { Button } from '@/shared/components/ui/button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { CV_BUILDER_ROUTES, CV_BUILDER_STEPS } from '../../constants';
+import { useDeleteCvDraft } from '../../hooks/useDeleteCvDraft';
 import { useGetCvBuilder } from '../../hooks/useGetCvBuilder';
 import { useHasBuiltCv } from '../../hooks/useHasBuiltCv';
 import { useCvBuilderWizard } from '../../hooks/useCvBuilderWizard';
@@ -77,6 +79,12 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
   const [initialMode] = useState(mode);
   const wizard = useCvBuilderWizard(initialMode, remoteCv);
   const step = CV_BUILDER_STEPS[wizard.stepIndex];
+  const deleteDraft = useDeleteCvDraft();
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  // A new CV becomes a draft as soon as step one is saved; the CV isn't
+  // refetched then, so `mode` stays 'new'.
+  const isDraft =
+    mode === 'draft' || (mode === 'new' && wizard.isStepCompleted(0));
 
   return (
     <FormProvider {...wizard.form}>
@@ -93,10 +101,30 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
           className="flex min-w-0 flex-col gap-8 sm:gap-15"
         >
           <CvStepContent step={step.key} />
-          <CvBuilderFooter wizard={wizard} />
+          <CvBuilderFooter
+            wizard={wizard}
+            onDeleteDraft={isDraft ? () => setIsDeleteOpen(true) : undefined}
+          />
         </form>
       </section>
 
+      <DeleteModal
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        title={t('delete-modal.title')}
+        description={t('delete-modal.description')}
+        confirmLabel={t('delete-modal.confirm')}
+        cancelLabel={t('delete-modal.cancel')}
+        isLoading={deleteDraft.isPending}
+        onConfirm={() =>
+          deleteDraft.mutate(undefined, {
+            onSuccess: () => {
+              setIsDeleteOpen(false);
+              router.replace(CV_BUILDER_ROUTES.root);
+            },
+          })
+        }
+      />
       <SuccessModal
         open={wizard.modal === 'saved'}
         onOpenChange={(open) => {
