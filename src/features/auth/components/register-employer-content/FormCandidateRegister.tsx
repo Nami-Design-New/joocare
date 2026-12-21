@@ -15,15 +15,6 @@ import useGetJobTitles from '@/shared/hooks/useGetJobTitles';
 import { useEffect, useState } from 'react';
 import { parsePhoneNumber } from 'react-phone-number-input';
 import { OTHER_JOB_TITLE_VALUE } from '../../constants';
-import { useExtractCv } from '../../hooks/useExtractCv';
-import type {
-  CvAutofillOptionLabels,
-  ExtractedCvData,
-} from '../../types/extract-cv.types';
-import {
-  getCvAutofillValues,
-  withExtractedOption,
-} from '../../utils/cv-autofill';
 import { useRegisterCandidate } from '../../hooks/useRegisterCandidate';
 import {
   createRegisterCandidateSchema,
@@ -52,9 +43,6 @@ const FormCandidateRegister = () => {
   const [countrySearchCurrent, setCountrySearchCurrent] = useState('');
   const [countrySearch, setCountrySearch] = useState('');
   const [jobTitleSearch, setJobTitleSearch] = useState('');
-  const [cvOptionLabels, setCvOptionLabels] = useState<CvAutofillOptionLabels>(
-    {},
-  );
   const {
     jobTitles,
     isLoading,
@@ -137,10 +125,7 @@ const FormCandidateRegister = () => {
   const isOtherJobTitle = selectedJobTitle === OTHER_JOB_TITLE_VALUE;
   const jobTitleOptions = [
     { label: t('authPage.common.other'), value: OTHER_JOB_TITLE_VALUE },
-    ...withExtractedOption(
-      jobTitles.map((jt) => ({ label: jt.title, value: String(jt.id) })),
-      cvOptionLabels.jobTitle,
-    ),
+    ...jobTitles.map((jt) => ({ label: jt.title, value: String(jt.id) })),
   ];
   const { mutate: submitRegister, isPending } = useRegisterCandidate(() =>
     savePendingEmailVerification({
@@ -153,28 +138,6 @@ const FormCandidateRegister = () => {
     if (!open) clearPendingEmailVerification();
   };
 
-  const handleCvExtracted = (data: ExtractedCvData) => {
-    const { values, optionLabels } = getCvAutofillValues(data, {
-      fullName: getValues('fullName'),
-      email: getValues('email'),
-      phoneNumber: getValues('phoneNumber'),
-      jobTitle: getValues('jobTitle'),
-      otherJobTitle: getValues('otherJobTitle'),
-      country: getValues('country'),
-      city: getValues('city'),
-    });
-
-    setCvOptionLabels((prev) => ({ ...prev, ...optionLabels }));
-    Object.entries(values).forEach(([field, value]) =>
-      setValue(field as keyof typeof values, value, {
-        shouldValidate: true,
-        shouldDirty: true,
-      }),
-    );
-  };
-
-  const { mutate: extractCv } = useExtractCv(handleCvExtracted);
-
   // A city only belongs to one country, so a new country clears the city.
   const handleCountryChange = (
     nextCountry: string,
@@ -185,7 +148,6 @@ const FormCandidateRegister = () => {
     if (nextCountry === previousCountry) return;
 
     setValue('city', '');
-    setCvOptionLabels((prev) => ({ ...prev, city: undefined }));
   };
 
   useEffect(() => {
@@ -364,13 +326,10 @@ const FormCandidateRegister = () => {
                   onChange={(value) =>
                     handleCountryChange(value, field.onChange)
                   }
-                  options={withExtractedOption(
-                    currentCountries.map((c) => ({
-                      label: c.name,
-                      value: String(c.id),
-                    })),
-                    cvOptionLabels.country,
-                  )}
+                  options={currentCountries.map((c) => ({
+                    label: c.name,
+                    value: String(c.id),
+                  }))}
                   error={errors.country?.message}
                   onReachEnd={() => currentCountryFetchNextPage()}
                   hasNextPage={!!currentCountryHasNextPage}
@@ -388,13 +347,10 @@ const FormCandidateRegister = () => {
                   placeholder={t('authPage.common.city-lower')}
                   {...field}
                   error={errors.city?.message}
-                  options={withExtractedOption(
-                    cities.map((c) => ({
-                      label: c.name,
-                      value: String(c.id),
-                    })),
-                    cvOptionLabels.city,
-                  )}
+                  options={cities.map((c) => ({
+                    label: c.name,
+                    value: String(c.id),
+                  }))}
                   disabled={!countryId}
                   onReachEnd={() => cityFetchNextPage()}
                   hasNextPage={!!cityHasNextPage}
@@ -435,7 +391,6 @@ const FormCandidateRegister = () => {
               onUploadSuccess={(imagePath) => {
                 field.onChange(imagePath);
                 clearErrors('uploadCV');
-                extractCv(imagePath);
               }}
               onUploadError={handleCvUploadError}
               onRemove={() => {
