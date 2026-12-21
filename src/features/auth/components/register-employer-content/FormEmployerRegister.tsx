@@ -12,7 +12,8 @@ import { PhoneInputCode } from '@/shared/components/PhoneInputCode';
 import { SelectInputField } from '@/shared/components/SelectInputField';
 import { Button } from '@/shared/components/ui/button';
 import useGetDomains from '@/shared/hooks/useGetDomains';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from '@/i18n/navigation';
 import { parsePhoneNumber } from 'react-phone-number-input';
 import { useRegisterEmployer } from '../../hooks/useRegisterEmployer';
 import {
@@ -20,10 +21,18 @@ import {
   TRegisterEmployerSchema,
 } from '../../validation/employer-register-schema';
 import { OTPModal } from '../forget-password/OtpModal';
+import ConfirmAccountTypeModal from './ConfirmAccountTypeModal';
+import {
+  consumeRegisterHandoff,
+  saveRegisterHandoff,
+} from '../../lib/register-handoff';
 
 const FormEmployerRegister = () => {
   const t = useTranslations();
+  const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [pendingData, setPendingData] =
+    useState<TRegisterEmployerSchema | null>(null);
   const {
     domains,
     isLoading,
@@ -37,6 +46,7 @@ const FormEmployerRegister = () => {
     register,
     control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<TRegisterEmployerSchema>({
     resolver: zodResolver(
@@ -78,18 +88,47 @@ const FormEmployerRegister = () => {
     setIsModalOpen(true),
   );
 
-  const onSubmit: SubmitHandler<TRegisterEmployerSchema> = (data) => {
-    const parsed = parsePhoneNumber(data.phoneNumber);
+  // Fill the shared fields when the user switched here from the candidate form.
+  useEffect(() => {
+    const handoff = consumeRegisterHandoff();
+    if (!handoff) return;
+    setValue('personFullName', handoff.name);
+    setValue('officialEmail', handoff.email);
+    setValue('phoneNumber', handoff.phoneNumber);
+  }, [setValue]);
 
-    submitRegister({
-      name: data.companyName,
-      email: data.officialEmail,
-      domain_id: Number(data.domain),
-      password: data.createPassword,
-      person_name: data.personFullName,
-      person_phone: parsed?.nationalNumber ?? '',
-      person_phone_code: `+${parsed?.countryCallingCode ?? ''}`,
-    });
+  // The form is valid: ask the user to confirm the account type before sending.
+  const onSubmit: SubmitHandler<TRegisterEmployerSchema> = (data) => {
+    setPendingData(data);
+  };
+
+  const handleConfirmRegister = () => {
+    if (!pendingData) return;
+    const parsed = parsePhoneNumber(pendingData.phoneNumber);
+
+    submitRegister(
+      {
+        name: pendingData.companyName,
+        email: pendingData.officialEmail,
+        domain_id: Number(pendingData.domain),
+        password: pendingData.createPassword,
+        person_name: pendingData.personFullName,
+        person_phone: parsed?.nationalNumber ?? '',
+        person_phone_code: `+${parsed?.countryCallingCode ?? ''}`,
+      },
+      { onSettled: () => setPendingData(null) },
+    );
+  };
+
+  const handleSwitchToCandidate = () => {
+    if (pendingData) {
+      saveRegisterHandoff({
+        name: pendingData.personFullName,
+        email: pendingData.officialEmail,
+        phoneNumber: pendingData.phoneNumber,
+      });
+    }
+    router.push('/auth/candidate/register');
   };
 
   return (
@@ -243,7 +282,7 @@ const FormEmployerRegister = () => {
             className="w-1/3"
             size={'pill'}
             type="submit"
-            // disabled={isSubmitting}
+            disabled={isPending}
           >
             {isPending
               ? t('authPage.common.registering')
@@ -251,6 +290,16 @@ const FormEmployerRegister = () => {
           </Button>
         </div>
       </form>
+      <ConfirmAccountTypeModal
+        open={pendingData !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingData(null);
+        }}
+        accountType="employer"
+        onConfirm={handleConfirmRegister}
+        onSwitch={handleSwitchToCandidate}
+        isPending={isPending}
+      />
       {/* Otp modal  */}
       <OTPModal
         open={isModalOpen}

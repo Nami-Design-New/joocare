@@ -13,6 +13,7 @@ import { Button } from '@/shared/components/ui/button';
 import { PhoneInputCode } from '@/shared/components/PhoneInputCode';
 import useGetJobTitles from '@/shared/hooks/useGetJobTitles';
 import { useEffect, useState } from 'react';
+import { useRouter } from '@/i18n/navigation';
 import { parsePhoneNumber } from 'react-phone-number-input';
 import { OTHER_JOB_TITLE_VALUE } from '../../constants';
 import { useRegisterCandidate } from '../../hooks/useRegisterCandidate';
@@ -21,6 +22,11 @@ import {
   TRegisterCandidateSchema,
 } from '../../validation/candidate-register-schema';
 import { OTPModal } from '../forget-password/OtpModal';
+import ConfirmAccountTypeModal from './ConfirmAccountTypeModal';
+import {
+  consumeRegisterHandoff,
+  saveRegisterHandoff,
+} from '../../lib/register-handoff';
 import {
   clearPendingEmailVerification,
   savePendingEmailVerification,
@@ -39,7 +45,10 @@ const CV_MAX_SIZE = 10 * 1024 * 1024;
 
 const FormCandidateRegister = () => {
   const t = useTranslations();
+  const router = useRouter();
   const verificationEmail = usePendingEmailVerification('candidate');
+  const [pendingData, setPendingData] =
+    useState<TRegisterCandidateSchema | null>(null);
   const [countrySearchCurrent, setCountrySearchCurrent] = useState('');
   const [countrySearch, setCountrySearch] = useState('');
   const [jobTitleSearch, setJobTitleSearch] = useState('');
@@ -167,32 +176,60 @@ const FormCandidateRegister = () => {
     ]);
   }, [clearErrors, confirmRegisterValue, setValue]);
 
-  const onSubmit: SubmitHandler<TRegisterCandidateSchema> = (data) => {
-    // console.log("data registdere", data);
+  // Fill the shared fields when the user switched here from the company form.
+  useEffect(() => {
+    const handoff = consumeRegisterHandoff();
+    if (!handoff) return;
+    setValue('fullName', handoff.name);
+    setValue('email', handoff.email);
+    setValue('phoneNumber', handoff.phoneNumber);
+  }, [setValue]);
 
+  // The form is valid: ask the user to confirm the account type before sending.
+  const onSubmit: SubmitHandler<TRegisterCandidateSchema> = (data) => {
+    setPendingData(data);
+  };
+
+  const handleSwitchToEmployer = () => {
+    if (pendingData) {
+      saveRegisterHandoff({
+        name: pendingData.fullName,
+        email: pendingData.email,
+        phoneNumber: pendingData.phoneNumber,
+      });
+    }
+    router.push('/auth/employer/register');
+  };
+
+  const handleConfirmRegister = () => {
+    if (!pendingData) return;
+    const data = pendingData;
     const parsed = parsePhoneNumber(data.phoneNumber);
 
-    submitRegister({
-      name: data.fullName,
-      email: data.email,
-      phone: parsed?.nationalNumber ?? '',
-      phone_code: `+${parsed?.countryCallingCode ?? ''}`,
-      job_title_id:
-        data.jobTitle === OTHER_JOB_TITLE_VALUE ? undefined : data.jobTitle,
-      title:
-        data.jobTitle === OTHER_JOB_TITLE_VALUE
-          ? data.otherJobTitle.trim()
-          : undefined,
-      country_id: data.country,
-      city_id: data.city,
-      password: data.createPassword,
-      has_medical_license: data.confirmRegister,
-      license_country_id: data.specificCountry,
-      license_title: data.licenseTitle,
-      license_number: data.licenseNumber,
-      cv: data.uploadCV,
-      license_image: data.uploadLicense,
-    });
+    submitRegister(
+      {
+        name: data.fullName,
+        email: data.email,
+        phone: parsed?.nationalNumber ?? '',
+        phone_code: `+${parsed?.countryCallingCode ?? ''}`,
+        job_title_id:
+          data.jobTitle === OTHER_JOB_TITLE_VALUE ? undefined : data.jobTitle,
+        title:
+          data.jobTitle === OTHER_JOB_TITLE_VALUE
+            ? data.otherJobTitle.trim()
+            : undefined,
+        country_id: data.country,
+        city_id: data.city,
+        password: data.createPassword,
+        has_medical_license: data.confirmRegister,
+        license_country_id: data.specificCountry,
+        license_title: data.licenseTitle,
+        license_number: data.licenseNumber,
+        cv: data.uploadCV,
+        license_image: data.uploadLicense,
+      },
+      { onSettled: () => setPendingData(null) },
+    );
   };
 
   const handleCvUploadError = (message: string | null) => {
@@ -514,6 +551,16 @@ const FormCandidateRegister = () => {
           </Button>
         </div>
       </form>
+      <ConfirmAccountTypeModal
+        open={pendingData !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingData(null);
+        }}
+        accountType="candidate"
+        onConfirm={handleConfirmRegister}
+        onSwitch={handleSwitchToEmployer}
+        isPending={isPending}
+      />
       <OTPModal
         open={verificationEmail !== null}
         onOpenChange={handleEmailVerificationOpenChange}

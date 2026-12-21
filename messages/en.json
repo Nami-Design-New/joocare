@@ -581,6 +581,26 @@
       "linkedin-icon": "LinkedIn Icon",
       "google": "Google",
       "linkedin": "LinkedIn"
+    },
+    "confirm-account-type": {
+      "close": "Close",
+      "title": "Confirm your account type",
+      "employer": {
+        "about-to-create": "You’re about to create a <highlight>company account</highlight>.",
+        "description": "Company accounts are for healthcare employers posting jobs and recruiting candidates.",
+        "hint-title": "Looking for a healthcare job?",
+        "hint-text": "Register as a candidate instead.",
+        "switch": "Register as a candidate",
+        "confirm": "Create company account"
+      },
+      "candidate": {
+        "about-to-create": "You’re about to create a <highlight>candidate account</highlight>.",
+        "description": "Candidate accounts are for healthcare professionals looking for jobs and growing their careers.",
+        "hint-title": "Hiring for a healthcare organization?",
+        "hint-text": "Register as a company instead.",
+        "switch": "Register as a company",
+        "confirm": "Create candidate account"
+      }
     }
   },
   "candidatePage": {
