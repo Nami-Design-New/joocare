@@ -56,11 +56,21 @@ export function useJobSkillsField(existingJob?: JobDetails | null) {
       }),
     );
 
+  const showRecommended = Boolean(jobTitleId);
+  // Skills shown in Recommended Skills are left out of the dropdown, so no skill is offered twice.
+  const recommendedShown = new Set(
+    showRecommended ? recommended.visible.map((option) => option.value) : [],
+  );
+  const dropdownOptions = options.filter(
+    (option) => !recommendedShown.has(option.value),
+  );
+
   return {
     options,
+    dropdownOptions,
     existingOptions,
     recommended,
-    showRecommended: Boolean(jobTitleId),
+    showRecommended,
     setSearch,
     query,
     getLabel,
