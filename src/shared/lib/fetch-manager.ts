@@ -38,6 +38,18 @@ type ApiFetchOptions = {
 
 export const UNAUTHORIZED_EVENT = 'app:unauthorized';
 
+// Tells `UnauthorizedSessionHandler` to sign the user out. `apiFetch` calls it
+// on a 401; call it directly only for requests `apiFetch` can't make (file downloads).
+export function notifyUnauthorized(message: string | null) {
+  if (typeof window === 'undefined') return;
+
+  window.dispatchEvent(
+    new CustomEvent(UNAUTHORIZED_EVENT, {
+      detail: { message, statusCode: 401 },
+    }),
+  );
+}
+
 function normalizeLocale(locale: string | null | undefined) {
   if (!locale) return null;
   const value = locale.trim();
@@ -250,20 +262,8 @@ export async function apiFetch<T = Record<string, unknown>>(
     message,
   });
 
-  if (
-    statusCode === 401 &&
-    token &&
-    !skipUnauthorizedHandler &&
-    typeof window !== 'undefined'
-  ) {
-    window.dispatchEvent(
-      new CustomEvent(UNAUTHORIZED_EVENT, {
-        detail: {
-          message,
-          statusCode,
-        },
-      }),
-    );
+  if (statusCode === 401 && token && !skipUnauthorizedHandler) {
+    notifyUnauthorized(message);
   }
 
   return {
