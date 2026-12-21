@@ -101,6 +101,8 @@
     "loading": "Loading...",
     "no-more-notifications": "No more notifications",
     "no-notifications-yet": "No notifications yet",
+    "new-notification": "New notification",
+    "open-notification": "Open",
     "notification": "notification",
     "message": "Message"
   },

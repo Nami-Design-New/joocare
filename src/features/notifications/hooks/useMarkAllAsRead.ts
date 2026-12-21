@@ -10,6 +10,10 @@ import { toast } from 'sonner';
 import { AuthApiRole } from '@/shared/lib/api-endpoints';
 import { NotificationsPage } from '../notifications.types';
 import { markAllNotificationsAsRead } from '../service/notifications-service';
+import {
+  refreshUnreadCount,
+  updateCachedUnreadCount,
+} from '../utils/unread-count-cache';
 import { notificationsQueryKey } from './useGetAllNotifications';
 
 type NotificationsInfiniteData = InfiniteData<NotificationsPage>;
@@ -71,8 +75,13 @@ export function useMarkAllAsRead(
         (currentData) => patchAllNotificationsReadState(currentData),
       );
 
+      const restoreUnreadCount = role
+        ? await updateCachedUnreadCount(queryClient, role, () => 0)
+        : undefined;
+
       return {
         previousData,
+        restoreUnreadCount,
       };
     },
     onError: (error, _variables, context) => {
@@ -80,15 +89,19 @@ export function useMarkAllAsRead(
         notificationsQueryKey(role),
         context?.previousData,
       );
+      context?.restoreUnreadCount?.();
       toast.error(error.message || 'Failed to mark all notifications as read.');
     },
     onSuccess: (response) => {
       toast.success(response.message || 'All notifications marked as read.');
     },
     onSettled: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: notificationsQueryKey(role),
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: notificationsQueryKey(role),
+        }),
+        role ? refreshUnreadCount(queryClient, role) : undefined,
+      ]);
     },
   });
 
