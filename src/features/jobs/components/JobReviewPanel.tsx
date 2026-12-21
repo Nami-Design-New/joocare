@@ -9,7 +9,6 @@ import JobOverviewItem from './JobOverviewItem';
 import { useTranslations } from 'next-intl';
 import JobAttachmentsCard from './JobAttachmentsCard';
 import PositionCard from './PositionCard';
-import { OTHER_OPTION_VALUE } from '../constants';
 
 type JobPreviewLabels = Partial<{
   title: string;
@@ -189,15 +188,13 @@ function buildEditPreviewData(
     ),
     description: data.description || labels.noDescriptionHtml,
     skills:
-      data.title === OTHER_OPTION_VALUE
-        ? []
-        : (previewLabels.skills ??
-          data.skills?.map(
-            (skillId) =>
-              job?.skills?.find((skill) => String(skill.id) === skillId)
-                ?.title ?? skillId,
-          ) ??
-          []),
+      previewLabels.skills ??
+      data.skills?.map(
+        (skillId) =>
+          job?.skills?.find((skill) => String(skill.id) === skillId)?.title ??
+          skillId,
+      ) ??
+      [],
     salary,
     currencyCode,
     salaryType,
@@ -626,21 +623,19 @@ export default function JobReviewPanel({
             }}
           />
           <div>
-            {data.title !== OTHER_OPTION_VALUE ? (
-              <>
-                <h3 className="mt-5 font-outfit text-xl font-bold text-primary">
-                  {tPostJob('review.skillsTitle')}
-                </h3>
-                <ul className="dashed-list mt-5 flex flex-col gap-1.5 ps-7 text-sm">
-                  {skills.map((skill) => (
-                    <li key={skill}>{skill}</li>
-                  ))}
-                  {skills.length === 0 && (
-                    <li>{tPostJob('review.noSkillsSelected')}</li>
-                  )}
-                </ul>
-              </>
-            ) : null}
+            <>
+              <h3 className="mt-5 font-outfit text-xl font-bold text-primary">
+                {tPostJob('review.skillsTitle')}
+              </h3>
+              <ul className="dashed-list mt-5 flex flex-col gap-1.5 ps-7 text-sm">
+                {skills.map((skill) => (
+                  <li key={skill}>{skill}</li>
+                ))}
+                {skills.length === 0 && (
+                  <li>{tPostJob('review.noSkillsSelected')}</li>
+                )}
+              </ul>
+            </>
             <div className="mt-6">
               <JobAttachmentsCard
                 questions={data.screeningQuestions}

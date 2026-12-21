@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useRef } from 'react';
-import { OTHER_OPTION_VALUE } from '../constants';
 import type { JobStepTwoPayload } from '../types/job-steps.types';
 import type { JobFormData } from '../validation/job-post-schema';
 import { usePostStepTwo } from './usePostStepTwo';
@@ -9,7 +8,7 @@ import { usePostStepTwo } from './usePostStepTwo';
 function toPayload(data: JobFormData): JobStepTwoPayload {
   return {
     description: data.description,
-    skills: data.title === OTHER_OPTION_VALUE ? [] : data.skills.map(Number),
+    skills: data.skills.map(Number),
     questions: data.screeningQuestions,
   };
 }

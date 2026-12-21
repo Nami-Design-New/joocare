@@ -2274,6 +2274,7 @@
           "recommended": "المهارات المقترحة",
           "selected": "المهارات المختارة",
           "show-more": "عرض المزيد",
+          "show-less": "عرض أقل",
           "add": "إضافة {name}",
           "remove": "إزالة {name}"
         }

@@ -54,7 +54,8 @@ type PreviewLabelKey =
   | 'yearsOfExperience'
   | 'educationLevel'
   | 'mandatoryCertifications'
-  | 'availability';
+  | 'availability'
+  | 'skills';
 
 function mergePersistedOption(options: Option[], persisted?: Option) {
   if (!persisted) return options;
@@ -487,6 +488,11 @@ function JobPostStepOneContent({
                     : undefined)
                 }
                 onChange={(value) => {
+                  // Skills belong to the old title, so a new title starts with none.
+                  if (value !== field.value) {
+                    setValue('skills', []);
+                    onPreviewLabelChange?.('skills', []);
+                  }
                   field.onChange(value);
                   onPreviewLabelChange?.(
                     'title',

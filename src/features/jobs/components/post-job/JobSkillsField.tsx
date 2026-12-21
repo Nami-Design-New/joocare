@@ -70,10 +70,12 @@ export default function JobSkillsField({
               <RecommendedSkills
                 skills={recommended.visible}
                 canShowMore={recommended.canShowMore}
+                canShowLess={recommended.canShowLess}
                 isLoadingMore={recommended.isLoadingMore}
                 disabled={query.isLoading}
                 onSelect={(skillId) => change([...value, skillId])}
                 onShowMore={recommended.showMore}
+                onShowLess={recommended.showLess}
               />
             ) : null}
             <SelectedSkills

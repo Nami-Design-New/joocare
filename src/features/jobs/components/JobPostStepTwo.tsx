@@ -7,7 +7,7 @@ import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { Accordion } from '@/shared/components/ui/accordion';
 import { Button } from '@/shared/components/ui/button';
-import { AI_JD_BUILDER_MODE, OTHER_OPTION_VALUE } from '../constants';
+import { AI_JD_BUILDER_MODE } from '../constants';
 import { JobDetails } from '../types/jobs.types';
 import { JobFormData } from '../validation/job-post-schema';
 import AiJdBuilderPanel from './post-job/ai-builder/AiJdBuilderPanel';
@@ -41,7 +41,8 @@ export default function JobPostStepTwo({
     formState: { errors },
   } = useFormContext<JobFormData>();
   const jobTitle = useWatch({ control, name: 'title' });
-  const showSkills = Boolean(jobTitle && jobTitle !== OTHER_OPTION_VALUE);
+  // Custom ("Other") titles pick from all skills; only Recommended Skills needs a title id.
+  const showSkills = Boolean(jobTitle);
   const [comingSoonOpen, setComingSoonOpen] = useState(false);
   const isPanel = AI_JD_BUILDER_MODE === 'panel';
   const showPanel = isPanel && aiPanelOpen;

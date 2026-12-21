@@ -2289,6 +2289,7 @@
           "recommended": "Recommended Skills",
           "selected": "Selected Skills",
           "show-more": "show more",
+          "show-less": "show less",
           "add": "Add {name}",
           "remove": "Remove {name}"
         }
