@@ -2323,6 +2323,7 @@
       "assessment": {
         "title": "التقييم",
         "link-label": "ربط تقييم بهذه الوظيفة",
+        "locked-hint": "لا يمكن تغيير التقييم بعد إنشاء الوظيفة.",
         "library-label": "مكتبة التقييمات",
         "library-joocare": "مكتبة جوكير",
         "library-company": "تقييماتي",

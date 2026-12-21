@@ -2126,6 +2126,7 @@
       "assessment": {
         "title": "Assessment",
         "link-label": "Link Assessment to this Job",
+        "locked-hint": "The assessment can't be changed after the job has been created.",
         "library-label": "Assessment Library",
         "library-joocare": "JooCare Library",
         "library-company": "My Assessments",
