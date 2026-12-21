@@ -1316,6 +1316,8 @@
       },
       "analyze": "CV Analysis",
       "analyzing": "Analyzing your CV…",
+      "no-cv": "Upload your CV to your profile first, then run the analysis.",
+      "analysis-failed": "We couldn't analyze your CV right now. Please try again later.",
       "results": {
         "score-label": "ATS score",
         "optimization-points": "Optimization Points",

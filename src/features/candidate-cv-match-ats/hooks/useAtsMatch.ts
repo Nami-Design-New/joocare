@@ -1,34 +1,56 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { ATS_ANALYZING_DURATION_MS, CV_MATCH_ATS_MODE } from '../constants';
-import type { AtsMatchStep, AtsMatchView } from '../types/cv-match-ats.types';
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { CV_MATCH_ATS_MODE } from '../constants';
+import type {
+  AtsMatchResult,
+  AtsMatchStep,
+  AtsMatchView,
+} from '../types/cv-match-ats.types';
+import { useAnalyzeCvAts } from './useAnalyzeCvAts';
 
-// Page-only state of CV match with ATS: the current step, the mock analysis and the Coming Soon modal.
-export function useAtsMatch(initialView: AtsMatchView) {
-  const [step, setStep] = useState<AtsMatchStep>(
-    initialView === 'coming-soon' ? 'intro' : initialView,
-  );
+// Page state of CV match with ATS: the current step, the profile CV analysis and the Coming Soon modal.
+export function useAtsMatch(initialView: AtsMatchView, cvPath: string | null) {
+  const t = useTranslations('candidatePage.cvMatchAts');
+  const [step, setStep] = useState<AtsMatchStep>('intro');
+  const [result, setResult] = useState<AtsMatchResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [comingSoonOpen, setComingSoonOpen] = useState(
     initialView === 'coming-soon',
   );
-  const analysisTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  useEffect(() => () => clearTimeout(analysisTimer.current), []);
+  const { mutate: analyze } = useAnalyzeCvAts();
 
   const startAnalysis = () => {
     if (CV_MATCH_ATS_MODE === 'coming-soon') {
       setComingSoonOpen(true);
       return;
     }
+    if (!cvPath) {
+      setError(t('no-cv'));
+      return;
+    }
 
-    // Design only: no API yet, so the results show after a short delay.
+    setError(null);
     setStep('analyzing');
-    analysisTimer.current = setTimeout(
-      () => setStep('results'),
-      ATS_ANALYZING_DURATION_MS,
-    );
+    analyze(cvPath, {
+      onSuccess: (analysis) => {
+        setResult(analysis);
+        setStep('results');
+      },
+      onError: () => {
+        setError(t('analysis-failed'));
+        setStep('intro');
+      },
+    });
   };
 
-  return { step, startAnalysis, comingSoonOpen, setComingSoonOpen };
+  return {
+    step,
+    result,
+    error,
+    startAnalysis,
+    comingSoonOpen,
+    setComingSoonOpen,
+  };
 }

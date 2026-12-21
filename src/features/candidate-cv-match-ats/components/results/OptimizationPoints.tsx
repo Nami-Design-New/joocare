@@ -2,10 +2,9 @@ import { useTranslations } from 'next-intl';
 import { CV_BUILDER_ROUTES } from '@/features/candidate-cv-builder/constants';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/shared/components/ui/button';
-import type { AtsOptimizationPoint } from '../../types/cv-match-ats.types';
 
 type OptimizationPointsProps = {
-  points: AtsOptimizationPoint[];
+  points: string[];
 };
 
 // Numbered improvement tips and the "Create CV" link to the CV Builder.
@@ -23,16 +22,12 @@ export default function OptimizationPoints({
         <ol className="flex flex-col gap-5 px-1">
           {points.map((point, index) => (
             <li
-              key={point.title}
+              key={point}
               className="flex gap-0.5 text-base leading-5 font-semibold text-foreground"
             >
               <span className="shrink-0">{index + 1}-</span>
-              {/* One isolate for the whole mock sentence: two separate bdi runs around
-                  a loose ": " get visually reordered by the bidi algorithm in RTL. */}
               <p>
-                <bdi>
-                  {point.title}: {point.text}
-                </bdi>
+                <bdi>{point}</bdi>
               </p>
             </li>
           ))}
