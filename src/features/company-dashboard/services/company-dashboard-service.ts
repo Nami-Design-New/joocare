@@ -1,5 +1,9 @@
 import { getCompanyApiUrl } from '@/shared/lib/api-endpoints';
-import { apiFetch, getTimeZone } from '@/shared/lib/fetch-manager';
+import {
+  apiFetch,
+  getTimeZone,
+  notifyUnauthorized,
+} from '@/shared/lib/fetch-manager';
 import type {
   CompanyDashboard,
   CompanyJob,
@@ -31,7 +35,8 @@ export async function getCompanyDashboardService({
   return result.data.data;
 }
 
-// `apiFetch` parses JSON only, so the Excel file is read as a blob here.
+// `apiFetch` parses JSON only, so the Excel file is read as a blob here and a
+// 401 is passed to the sign-out handler by hand.
 export async function exportCompanyDashboardService({
   token,
   locale,
@@ -66,6 +71,7 @@ export async function exportCompanyDashboardService({
       body && typeof body === 'object' && 'message' in body
         ? String(body.message)
         : '';
+    if (response.status === 401) notifyUnauthorized(message || null);
     throw new Error(message);
   }
   return response.blob();
