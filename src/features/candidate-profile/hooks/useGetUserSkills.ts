@@ -1,7 +1,14 @@
 import { getUserApiUrl } from '@/shared/lib/api-endpoints';
-import { getTimeZone } from '@/shared/lib/fetch-manager';
+import { apiFetch } from '@/shared/lib/fetch-manager';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
+import type { CandidateProfileApiSkill } from '../types/profile.types';
+
+type UserSkillsPage = {
+  data: CandidateProfileApiSkill[];
+  total?: number;
+  next_page_url?: string | null;
+};
 
 export default function useGetUserSkills(
   search = '',
@@ -23,20 +30,16 @@ export default function useGetUserSkills(
       if (job_title_id) params.set('job_title_id', job_title_id);
       if (trimmedSearch) params.set('search', trimmedSearch);
 
-      const res = await fetch(
+      const { ok, data, message } = await apiFetch<CandidateProfileApiSkill[]>(
         `${getUserApiUrl()}/user-skills?${params.toString()}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'X-Timezone': getTimeZone(),
-            'Accept-Language': locale,
-          },
-        },
+        { method: 'GET', locale, token },
       );
 
-      if (!res.ok) throw new Error('Network error');
+      if (!ok || !data) throw new Error(message || 'Failed to load skills.');
 
-      return await res.json();
+      // `apiFetch` types only `code`, `message` and `data`; the paginator
+      // fields (`total`, `next_page_url`) sit next to `data` in the same body.
+      return data as UserSkillsPage;
     },
     enabled: !!token,
     getNextPageParam: (lastPage) => {
