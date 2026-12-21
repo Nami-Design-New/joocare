@@ -10,6 +10,34 @@ import {
   type PendingLogoutToast,
   savePendingLogoutToast,
 } from '@/features/auth/lib/pending-logout-toast';
+import { removeFcmToken } from '@/features/notifications/service/fcm-token-service';
+import {
+  clearFcmTokenRegistration,
+  getFcmTokenRegistration,
+} from '@/features/notifications/utils/fcm-token-storage';
+
+// Stops pushes to this browser for the user who is logging out. It must run
+// before `/auth/logout`, while the access token is still valid.
+async function removeRegisteredFcmToken(
+  authRole: 'candidate' | 'employer',
+  accessToken: string,
+  locale: string,
+) {
+  const registration = getFcmTokenRegistration();
+  clearFcmTokenRegistration();
+  if (!registration) return;
+
+  try {
+    await removeFcmToken({
+      role: authRole,
+      token: accessToken,
+      fcmToken: registration.fcmToken,
+      locale,
+    });
+  } catch {
+    // Logout continues: the session token is revoked either way.
+  }
+}
 
 type LogoutOptions = {
   redirectTo?: string;
@@ -37,6 +65,8 @@ export const useLogout = () => {
 
     try {
       if (authRole && accessToken) {
+        await removeRegisteredFcmToken(authRole, accessToken, locale);
+
         const { ok, message } = await apiFetch(
           `${getAuthApiUrl(authRole)}/auth/logout`,
           {

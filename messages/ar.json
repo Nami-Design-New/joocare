@@ -101,6 +101,8 @@
     "loading": "جارٍ التحميل...",
     "no-more-notifications": "لا توجد إشعارات إضافية",
     "no-notifications-yet": "لا توجد إشعارات بعد",
+    "new-notification": "إشعار جديد",
+    "open-notification": "فتح",
     "notification": "إشعارات",
     "message": "المحادثات"
   },

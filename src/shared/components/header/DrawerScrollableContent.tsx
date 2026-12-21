@@ -16,6 +16,10 @@ import { useNotificationsInfinite } from '@/features/notifications/hooks/useGetA
 import { useMarkAllAsRead } from '@/features/notifications/hooks/useMarkAllAsRead';
 import { useMarkAsRead } from '@/features/notifications/hooks/useMarkAsRead';
 import { Notification } from '@/features/notifications/notifications.types';
+import {
+  getListNotificationTarget,
+  getNotificationDestination,
+} from '@/features/notifications/utils/notification-destination';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef } from 'react';
 
@@ -113,31 +117,14 @@ export function DrawerScrollableContent({
       }
     }
 
-    if (role !== 'employer') {
-      return;
-    }
+    const destination = role
+      ? getNotificationDestination(role, getListNotificationTarget(item))
+      : null;
+    if (!destination) return;
 
-    if (
-      item.action === 'expired_commercial_registration' ||
-      item.action === 'expired_license' ||
-      item.action === 'rejected_profile'
-    ) {
-      onOpenChange(false);
-      router.push('/company/account-settings/business-verification');
-      return;
-    }
-
-    if (item.action === 'received_application' && item.data.job_id) {
-      onOpenChange(false);
-      router.push(`/company/job/candidates/${item.data.job_id}`);
-      return;
-    }
-
-    if (item.action === 'approved_profile') {
-      return;
-    }
+    onOpenChange(false);
+    router.push(destination);
   }
-  // console.log('data notify:::', data);
 
   return (
     <Drawer direction="right" open={open} onOpenChange={onOpenChange}>

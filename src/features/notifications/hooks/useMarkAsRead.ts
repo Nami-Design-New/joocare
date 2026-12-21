@@ -10,6 +10,10 @@ import { toast } from 'sonner';
 import { AuthApiRole } from '@/shared/lib/api-endpoints';
 import { NotificationsPage } from '../notifications.types';
 import { markNotificationAsRead } from '../service/notifications-service';
+import {
+  refreshUnreadCount,
+  updateCachedUnreadCount,
+} from '../utils/unread-count-cache';
 import { notificationsQueryKey } from './useGetAllNotifications';
 
 type NotificationsInfiniteData = InfiniteData<NotificationsPage>;
@@ -75,23 +79,31 @@ export function useMarkAsRead(
           patchNotificationReadState(currentData, notificationId),
       );
 
+      // Callers only mark unread notifications, so the bell drops by one now.
+      const restoreUnreadCount = role
+        ? await updateCachedUnreadCount(queryClient, role, (count) => count - 1)
+        : undefined;
+
       return {
         previousData,
+        restoreUnreadCount,
       };
     },
     onError: (error, _notificationId, context) => {
-      // console.log("error:::::", error);
-
       queryClient.setQueryData(
         notificationsQueryKey(role),
         context?.previousData,
       );
+      context?.restoreUnreadCount?.();
       toast.error(error.message || 'Failed to mark notification as read.');
     },
     onSettled: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: notificationsQueryKey(role),
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: notificationsQueryKey(role),
+        }),
+        role ? refreshUnreadCount(queryClient, role) : undefined,
+      ]);
     },
   });
 
