@@ -69,7 +69,7 @@ export default function JobPostStepTwo({
       <div className="flex min-w-0 flex-col gap-4">
         <Accordion
           type="multiple"
-          defaultValue={['description']}
+          defaultValue={['description', 'skills']}
           className="flex flex-col gap-4"
         >
           <StepSectionCard
