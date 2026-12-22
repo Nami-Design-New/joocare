@@ -23,6 +23,7 @@ import { OTPModal } from '@/features/auth/components/forget-password/OtpModal';
 import { useSession } from 'next-auth/react';
 import { useUpdateBasicInfo } from '../../hooks/useUpdateBasicInfo';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import useGetDomains from '@/shared/hooks/useGetDomains';
 import useGetCompanyProfile from '@/features/company-profile/hooks/useGetCompanyProfile';
@@ -378,10 +379,7 @@ const BasicInfoForm = () => {
                   placeholder={t('companyPage.common.country')}
                   {...field}
                   error={errors.country?.message}
-                  options={countries.map((country) => ({
-                    label: country.name,
-                    value: String(country.id),
-                  }))}
+                  options={toCountryOptions(countries)}
                   disabled={countriesLoading}
                   onReachEnd={() => countriesFetchNextPage()}
                   hasNextPage={!!countriesHasNextPage}

@@ -7,6 +7,7 @@ import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import type { Option } from '@/shared/components/SelectInputField';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import {
   useLanguageLookup,
   useMaritalStatusLookup,
@@ -58,23 +59,11 @@ export default function PersonalDetailsStep() {
     name: 'personal.languages',
   });
   const nationalityOptions = useMemo(
-    () =>
-      nationalities.countries
-        .map((country) => ({
-          label: String(country.title ?? country.name ?? ''),
-          value: String(country.id ?? ''),
-        }))
-        .filter((country) => country.label && country.value),
+    () => toCountryOptions(nationalities.countries),
     [nationalities.countries],
   );
   const countryOptions = useMemo(
-    () =>
-      countries.countries
-        .map((country) => ({
-          label: String(country.title ?? country.name ?? ''),
-          value: String(country.id ?? ''),
-        }))
-        .filter((country) => country.label && country.value),
+    () => toCountryOptions(countries.countries),
     [countries.countries],
   );
   const chosenLanguages = (personal.languages ?? []).map(

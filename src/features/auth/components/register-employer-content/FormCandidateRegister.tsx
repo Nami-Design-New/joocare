@@ -33,6 +33,7 @@ import {
 } from '../../lib/pending-email-verification';
 import { usePendingEmailVerification } from '../../hooks/usePendingEmailVerification';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import { FilepondUpload } from '@/shared/components/FilepondUpload';
 
@@ -363,10 +364,7 @@ const FormCandidateRegister = () => {
                   onChange={(value) =>
                     handleCountryChange(value, field.onChange)
                   }
-                  options={currentCountries.map((c) => ({
-                    label: c.name,
-                    value: String(c.id),
-                  }))}
+                  options={toCountryOptions(currentCountries)}
                   error={errors.country?.message}
                   onReachEnd={() => currentCountryFetchNextPage()}
                   hasNextPage={!!currentCountryHasNextPage}
@@ -474,10 +472,7 @@ const FormCandidateRegister = () => {
                     placeholder={t('authPage.placeholders.license-country')}
                     error={errors.specificCountry?.message ? true : false}
                     {...field}
-                    options={countries.map((c) => ({
-                      label: c.name,
-                      value: String(c.id),
-                    }))}
+                    options={toCountryOptions(countries)}
                     onReachEnd={() => countryFetchNextPage()}
                     hasNextPage={!!countryHasNextPage}
                     isFetchingNextPage={countryIsFetchingNextPage}

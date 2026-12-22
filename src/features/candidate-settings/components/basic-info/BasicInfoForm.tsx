@@ -6,6 +6,7 @@ import { SelectInputField } from '@/shared/components/SelectInputField';
 import { StoredFilepondUpload } from '@/shared/components/StoredFilepondUpload';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetExperiences from '@/shared/hooks/useGetExperiences';
 import useGetJobTitles from '@/shared/hooks/useGetJobTitles';
 import { Button } from '@/shared/components/ui/button';
@@ -574,10 +575,7 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
                       ? countriesError.message
                       : undefined)
                   }
-                  options={countries.map((country) => ({
-                    label: country.name,
-                    value: String(country.id),
-                  }))}
+                  options={toCountryOptions(countries)}
                   disabled={isCountriesLoading}
                   onReachEnd={() => fetchMoreCountries()}
                   hasNextPage={Boolean(hasMoreCountries)}

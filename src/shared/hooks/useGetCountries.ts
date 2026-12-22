@@ -2,6 +2,7 @@ import { getBaseApiUrl } from '../lib/api-endpoints';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { getTimeZone } from '../lib/fetch-manager';
 import { useLocale } from 'next-intl';
+import type { CountryLookup } from '../types/country.types';
 
 export default function useGetCountries(search = '') {
   const locale = useLocale();
@@ -48,6 +49,7 @@ export default function useGetCountries(search = '') {
 
   return {
     ...query,
-    countries: query.data?.pages.flatMap((page) => page.data) ?? [],
+    countries:
+      query.data?.pages.flatMap((page): CountryLookup[] => page.data) ?? [],
   };
 }

@@ -4,12 +4,11 @@ import { useTranslations } from 'next-intl';
 import { useGetAllAssessmentOptions } from '@/features/company-assessments/hooks/useGetAllAssessmentOptions';
 import { useGetRecruiterOptions } from '@/features/company-recruiter-activity/hooks/useGetRecruiterOptions';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import {
   ASSESSMENT_STATUS_FILTERS,
   MEDICAL_LICENSE_VALUES,
 } from '../constants';
-
-type CountryOption = { id: number; name: string };
 
 // Select options for the pipeline filters page. Nationality uses the country list (nationality_id is a country id).
 export function usePipelineFilterOptions() {
@@ -18,10 +17,7 @@ export function usePipelineFilterOptions() {
   const recruiterQuery = useGetRecruiterOptions();
   const assessmentQuery = useGetAllAssessmentOptions();
 
-  const countries = countryQuery.countries.map((country: CountryOption) => ({
-    value: String(country.id),
-    label: country.name,
-  }));
+  const countries = toCountryOptions(countryQuery.countries);
 
   return {
     countries,

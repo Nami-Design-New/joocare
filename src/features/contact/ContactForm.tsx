@@ -9,6 +9,7 @@ import { TextareaField } from '@/shared/components/TextareaField';
 import { Button } from '@/shared/components/ui/button';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetInquiryTypes from '@/shared/hooks/useGetInquiryTypes';
 import SectionTitle from '../home/components/SectionTitle';
 import { useSubmitContact } from './hooks/useSubmitContact';
@@ -242,10 +243,7 @@ export default function ContactForm({
                         ? countriesError.message
                         : undefined)
                     }
-                    options={countries.map((country) => ({
-                      label: country.name,
-                      value: String(country.id),
-                    }))}
+                    options={toCountryOptions(countries)}
                     disabled={isCountriesLoading}
                     onReachEnd={() => fetchMoreCountries()}
                     hasNextPage={Boolean(hasMoreCountries)}
