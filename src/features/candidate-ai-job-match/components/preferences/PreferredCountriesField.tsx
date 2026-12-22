@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { type Control, Controller } from 'react-hook-form';
 import useGetCountries from '@/shared/hooks/useGetCountries';
-import { toLookupOptions } from '@/features/candidate-profile/utils/lookup-options';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import { SelectInputField } from '@/shared/components/SelectInputField';
 import type { Option } from '@/shared/components/SelectInputField';
 import type { TJobPreferencesSchema } from '../../validation/job-preferences-schema';
@@ -30,7 +30,7 @@ export default function PreferredCountriesField({
     fetchNextPage,
   } = useGetCountries(search);
   const options = useMemo(() => {
-    const lookupOptions = toLookupOptions(countries);
+    const lookupOptions = toCountryOptions(countries);
     if (!savedOption || lookupOptions.some((option) => option.value === savedOption.value)) {
       return lookupOptions;
     }

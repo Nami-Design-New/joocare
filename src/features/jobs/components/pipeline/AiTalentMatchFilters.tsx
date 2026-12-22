@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import SearchInput from '@/shared/components/SearchInput';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import { SelectInputField } from '@/shared/components/SelectInputField';
 import { Button } from '@/shared/components/ui/button';
 import { AI_MATCH_LICENSES } from '../../constants';
@@ -38,10 +39,7 @@ export default function AiTalentMatchFilters({
         placeholder={t('location')}
         withSearchInput
         onSearchChange={setCountrySearch}
-        options={countries.map((country) => ({
-          value: String(country.id),
-          label: country.name,
-        }))}
+        options={toCountryOptions(countries)}
         onReachEnd={() => fetchNextPage()}
         hasNextPage={!!hasNextPage}
         isFetchingNextPage={isFetchingNextPage}
