@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useFormState } from 'react-hook-form';
 import { typedZodResolver } from '@/shared/lib/typed-zod-resolver';
 import { CV_BUILDER_STEPS } from '../constants';
 import type {
@@ -52,6 +52,12 @@ export function useCvBuilderWizard(
       : 0,
   );
   const [modal, setModal] = useState<CvBuilderModal>(null);
+  // Errors shown on the current step lock the stepper until they are fixed.
+  const { errors } = useFormState({
+    control: form.control,
+    name: CV_BUILDER_STEPS[stepIndex].key,
+  });
+  const hasStepErrors = Boolean(errors[CV_BUILDER_STEPS[stepIndex].key]);
   const [isCvUploaded, setIsCvUploaded] = useState(false);
   // Read right after a save (before the state update renders).
   const completedRef = useRef(initialCompleted);
@@ -143,8 +149,10 @@ export function useCvBuilderWizard(
     stepIndex,
     isFirstStep: stepIndex === 0,
     isLastStep: stepIndex === LAST_STEP,
-    /** Done steps and the current one can be opened from the stepper. */
-    canOpenStep: (index: number) => index <= completedCount,
+    /** Done steps and the current one can be opened from the stepper, unless
+     * the current step shows validation errors. */
+    canOpenStep: (index: number) =>
+      index === stepIndex || (!hasStepErrors && index <= completedCount),
     isStepCompleted: (index: number) => index < completedCount,
     goToStep,
     next,
