@@ -1,12 +1,26 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { applyCvPageBreaks } from '../utils/cv-page-breaks';
+import { applyCvPageBreaks, CV_PAGE_RATIO } from '../utils/cv-page-breaks';
+
+export type CvPageLayout = {
+  /** Height of one A4 page of the preview, in px. */
+  pageHeight: number;
+  /** Full height of the CV, in px. */
+  contentHeight: number;
+  pageCount: number;
+};
+
+const EMPTY_LAYOUT: CvPageLayout = {
+  pageHeight: 0,
+  contentHeight: 0,
+  pageCount: 1,
+};
 
 // Keeps the CV preview split into A4 pages as it resizes or its content
-// (photo, fonts, data) changes. Returns the break positions in px.
+// (photo, fonts, data) changes.
 export function useCvPageBreaks(element: HTMLElement | null) {
-  const [breaks, setBreaks] = useState<number[]>([]);
+  const [layout, setLayout] = useState<CvPageLayout>(EMPTY_LAYOUT);
 
   useEffect(() => {
     if (!element) return;
@@ -14,11 +28,17 @@ export function useCvPageBreaks(element: HTMLElement | null) {
     let lastWidth = 0;
     let lastHeight = 0;
     const relayout = () => {
-      const next = applyCvPageBreaks(element);
-      // Same breaks keep the same array, so re-renders stop here.
-      setBreaks((current) =>
-        current.length === next.length &&
-        current.every((top, index) => top === next[index])
+      const breaks = applyCvPageBreaks(element);
+      const next: CvPageLayout = {
+        pageHeight: element.clientWidth * CV_PAGE_RATIO,
+        contentHeight: element.scrollHeight,
+        pageCount: breaks.length + 1,
+      };
+      // The same layout keeps the same object, so re-renders stop here.
+      setLayout((current) =>
+        current.pageHeight === next.pageHeight &&
+        current.contentHeight === next.contentHeight &&
+        current.pageCount === next.pageCount
           ? current
           : next,
       );
@@ -53,5 +73,5 @@ export function useCvPageBreaks(element: HTMLElement | null) {
     };
   }, [element]);
 
-  return breaks;
+  return layout;
 }

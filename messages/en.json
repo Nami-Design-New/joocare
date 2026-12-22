@@ -1307,7 +1307,10 @@
         "applying": "Saving your CV...",
         "apply-error": "We couldn't save your CV. Please try again.",
         "download-error": "Could not create the CV PDF. Please try again.",
-        "page": "Page {number}"
+        "page": "Page {number}",
+        "pages-label": "CV pages",
+        "next-page": "Next Page",
+        "previous-page": "Previous Page"
       },
       "document": {
         "present": "Present",

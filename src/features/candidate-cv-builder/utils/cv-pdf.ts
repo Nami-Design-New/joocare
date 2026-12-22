@@ -1,6 +1,6 @@
 'use client';
 
-import { applyCvPageBreaks, CV_PAGE_BREAK_ATTRIBUTE } from './cv-page-breaks';
+import { applyCvPageBreaks } from './cv-page-breaks';
 
 // A4 portrait, in millimetres.
 const PAGE_WIDTH = 210;
@@ -30,12 +30,6 @@ export async function createCvPdf(element: HTMLElement): Promise<Blob> {
     cacheBust: true,
     backgroundColor: 'white',
     imagePlaceholder: IMAGE_PLACEHOLDER,
-    // The page separators are only a preview aid.
-    filter: (node) =>
-      !(
-        node instanceof HTMLElement &&
-        node.hasAttribute(CV_PAGE_BREAK_ATTRIBUTE)
-      ),
   });
 
   const pdf = new jsPDF({

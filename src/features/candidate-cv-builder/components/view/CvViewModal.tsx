@@ -21,7 +21,7 @@ import { useUploadCvBuilderCv } from '../../hooks/useUploadCvBuilderCv';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
 import { createCvPdf, downloadBlob } from '../../utils/cv-pdf';
 import CandidateCvDocument from '../document/CandidateCvDocument';
-import CvPageBreaks from './CvPageBreaks';
+import CvPagePagination from './CvPagePagination';
 
 type CvViewModalProps = {
   values: CvBuilderValues;
@@ -59,7 +59,18 @@ export default function CvViewModal({
   const [documentElement, setDocumentElement] = useState<HTMLDivElement | null>(
     null,
   );
-  const pageBreaks = useCvPageBreaks(documentElement);
+  const pages = useCvPageBreaks(documentElement);
+  const [page, setPage] = useState(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // The CV can get shorter (fewer pages) while a later page is open.
+  const currentPage = Math.min(page, pages.pageCount - 1);
+  const isPaged = pages.pageCount > 1 && pages.pageHeight > 0;
+  const pageOffset = currentPage * pages.pageHeight;
+
+  const changePage = (next: number) => {
+    setPage(next);
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const uploadStarted = useRef(false);
   const fileName = `${cv.name || 'cv'}.pdf`;
 
@@ -112,7 +123,10 @@ export default function CvViewModal({
         showCloseButton={false}
         className="flex max-h-[92dvh] w-[calc(100%-2rem)] max-w-5xl flex-col gap-0 overflow-hidden rounded-3xl bg-card p-0 sm:max-w-256"
       >
-        <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto bg-body-bg px-4 py-5 sm:px-6 sm:py-8">
+        <div
+          ref={scrollRef}
+          className="no-scrollbar flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto bg-body-bg px-4 py-5 sm:px-6 sm:py-8"
+        >
           <DialogHeader className="flex-row items-center justify-between gap-4 text-start">
             <DialogTitle className="text-2xl font-semibold text-foreground sm:text-[28px] sm:leading-9">
               {t('title')}
@@ -137,12 +151,34 @@ export default function CvViewModal({
             </div>
           </DialogHeader>
 
-          {/* White sheet; the page breaks cut it into separate pages. */}
+          {/* White sheet showing one A4 page at a time. The whole CV stays
+              rendered (the PDF is made from it); the window slides to the page. */}
           <div className="rounded-2xl bg-card p-4 sm:p-6">
-            {/* This element is what the downloaded / stored PDF is made from. */}
-            <div ref={attachDocument} className="relative">
-              <CandidateCvDocument cv={cv} />
-              <CvPageBreaks breaks={pageBreaks} />
+            <div
+              className="overflow-hidden"
+              style={
+                isPaged
+                  ? {
+                      height: Math.min(
+                        pages.pageHeight,
+                        pages.contentHeight - pageOffset,
+                      ),
+                    }
+                  : undefined
+              }
+            >
+              <div
+                style={
+                  isPaged
+                    ? { transform: `translateY(-${pageOffset}px)` }
+                    : undefined
+                }
+              >
+                {/* This element is what the downloaded / stored PDF is made from. */}
+                <div ref={attachDocument}>
+                  <CandidateCvDocument cv={cv} />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -174,6 +210,14 @@ export default function CvViewModal({
               {uploadCv.isPending ? t('applying') : t('apply')}
             </Button>
           </div>
+
+          {isPaged && (
+            <CvPagePagination
+              page={currentPage}
+              pageCount={pages.pageCount}
+              onPageChange={changePage}
+            />
+          )}
         </div>
       </DialogContent>
     </Dialog>

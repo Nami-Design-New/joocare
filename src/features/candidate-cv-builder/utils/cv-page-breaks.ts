@@ -5,13 +5,9 @@ export const CV_PAGE_RATIO = (297 - 20) / (210 - 20);
 // Marks the blocks that must not be split across two pages. A heading
 // ("heading") also moves when too little room is left under it.
 export const CV_KEEP_ATTRIBUTE = 'data-cv-keep';
-// Marks the page separators drawn in the preview (left out of the PDF).
-export const CV_PAGE_BREAK_ATTRIBUTE = 'data-cv-page-break';
 
-// Space kept free above and below each page break, in px. The preview's gap
-// between pages covers half of it, so each page keeps the rest as padding.
-export const CV_PAGE_BREAK_GAP = 24;
-const BREAK_GAP = CV_PAGE_BREAK_GAP;
+// Space kept free above and below each page break, in px (the page padding).
+const BREAK_GAP = 24;
 // Room a heading needs under it before the page ends, in px.
 const HEADING_FOLLOW_ROOM = 64;
 
