@@ -61,7 +61,9 @@ export const CV_BUILDER_PREVIEW_VALUES: CvBuilderValues = {
     specialty: 'Internal Medicine',
     subspecialty: 'Endocrinology',
     hasLicense: true,
+    licenseName: 'DOH - Abu Dhabi',
     availableNow: true,
+    otherJobTitle: '',
   },
   summary: { text: SUGGESTED_SUMMARIES[1] },
   educations: [

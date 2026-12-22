@@ -1,3 +1,4 @@
+import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import type {
   CvBuilderRemoteData,
   CvBuilderSummary,
@@ -206,9 +207,13 @@ function mapValues(record: ApiRecord): CvBuilderValues {
         : phone,
     linkedin: asString(contactSource('linkedin')),
   };
+  const jobTitleId =
+    getId(record, 'job_title_id') || getId(jobProfile ?? {}, 'job_title_id');
+  // A typed ("Other") title comes back as text with no lookup id.
+  const typedJobTitle = jobTitleId ? '' : asString(jobSource('job_title'));
   values.jobProfile = {
-    jobTitle:
-      getId(record, 'job_title_id') || getId(jobProfile ?? {}, 'job_title_id'),
+    jobTitle: typedJobTitle ? OTHER_JOB_TITLE : jobTitleId,
+    otherJobTitle: typedJobTitle,
     jobTitleLabel:
       lookupLabel(jobSource('job_title_relation')) ||
       lookupLabel(jobSource('job_title')),
@@ -222,6 +227,7 @@ function mapValues(record: ApiRecord): CvBuilderValues {
       jobSource('subspecialty_title') ?? jobSource('sub_specialty_title'),
     ),
     hasLicense: asBoolean(jobSource('has_professional_license')),
+    licenseName: asString(jobSource('professional_license_name')),
     availableNow: asBoolean(jobSource('is_available_now')),
   };
   values.summary = {

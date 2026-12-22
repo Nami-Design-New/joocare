@@ -1,4 +1,5 @@
 import { parsePhoneNumber } from 'react-phone-number-input';
+import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import type { CvBuilderValues } from '../types/cv-builder.types';
 
 export class CvStepPayloadError extends Error {
@@ -63,7 +64,10 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
     }
     case 3:
       return {
-        job_title_id: toId(values.jobProfile.jobTitle),
+        // "Other" sends the typed title instead of a lookup id.
+        ...(values.jobProfile.jobTitle === OTHER_JOB_TITLE
+          ? { job_title: text(values.jobProfile.otherJobTitle) }
+          : { job_title_id: toId(values.jobProfile.jobTitle) }),
         ...(values.jobProfile.yearsOfExperience
           ? { experience_id: toId(values.jobProfile.yearsOfExperience) }
           : {}),
@@ -76,6 +80,11 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
             }
           : {}),
         has_professional_license: values.jobProfile.hasLicense,
+        ...(values.jobProfile.hasLicense
+          ? {
+              professional_license_name: text(values.jobProfile.licenseName),
+            }
+          : {}),
         is_available_now: values.jobProfile.availableNow,
       };
     case 4:
@@ -147,8 +156,7 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
           .filter((skill) => text(skill.label))
           .map((skill) => {
             const id = Number(skill.id);
-            const isChosen =
-              !skill.isCustom && Number.isInteger(id) && id > 0;
+            const isChosen = !skill.isCustom && Number.isInteger(id) && id > 0;
 
             // Chosen suggestions send their lookup id; "add another" sends a title.
             return isChosen

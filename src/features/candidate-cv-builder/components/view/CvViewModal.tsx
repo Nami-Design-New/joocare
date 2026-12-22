@@ -50,7 +50,7 @@ export default function CvViewModal({
 }: CvViewModalProps) {
   const t = useTranslations('candidatePage.buildCv.view');
   const router = useRouter();
-  const cv = useCvDocument(values);
+  const { cv, isReady } = useCvDocument(values);
   const uploadCv = useUploadCvBuilderCv();
   const [isDownloading, setIsDownloading] = useState(false);
   const documentRef = useRef<HTMLDivElement>(null);
@@ -61,7 +61,13 @@ export default function CvViewModal({
   // the automatic upload starts when the CV element is attached (once per opening).
   const attachDocument = (element: HTMLDivElement | null) => {
     documentRef.current = element;
-    if (!element || !uploadOnOpen || isUploaded || uploadStarted.current) {
+    if (
+      !element ||
+      !isReady ||
+      !uploadOnOpen ||
+      isUploaded ||
+      uploadStarted.current
+    ) {
       return;
     }
     uploadStarted.current = true;

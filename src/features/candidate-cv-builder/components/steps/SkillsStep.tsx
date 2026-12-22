@@ -43,7 +43,8 @@ export default function SkillsStep() {
             setCustomSkill('');
 
             const alreadySelected = selected.some(
-              (skill) => skill.label.trim().toLowerCase() === label.toLowerCase(),
+              (skill) =>
+                skill.label.trim().toLowerCase() === label.toLowerCase(),
             );
             if (alreadySelected) return;
 

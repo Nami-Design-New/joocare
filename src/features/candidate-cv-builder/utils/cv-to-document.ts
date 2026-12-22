@@ -1,4 +1,5 @@
 import { resolveStorageUrl } from '@/shared/lib/storage-url';
+import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import type {
   CandidateCv,
   CandidateCvDetail,
@@ -28,7 +29,10 @@ export type CvDocumentLabels = {
   professionalStrengths: string;
   specialty: (value: string) => string;
   subspecialty: (value: string) => string;
+  /** Full name of a language code (`en` → English); the code when unknown. */
+  languageName: (code: string) => string;
   licensed: string;
+  licensedAs: (value: string) => string;
   availableNow: string;
 };
 
@@ -115,7 +119,10 @@ export function toCvDocument(
     name: personal.fullName,
     // A photo uploaded in this session is a stored path (`images/...`).
     photo: resolveStorageUrl(personal.photo) ?? undefined,
-    jobTitle: jobProfile.jobTitleLabel ?? '',
+    jobTitle:
+      jobProfile.jobTitle === OTHER_JOB_TITLE
+        ? jobProfile.otherJobTitle
+        : (jobProfile.jobTitleLabel ?? ''),
     contact: {
       phone: contact.phone,
       email: contact.email,
@@ -148,7 +155,10 @@ export function toCvDocument(
       jobProfile.experienceLabel,
       jobProfile.specialty && labels.specialty(jobProfile.specialty),
       jobProfile.subspecialty && labels.subspecialty(jobProfile.subspecialty),
-      jobProfile.hasLicense && labels.licensed,
+      jobProfile.hasLicense &&
+        (jobProfile.licenseName.trim()
+          ? labels.licensedAs(jobProfile.licenseName.trim())
+          : labels.licensed),
       jobProfile.availableNow && labels.availableNow,
     ].filter((item): item is string => Boolean(item)),
     certifications: values.certificates
@@ -174,7 +184,7 @@ export function toCvDocument(
         const known = toLanguageLevel(item.proficiency);
         return {
           id: `language-${index}`,
-          name: item.language,
+          name: labels.languageName(item.language),
           level: known?.level ?? item.proficiency,
           rating: known?.rating ?? 0,
         };

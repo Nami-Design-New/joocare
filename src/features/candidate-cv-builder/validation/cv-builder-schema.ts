@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import { isValidGpa } from '@/shared/lib/gpa';
 
 const URL_PATTERN = /^https?:\/\/\S+\.\S+$/;
@@ -132,16 +133,27 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
       phone: required,
       linkedin: optionalUrl,
     }),
-    jobProfile: z.object({
-      jobTitle: required,
-      jobTitleLabel: z.string().optional(),
-      yearsOfExperience: required,
-      experienceLabel: z.string().optional(),
-      specialty: required,
-      subspecialty: optional,
-      hasLicense: z.boolean(),
-      availableNow: z.boolean(),
-    }),
+    jobProfile: z
+      .object({
+        jobTitle: required,
+        jobTitleLabel: z.string().optional(),
+        yearsOfExperience: required,
+        experienceLabel: z.string().optional(),
+        specialty: required,
+        subspecialty: optional,
+        hasLicense: z.boolean(),
+        licenseName: z.string(),
+        availableNow: z.boolean(),
+        otherJobTitle: z.string(),
+      })
+      .superRefine((value, context) => {
+        if (value.jobTitle === OTHER_JOB_TITLE) {
+          requireFields(value, ['otherJobTitle'], [], context);
+        }
+        if (value.hasLicense) {
+          requireFields(value, ['licenseName'], [], context);
+        }
+      }),
     summary: z.object({ text: required }),
     educations: z.array(education),
     certificates: z.array(certificate),

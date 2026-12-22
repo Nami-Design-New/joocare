@@ -1166,7 +1166,12 @@
         "license": "Professional License",
         "license-description": "Do you hold a valid professional license? (Yes / No)",
         "available": "Available Now",
-        "available-description": "Are you available to start immediately? (Yes / No)"
+        "available-description": "Are you available to start immediately? (Yes / No)",
+        "other": "Other",
+        "other-job-title": "Job Title",
+        "other-job-title-placeholder": "Specify your job title",
+        "license-name": "License Name",
+        "license-name-placeholder": "ex: DOH - Abu Dhabi"
       },
       "summary": {
         "title": "Professional Summary",
@@ -1315,7 +1320,8 @@
         "nationality": "Nationality",
         "year-of-birth": "Year of Birth",
         "marital-status": "Marital Status",
-        "open-link": "Open {title}"
+        "open-link": "Open {title}",
+        "licensed-as": "Professional License: {value}"
       }
     },
     "cvMatchAts": {

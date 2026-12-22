@@ -1166,7 +1166,12 @@
         "license": "الترخيص المهني",
         "license-description": "هل لديك ترخيص مهني ساري؟ (نعم / لا)",
         "available": "متاح الآن",
-        "available-description": "هل يمكنك البدء فورًا؟ (نعم / لا)"
+        "available-description": "هل يمكنك البدء فورًا؟ (نعم / لا)",
+        "other": "أخرى",
+        "other-job-title": "المسمى الوظيفي",
+        "other-job-title-placeholder": "اكتب مسماك الوظيفي",
+        "license-name": "اسم الترخيص",
+        "license-name-placeholder": "مثال: DOH - أبوظبي"
       },
       "summary": {
         "title": "الملخص المهني",
@@ -1315,7 +1320,8 @@
         "nationality": "الجنسية",
         "year-of-birth": "سنة الميلاد",
         "marital-status": "الحالة الاجتماعية",
-        "open-link": "فتح {title}"
+        "open-link": "فتح {title}",
+        "licensed-as": "الترخيص المهني: {value}"
       }
     },
     "cvMatchAts": {
