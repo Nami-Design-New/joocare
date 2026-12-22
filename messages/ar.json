@@ -80,7 +80,8 @@
       "next-year": "السنة التالية",
       "choose-year": "اختر السنة",
       "previous-years": "السنوات السابقة",
-      "next-years": "السنوات التالية"
+      "next-years": "السنوات التالية",
+      "placeholder": "اختر الشهر"
     }
   },
   "header": {
@@ -1075,7 +1076,6 @@
       "delete-error": "تعذر حذف مسودة السيرة الذاتية. حاول مرة أخرى.",
       "common": {
         "choose": "اختر",
-        "choose-month": "اختر الشهر",
         "optional": "(اختياري)"
       },
       "options": {

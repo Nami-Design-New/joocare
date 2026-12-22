@@ -80,7 +80,8 @@
       "next-year": "Next year",
       "choose-year": "Choose year",
       "previous-years": "Previous years",
-      "next-years": "Next years"
+      "next-years": "Next years",
+      "placeholder": "Select month"
     }
   },
   "header": {
@@ -1075,7 +1076,6 @@
       "delete-error": "Failed to delete CV draft. Please try again.",
       "common": {
         "choose": "choose",
-        "choose-month": "Select month",
         "optional": "(Optional)"
       },
       "options": {

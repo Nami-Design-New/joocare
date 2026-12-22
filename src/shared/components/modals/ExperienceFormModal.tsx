@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
 import { InputField } from '@/shared/components/InputField';
+import MonthInputField from '@/shared/components/MonthInputField';
 import LabelCheckbox from '@/shared/components/LabelCheckbox';
 import {
   SelectInputField,
@@ -244,22 +245,47 @@ export default function ExperienceFormModal({
           />
 
           <div className="flex gap-2 max-md:flex-col">
-            <InputField
-              id="experience-start-date"
-              label={t('candidatePage.profile.start-date')}
-              type={dateType}
-              {...register('startDate')}
-              error={errors.startDate?.message}
-            />
-
-            <InputField
-              id="experience-end-date"
-              label={t('candidatePage.profile.end-date')}
-              type={dateType}
-              disabled={currentlyWorking}
-              {...register('endDate')}
-              error={errors.endDate?.message}
-            />
+            {(['startDate', 'endDate'] as const).map((name) => {
+              const isEnd = name === 'endDate';
+              const id = isEnd
+                ? 'experience-end-date'
+                : 'experience-start-date';
+              const label = t(
+                isEnd
+                  ? 'candidatePage.profile.end-date'
+                  : 'candidatePage.profile.start-date',
+              );
+              const disabled = isEnd && currentlyWorking;
+              // `type="month"` has no picker in Firefox / Safari.
+              return dateType === 'month' ? (
+                <Controller
+                  key={name}
+                  name={name}
+                  control={control}
+                  render={({ field }) => (
+                    <MonthInputField
+                      id={id}
+                      label={label}
+                      value={field.value ?? ''}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      error={errors[name]?.message}
+                      disabled={disabled}
+                    />
+                  )}
+                />
+              ) : (
+                <InputField
+                  key={name}
+                  id={id}
+                  label={label}
+                  type="date"
+                  disabled={disabled}
+                  {...register(name)}
+                  error={errors[name]?.message}
+                />
+              );
+            })}
           </div>
 
           <Controller
