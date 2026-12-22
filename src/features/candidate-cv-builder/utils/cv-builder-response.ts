@@ -61,6 +61,22 @@ function getId(record: ApiRecord, ...keys: string[]) {
   return '';
 }
 
+// A listed job title has an id (its name is the label); a typed ("Other")
+// title comes back as text with no id.
+function toExperienceJobTitle(entry: Record<string, unknown>) {
+  const id = getId(entry, 'job_title_id');
+  const name =
+    lookupLabel(getValue(entry, 'job_title_relation', 'job_title')) ||
+    asString(entry.title);
+  return id
+    ? { jobTitle: id, jobTitleLabel: name, otherJobTitle: '' }
+    : {
+        jobTitle: name ? OTHER_JOB_TITLE : '',
+        jobTitleLabel: '',
+        otherJobTitle: name,
+      };
+}
+
 function toMonth(value: unknown) {
   const date = asString(value);
   return /^\d{4}-\d{2}/.test(date) ? date.slice(0, 7) : '';
@@ -268,8 +284,7 @@ function mapValues(record: ApiRecord): CvBuilderValues {
   const experiences = asRecords(getValue(record, 'experiences')).map(
     (entry) => ({
       ...emptyExperience(),
-      jobTitle: getId(entry, 'job_title_id'),
-      otherJobTitle: asString(entry.title),
+      ...toExperienceJobTitle(entry),
       organization: asString(getValue(entry, 'company', 'organization')),
       employmentType: getId(entry, 'employment_type_id'),
       startDate: toMonth(entry.start_date),

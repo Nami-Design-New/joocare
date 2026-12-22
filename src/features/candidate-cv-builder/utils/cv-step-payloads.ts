@@ -130,10 +130,19 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
               .filter((item) => text(item.organization))
               .map((item) => ({
                 // Job title and employment type are optional in the backend.
-                ...(text(item.otherJobTitle) || item.jobTitle
-                  ? { title: text(item.otherJobTitle) || item.jobTitle }
-                  : {}),
-                ...(item.jobTitle ? { job_title_id: toId(item.jobTitle) } : {}),
+                // "Other" sends only the typed title; a listed one its id + name.
+                ...(item.jobTitle === OTHER_JOB_TITLE
+                  ? text(item.otherJobTitle)
+                    ? { title: text(item.otherJobTitle) }
+                    : {}
+                  : item.jobTitle
+                    ? {
+                        job_title_id: toId(item.jobTitle),
+                        ...(item.jobTitleLabel
+                          ? { title: item.jobTitleLabel }
+                          : {}),
+                      }
+                    : {}),
                 company: text(item.organization),
                 ...(date(item.startDate)
                   ? { start_date: date(item.startDate) }

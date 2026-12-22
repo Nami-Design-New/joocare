@@ -66,6 +66,13 @@ function parseFreshGraduateProfile(text: string) {
   return { description, strengths };
 }
 
+// "Other" shows the typed title; a listed title shows its name.
+function experienceTitle(item: CvBuilderValues['experience']['items'][number]) {
+  return item.jobTitle === OTHER_JOB_TITLE
+    ? item.otherJobTitle
+    : item.jobTitleLabel || '';
+}
+
 function toExperiences(
   { experience }: CvBuilderValues,
   labels: CvDocumentLabels,
@@ -83,7 +90,7 @@ function toExperiences(
   }
 
   return experience.items
-    .filter((item) => item.organization || item.jobTitleLabel)
+    .filter((item) => item.organization || experienceTitle(item))
     .map((item, index) => ({
       id: `experience-${index}`,
       label: formatPeriod(
@@ -91,7 +98,7 @@ function toExperiences(
         item.currentlyWorking ? '' : item.endDate,
         item.currentlyWorking ? labels.present : '',
       ),
-      title: item.jobTitleLabel || item.otherJobTitle,
+      title: experienceTitle(item),
       description: join([item.organization, item.employmentTypeLabel], ' · '),
       strengthsTitle: '',
       strengths: item.responsibilities

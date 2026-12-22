@@ -123,7 +123,7 @@ export default function CvViewModal({
     >
       {/* White sheet showing one A4 page at a time. The whole CV stays
               rendered (the PDF is made from it); the window slides to the page. */}
-      <div className="rounded-2xl bg-card p-4 sm:p-6">
+      <div className="rounded-2xl bg-cv-builder-sheet p-4 sm:p-6">
         <div
           className="overflow-hidden"
           style={

@@ -1234,6 +1234,7 @@
         "item": "Experience {number}",
         "job-title": "Job Title",
         "job-title-placeholder": "Select job title",
+        "other-option": "Other",
         "other-job-title": "Specify your job title",
         "other-job-title-placeholder": "ex: Respiratory Therapist",
         "organization": "Organization/Hospital Name",

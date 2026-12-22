@@ -56,7 +56,17 @@ function CvExperienceModal({
       jobTitleField={jobTitleField}
       employmentTypeField={employmentTypeField}
       onSubmit={(values) => {
-        onAdd(values);
+        // The CV shows the job title's name, so it is kept with the id.
+        const isOther = values.jobTitle === OTHER_JOB_TITLE;
+        onAdd({
+          ...values,
+          otherJobTitle: isOther ? values.otherJobTitle : '',
+          jobTitleLabel: isOther
+            ? ''
+            : (jobTitleField.options.find(
+                (option) => option.value === values.jobTitle,
+              )?.label ?? ''),
+        });
         onClose();
       }}
     />
@@ -76,14 +86,17 @@ export default function WorkExperienceStep() {
     name: 'experience.freshGraduate',
   });
   const jobTitleOptions = useMemo(
-    () =>
-      jobTitles.jobTitles
+    () => [
+      // Always first, so a title that isn't listed can be typed.
+      { label: t('other-option'), value: OTHER_JOB_TITLE },
+      ...jobTitles.jobTitles
         .map((item) => ({
           label: String(item.title ?? item.name ?? ''),
           value: String(item.id ?? ''),
         }))
         .filter((item) => item.label && item.value),
-    [jobTitles.jobTitles],
+    ],
+    [jobTitles.jobTitles, t],
   );
   const employmentTypeOptions = useMemo(
     () =>

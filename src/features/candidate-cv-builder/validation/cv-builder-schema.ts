@@ -79,10 +79,20 @@ export function createCvExperienceModalSchema(
   // A malformed month counts as missing (the picker shows it as empty).
   const requiredMonth = required.refine(isMonthValue, messages.required);
 
-  return createCvExperienceItemSchema().extend({
-    organization: required,
-    startDate: requiredMonth,
-  });
+  return createCvExperienceItemSchema()
+    .extend({
+      organization: required,
+      startDate: requiredMonth,
+    })
+    .superRefine((value, context) => {
+      if (value.jobTitle === OTHER_JOB_TITLE && !value.otherJobTitle.trim()) {
+        context.addIssue({
+          code: 'custom',
+          path: ['otherJobTitle'],
+          message: messages.required,
+        });
+      }
+    });
 }
 
 // One schema for the whole wizard; each step validates its own key (see CV_BUILDER_STEPS).
@@ -203,7 +213,9 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
         value.items.forEach((item, index) => {
           requireFields(
             item,
-            ['organization', 'startDate'],
+            item.jobTitle === OTHER_JOB_TITLE
+              ? ['organization', 'startDate', 'otherJobTitle']
+              : ['organization', 'startDate'],
             ['items', index],
             context,
           );
