@@ -25,11 +25,12 @@ function createPayload(
   photoChanged: boolean,
   invalidLocationMessage: string,
 ): CvStepOnePayload {
+  const photo = personal.photo.trim();
+
   return {
     name: personal.fullName.trim(),
-    ...(photoChanged && personal.photo.trim()
-      ? { image: personal.photo.trim() }
-      : {}),
+    // A changed photo is either a new upload or a removed one.
+    ...(photoChanged ? (photo ? { image: photo } : { delete_image: true }) : {}),
     // The backend represents nationality with the selected country ID.
     nationality_id: toId(personal.nationality, invalidLocationMessage),
     ...(personal.yearOfBirth ? { birth_date: personal.yearOfBirth } : {}),

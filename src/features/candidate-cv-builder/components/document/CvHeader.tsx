@@ -26,16 +26,18 @@ export default function CvHeader({
     <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-5">
         {photo && (
-          <Image
-            src={photo}
-            alt={name}
-            width={120}
-            height={120}
-            // Optimized on purpose: it is then served from this origin, so the
-            // CV PDF (an image of this document) can include it. Storage URLs
-            // have no CORS headers.
-            className="size-24 shrink-0 rounded-full object-cover sm:size-30"
-          />
+          <span className="shrink-0 rounded-full border-2 border-primary p-1">
+            <Image
+              src={photo}
+              alt={name}
+              width={120}
+              height={120}
+              // Optimized on purpose: it is then served from this origin, so the
+              // CV PDF (an image of this document) can include it. Storage URLs
+              // have no CORS headers.
+              className="size-24 rounded-full object-cover sm:size-30"
+            />
+          </span>
         )}
         <div className="flex min-w-0 flex-col gap-1.5">
           <h2 className="text-[32px] leading-tight font-bold text-foreground sm:text-[38px]">
