@@ -2384,6 +2384,8 @@
         "copied-toast": "Message copied",
         "copy-failed": "Couldn’t copy the message",
         "insight-title": "Professional Insight",
+        "insight-intro": "Based on your prompt, here's a suggestion to make this requirement more compelling and inclusive:",
+        "insight-footer": "This can help you attract candidates from top-rated institutions and signal a commitment to excellence.",
         "apply": "Apply",
         "applied-toast": "Suggestion added to the job description",
         "file-size": "{size} KB",
