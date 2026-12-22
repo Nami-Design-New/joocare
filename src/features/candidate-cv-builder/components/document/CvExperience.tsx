@@ -33,11 +33,11 @@ export default function CvExperience({
                 {experience.title}
               </h4>
               {experience.description && (
-                <p className="mt-1 text-sm leading-[22px] text-secondary">
+                <p className="mt-1 text-sm leading-[22px] whitespace-pre-line text-secondary">
                   {experience.description}
                 </p>
               )}
-              {experience.strengthsTitle && (
+              {experience.strengthsTitle && experience.strengths.length > 0 && (
                 <h5 className="mt-4 text-sm font-semibold text-foreground">
                   {experience.strengthsTitle}
                 </h5>

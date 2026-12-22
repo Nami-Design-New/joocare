@@ -11,10 +11,11 @@ import type { CvBuilderValues } from '../types/cv-builder.types';
 // up case-insensitively and keep the level text readable.
 const LANGUAGE_LEVELS: Record<string, { level: string; rating: number }> = {
   native: { level: 'Native', rating: 5 },
-  fluent: { level: 'Fluent', rating: 5 },
+  fluent: { level: 'Fluent', rating: 4 },
   advanced: { level: 'Advanced', rating: 4 },
   intermediate: { level: 'Intermediate', rating: 3 },
   beginner: { level: 'Beginner', rating: 2 },
+  basic: { level: 'Basic', rating: 1 },
 };
 
 function toLanguageLevel(proficiency: string) {
@@ -50,13 +51,18 @@ function formatPeriod(start: string, end: string, endLabel = '') {
   return join([start && formatMonth(start), to], ' : ');
 }
 
-// Fresh-graduate text: first paragraph = profile, "- " lines = strengths.
+// Fresh-graduate text: "- " lines = strengths, every other line = profile
+// (all of it, line breaks kept).
 function parseFreshGraduateProfile(text: string) {
   const lines = text.split('\n').map((line) => line.trim());
   const strengths = lines
     .filter((line) => line.startsWith('-'))
-    .map((line) => line.replace(/^-\s*/, ''));
-  const description = lines.find((line) => line && !line.startsWith('-')) ?? '';
+    .map((line) => line.replace(/^-\s*/, ''))
+    .filter(Boolean);
+  const description = lines
+    .filter((line) => !line.startsWith('-'))
+    .join('\n')
+    .trim();
   return { description, strengths };
 }
 

@@ -13,6 +13,7 @@ export function useCvBuilderSchema() {
       createCvBuilderSchema({
         required: t('required'),
         minAge: t('min-age'),
+        futureDate: t('future-date'),
         invalidPhone: t('invalid-phone'),
         invalidEmail: t('invalid-email'),
         invalidUrl: t('invalid-url'),

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
+import { getTodayIsoDate } from '../utils/today';
 import { isValidGpa } from '@/shared/lib/gpa';
 import { isMonthValue } from '@/shared/lib/month-value';
 import { hasValidNationalPhoneLength } from '@/shared/lib/phone';
@@ -17,9 +18,15 @@ function isOldEnough(value: string) {
   return birthDate <= latestAllowed;
 }
 
+// True for an empty date or a `YYYY-MM-DD` date up to today.
+function isNotInFuture(value: string) {
+  return !value || value <= getTodayIsoDate();
+}
+
 type CvBuilderSchemaMessages = {
   required: string;
   minAge: string;
+  futureDate: string;
   invalidPhone: string;
   invalidEmail: string;
   invalidUrl: string;
@@ -132,7 +139,7 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
   const conference = z.object({
     name: optional,
     location: optional,
-    date: optional,
+    date: optional.refine(isNotInFuture, messages.futureDate),
   });
 
   return z.object({

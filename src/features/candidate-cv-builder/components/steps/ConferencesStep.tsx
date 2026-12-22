@@ -7,6 +7,7 @@ import CvSelectField from '../fields/CvSelectField';
 import CvTextField from '../fields/CvTextField';
 import CvStepCard from '../wizard/CvStepCard';
 import CvSwitchEntries from '../wizard/CvSwitchEntries';
+import { getTodayIsoDate } from '../../utils/today';
 
 // Step 10: CPD programs and conferences attended (optional).
 export default function ConferencesStep() {
@@ -39,6 +40,7 @@ export default function ConferencesStep() {
             <CvTextField
               name={`conferences.items.${index}.date`}
               type="date"
+              max={getTodayIsoDate()}
               label={t('date')}
               className="bg-muted"
             />
