@@ -24,6 +24,12 @@ type MonthPickerProps = {
   endIcon?: ReactNode;
   className?: string;
   align?: 'start' | 'center' | 'end';
+  /** Shown while no month is selected. */
+  placeholder?: string;
+  disabled?: boolean;
+  id?: string;
+  /** Marks the trigger as invalid (form error). */
+  invalid?: boolean;
 };
 
 function toMonthValue(year: number, monthIndex: number) {
@@ -45,6 +51,10 @@ export default function MonthPicker({
   endIcon,
   className,
   align = 'end',
+  placeholder,
+  disabled = false,
+  id,
+  invalid = false,
 }: MonthPickerProps) {
   const t = useTranslations('common.month-picker');
   const locale = useLocale();
@@ -81,15 +91,22 @@ export default function MonthPicker({
         <Button
           type="button"
           variant="outline"
+          id={id}
           aria-label={ariaLabel}
+          aria-invalid={invalid || undefined}
+          disabled={disabled}
           className={cn('gap-1 font-normal', className)}
         >
           {startIcon}
-          <span>
-            {Number.isNaN(selectedDate.getTime())
-              ? value
-              : monthLabel.format(selectedDate)}
-          </span>
+          {!value && placeholder ? (
+            <span className="text-muted-foreground">{placeholder}</span>
+          ) : (
+            <span>
+              {Number.isNaN(selectedDate.getTime())
+                ? value
+                : monthLabel.format(selectedDate)}
+            </span>
+          )}
           {endIcon}
         </Button>
       </PopoverTrigger>

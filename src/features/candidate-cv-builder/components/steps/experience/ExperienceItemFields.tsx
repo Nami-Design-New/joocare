@@ -8,6 +8,7 @@ import { OTHER_JOB_TITLE } from '../../../constants/cv-builder-options';
 import type { CvBuilderValues } from '../../../types/cv-builder.types';
 import CvSelectField from '../../fields/CvSelectField';
 import CvTextField from '../../fields/CvTextField';
+import CvMonthField from '../../fields/CvMonthField';
 import { useFieldId } from '../../fields/field-surface';
 import ResponsibilitiesField from './ResponsibilitiesField';
 
@@ -73,15 +74,10 @@ export default function ExperienceItemFields({
         isFetchingNextPage={employmentTypeField.isFetchingNextPage}
       />
       <div className="grid gap-3 sm:grid-cols-2">
-        <CvTextField
-          name={`${path}.startDate`}
-          type="month"
-          label={t('start-date')}
-        />
+        <CvMonthField name={`${path}.startDate`} label={t('start-date')} />
         <div className="flex flex-col gap-3">
-          <CvTextField
+          <CvMonthField
             name={`${path}.endDate`}
-            type="month"
             label={t('end-date')}
             disabled={currentlyWorking}
           />

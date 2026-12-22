@@ -14,6 +14,7 @@ import { emptyEducation } from '../../utils/cv-builder-defaults';
 import { createCvEducationSchema } from '../../validation/cv-builder-schema';
 import CvSelectField from '../fields/CvSelectField';
 import CvTextField from '../fields/CvTextField';
+import CvMonthField from '../fields/CvMonthField';
 import CvAddButton from '../wizard/CvAddButton';
 import CvRepeatableList from '../wizard/CvRepeatableList';
 import CvStepCard from '../wizard/CvStepCard';
@@ -152,14 +153,12 @@ export default function EducationStep() {
               isFetchingNextPage={countries.isFetchingNextPage}
             />
             <div className="grid gap-3 sm:grid-cols-2">
-              <CvTextField
+              <CvMonthField
                 name={`educations.${index}.startDate`}
-                type="month"
                 label={t('start-date')}
               />
-              <CvTextField
+              <CvMonthField
                 name={`educations.${index}.endDate`}
-                type="month"
                 label={t('end-date')}
               />
             </div>

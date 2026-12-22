@@ -10,7 +10,7 @@ export const CV_PAGE_BREAK_ATTRIBUTE = 'data-cv-page-break';
 
 // Space kept free above and below each page break, in px. The preview's gap
 // between pages covers half of it, so each page keeps the rest as padding.
-export const CV_PAGE_BREAK_GAP = 48;
+export const CV_PAGE_BREAK_GAP = 24;
 const BREAK_GAP = CV_PAGE_BREAK_GAP;
 // Room a heading needs under it before the page ends, in px.
 const HEADING_FOLLOW_ROOM = 64;
