@@ -294,7 +294,13 @@ function mapValues(record: ApiRecord): CvBuilderValues {
     (entry) => ({
       title: asString(entry.title),
       link: asString(entry.link),
-      country: getId(entry, 'country_id'),
+      country:
+        getId(entry, 'country_id') ||
+        getId(asRecord(entry.country) ?? {}, 'id'),
+      countryLabel:
+        lookupLabel(entry.country) ||
+        (typeof entry.country === 'string' ? entry.country : '') ||
+        asString(getValue(entry, 'country_name', 'country_title')),
       year: asString(entry.year),
     }),
   );
