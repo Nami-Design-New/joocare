@@ -9,6 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/shared/components/ui/popover';
+import { isMonthValue, MIN_MONTH_YEAR } from '@/shared/lib/month-value';
 import { cn } from '@/shared/lib/utils';
 
 type MonthPickerProps = {
@@ -33,12 +34,21 @@ type MonthPickerProps = {
 };
 
 function toMonthValue(year: number, monthIndex: number) {
-  return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+  return `${String(year).padStart(4, '0')}-${String(monthIndex + 1).padStart(2, '0')}`;
 }
 
+// Years shown at once in the year view.
+const YEARS_PER_PAGE = 12;
+
+// An empty or invalid value opens on the current year.
 function parseYear(value: string) {
-  const year = Number(value.slice(0, 4));
-  return Number.isInteger(year) ? year : new Date().getFullYear();
+  return isMonthValue(value)
+    ? Number(value.slice(0, 4))
+    : new Date().getFullYear();
+}
+
+function yearPageStart(year: number) {
+  return Math.floor(year / YEARS_PER_PAGE) * YEARS_PER_PAGE;
 }
 
 export default function MonthPicker({
@@ -60,6 +70,11 @@ export default function MonthPicker({
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(() => parseYear(value));
+  // Clicking the year switches to a grid of years, then back to the months.
+  const [view, setView] = useState<'months' | 'years'>('months');
+  const [pageStart, setPageStart] = useState(() =>
+    yearPageStart(parseYear(value)),
+  );
   const monthName = new Intl.DateTimeFormat(locale, {
     month: 'short',
     timeZone: 'UTC',
@@ -73,11 +88,32 @@ export default function MonthPicker({
   const isOutOfRange = (month: string) =>
     (minMonth !== undefined && month < minMonth) ||
     (maxMonth !== undefined && month > maxMonth);
-  const selectedDate = new Date(value + '-01T00:00:00Z');
+  // Shown the same way in every browser ("Dec 2021"); anything else counts as empty.
+  const selectedLabel = isMonthValue(value)
+    ? monthLabel.format(new Date(`${value}-01T00:00:00Z`))
+    : '';
+  const isYearOutOfRange = (candidate: number) =>
+    candidate < MIN_MONTH_YEAR ||
+    (minMonth !== undefined && toMonthValue(candidate, 11) < minMonth) ||
+    (maxMonth !== undefined && toMonthValue(candidate, 0) > maxMonth);
+  const isYearsView = view === 'years';
 
   function changeOpen(next: boolean) {
-    if (next) setYear(parseYear(value));
+    if (next) {
+      setYear(parseYear(value));
+      setView('months');
+    }
     setOpen(next);
+  }
+
+  function showYears() {
+    setPageStart(yearPageStart(year));
+    setView('years');
+  }
+
+  function selectYear(candidate: number) {
+    setYear(candidate);
+    setView('months');
   }
 
   function selectMonth(month: string) {
@@ -98,14 +134,10 @@ export default function MonthPicker({
           className={cn('gap-1 font-normal', className)}
         >
           {startIcon}
-          {!value && placeholder ? (
-            <span className="text-muted-foreground">{placeholder}</span>
+          {selectedLabel ? (
+            <span>{selectedLabel}</span>
           ) : (
-            <span>
-              {Number.isNaN(selectedDate.getTime())
-                ? value
-                : monthLabel.format(selectedDate)}
-            </span>
+            <span className="text-muted-foreground">{placeholder}</span>
           )}
           {endIcon}
         </Button>
@@ -117,51 +149,97 @@ export default function MonthPicker({
             variant="ghost"
             size="icon"
             className="size-8"
-            aria-label={t('previous-year')}
+            aria-label={t(isYearsView ? 'previous-years' : 'previous-year')}
             disabled={
-              minMonth !== undefined && toMonthValue(year - 1, 11) < minMonth
+              isYearsView
+                ? isYearOutOfRange(pageStart - 1)
+                : isYearOutOfRange(year - 1)
             }
-            onClick={() => setYear((current) => current - 1)}
+            onClick={() =>
+              isYearsView
+                ? setPageStart((current) => current - YEARS_PER_PAGE)
+                : setYear((current) => current - 1)
+            }
           >
             <ChevronLeft className="size-4 rtl:rotate-180" />
           </Button>
-          <span aria-live="polite" className="text-sm font-semibold">
-            {yearLabel.format(year)}
-          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-live="polite"
+            aria-label={isYearsView ? undefined : t('choose-year')}
+            disabled={isYearsView}
+            onClick={showYears}
+            className="h-8 rounded-full px-3 text-sm font-semibold disabled:opacity-100"
+          >
+            {isYearsView
+              ? `${yearLabel.format(pageStart)} – ${yearLabel.format(pageStart + YEARS_PER_PAGE - 1)}`
+              : yearLabel.format(year)}
+          </Button>
           <Button
             type="button"
             variant="ghost"
             size="icon"
             className="size-8"
-            aria-label={t('next-year')}
+            aria-label={t(isYearsView ? 'next-years' : 'next-year')}
             disabled={
-              maxMonth !== undefined && toMonthValue(year + 1, 0) > maxMonth
+              isYearsView
+                ? isYearOutOfRange(pageStart + YEARS_PER_PAGE)
+                : isYearOutOfRange(year + 1)
             }
-            onClick={() => setYear((current) => current + 1)}
+            onClick={() =>
+              isYearsView
+                ? setPageStart((current) => current + YEARS_PER_PAGE)
+                : setYear((current) => current + 1)
+            }
           >
             <ChevronRight className="size-4 rtl:rotate-180" />
           </Button>
         </div>
-        <div className="grid grid-cols-3 gap-1.5">
-          {Array.from({ length: 12 }, (_, monthIndex) => {
-            const month = toMonthValue(year, monthIndex);
-            const selected = month === value;
-            return (
-              <Button
-                key={month}
-                type="button"
-                size="sm"
-                variant={selected ? 'default' : 'ghost'}
-                aria-pressed={selected}
-                disabled={isOutOfRange(month)}
-                onClick={() => selectMonth(month)}
-                className="h-9 rounded-full text-xs font-normal"
-              >
-                {monthName.format(new Date(Date.UTC(year, monthIndex, 1)))}
-              </Button>
-            );
-          })}
-        </div>
+        {isYearsView ? (
+          <div className="grid grid-cols-3 gap-1.5">
+            {Array.from({ length: YEARS_PER_PAGE }, (_, index) => {
+              const candidate = pageStart + index;
+              const selected = candidate === year;
+              return (
+                <Button
+                  key={candidate}
+                  type="button"
+                  size="sm"
+                  variant={selected ? 'default' : 'ghost'}
+                  aria-pressed={selected}
+                  disabled={isYearOutOfRange(candidate)}
+                  onClick={() => selectYear(candidate)}
+                  className="h-9 rounded-full text-xs font-normal"
+                >
+                  {yearLabel.format(candidate)}
+                </Button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-1.5">
+            {Array.from({ length: 12 }, (_, monthIndex) => {
+              const month = toMonthValue(year, monthIndex);
+              const selected = month === value;
+              return (
+                <Button
+                  key={month}
+                  type="button"
+                  size="sm"
+                  variant={selected ? 'default' : 'ghost'}
+                  aria-pressed={selected}
+                  disabled={isOutOfRange(month)}
+                  onClick={() => selectMonth(month)}
+                  className="h-9 rounded-full text-xs font-normal"
+                >
+                  {monthName.format(new Date(Date.UTC(year, monthIndex, 1)))}
+                </Button>
+              );
+            })}
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

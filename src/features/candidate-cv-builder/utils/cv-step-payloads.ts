@@ -1,3 +1,4 @@
+import { isMonthValue } from '@/shared/lib/month-value';
 import { parsePhoneNumber } from 'react-phone-number-input';
 import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import type { CvBuilderValues } from '../types/cv-builder.types';
@@ -15,8 +16,9 @@ function toId(value: string) {
   return id;
 }
 
+// Only a well-formed `YYYY-MM` month is sent, as the first day of that month.
 function date(value: string) {
-  return value ? `${value}-01` : undefined;
+  return isMonthValue(value) ? `${value}-01` : undefined;
 }
 
 function text(value: string) {

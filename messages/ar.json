@@ -77,7 +77,10 @@
     },
     "month-picker": {
       "previous-year": "السنة السابقة",
-      "next-year": "السنة التالية"
+      "next-year": "السنة التالية",
+      "choose-year": "اختر السنة",
+      "previous-years": "السنوات السابقة",
+      "next-years": "السنوات التالية"
     }
   },
   "header": {

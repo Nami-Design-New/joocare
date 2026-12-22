@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import { isValidGpa } from '@/shared/lib/gpa';
+import { isMonthValue } from '@/shared/lib/month-value';
 import { hasValidNationalPhoneLength } from '@/shared/lib/phone';
 
 const URL_PATTERN = /^https?:\/\/\S+\.\S+$/;
@@ -33,13 +34,15 @@ export function createCvEducationSchema(
   messages: Pick<CvBuilderSchemaMessages, 'required' | 'invalidGpa'>,
 ) {
   const required = z.string().trim().min(1, messages.required);
+  // A malformed month counts as missing (the picker shows it as empty).
+  const requiredMonth = required.refine(isMonthValue, messages.required);
 
   return z.object({
     degree: required,
     university: required,
     country: required,
     countryLabel: z.string().optional(),
-    startDate: required,
+    startDate: requiredMonth,
     endDate: z.string(),
     gpa: required.refine(isValidGpa, messages.invalidGpa),
   });
@@ -66,16 +69,20 @@ export function createCvExperienceModalSchema(
   messages: Pick<CvBuilderSchemaMessages, 'required'>,
 ) {
   const required = z.string().trim().min(1, messages.required);
+  // A malformed month counts as missing (the picker shows it as empty).
+  const requiredMonth = required.refine(isMonthValue, messages.required);
 
   return createCvExperienceItemSchema().extend({
     organization: required,
-    startDate: required,
+    startDate: requiredMonth,
   });
 }
 
 // One schema for the whole wizard; each step validates its own key (see CV_BUILDER_STEPS).
 export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
   const required = z.string().trim().min(1, messages.required);
+  // A malformed month counts as missing (the picker shows it as empty).
+  const requiredMonth = required.refine(isMonthValue, messages.required);
   const optional = z.string();
   const optionalUrl = z
     .string()
@@ -111,7 +118,7 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
   const certificate = z.object({
     name: required,
     organization: required,
-    startDate: required,
+    startDate: requiredMonth,
     endDate: optional,
   });
   const experienceItem = createCvExperienceItemSchema();
