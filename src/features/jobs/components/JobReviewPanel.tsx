@@ -4,7 +4,7 @@ import React from 'react';
 import { JobFormData } from '../validation/job-post-schema';
 import Image from 'next/image';
 import { JobDetails } from '../types/jobs.types';
-import { getJobSalary } from '../utils';
+import { getJobCertificationId, getJobSalary } from '../utils';
 import JobOverviewItem from './JobOverviewItem';
 import { useTranslations } from 'next-intl';
 import JobAttachmentsCard from './JobAttachmentsCard';
@@ -265,8 +265,7 @@ function buildEditPreviewData(
 
         return (
           job?.mandatory_certifications?.find(
-            (item) =>
-              String(item.mandatory_certification_id) === certificationId,
+            (item) => getJobCertificationId(item) === certificationId,
           )?.mandatory_certification?.title ??
           job?.mandatory_certifications?.find(
             (item) => String(item.id) === certificationId,
@@ -385,8 +384,7 @@ function buildSidebarData(
 
         return (
           job?.mandatory_certifications?.find(
-            (item) =>
-              String(item.mandatory_certification_id) === certificationId,
+            (item) => getJobCertificationId(item) === certificationId,
           )?.mandatory_certification?.title ??
           job?.mandatory_certifications?.find(
             (item) => String(item.id) === certificationId,

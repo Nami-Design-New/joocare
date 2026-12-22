@@ -17,7 +17,8 @@ export type JobMandatoryCertification = {
   id: number;
   title: string | null;
   job_id: number;
-  mandatory_certification_id: number | null;
+  /** Not always sent: the linked certification is in `mandatory_certification`. */
+  mandatory_certification_id?: number | null;
   mandatory_certification: NamedEntity | null;
   created_at: string;
   updated_at: string;

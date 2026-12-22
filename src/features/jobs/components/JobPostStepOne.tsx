@@ -28,6 +28,7 @@ import useGetEmploymentTypes from '@/shared/hooks/useGetEmploymentTypes';
 import type { Option } from '@/shared/components/SelectInputField';
 import { JobDetails } from '../types/jobs.types';
 import { OTHER_OPTION_VALUE } from '../constants';
+import { getJobCertificationId } from '../utils';
 import JobAssessmentFields from './post-job/JobAssessmentFields';
 
 const CUSTOM_CERTIFICATION_PREFIX = '__custom__:';
@@ -331,10 +332,11 @@ function JobPostStepOneContent({
     () =>
       (existingJob?.mandatory_certifications ?? [])
         .map((item) => {
-          if (item.mandatory_certification_id != null) {
+          const certificationId = getJobCertificationId(item);
+          if (certificationId) {
             return {
               label: item.title ?? item.mandatory_certification?.title ?? '',
-              value: String(item.mandatory_certification_id),
+              value: certificationId,
             };
           }
 

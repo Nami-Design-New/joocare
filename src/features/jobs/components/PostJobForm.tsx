@@ -30,6 +30,7 @@ import JobReviewPanel from './JobReviewPanel';
 import type { Option } from '@/shared/components/SelectInputField';
 import { useTranslations } from 'next-intl';
 import { OTHER_OPTION_VALUE } from '../constants';
+import { getJobCertificationId } from '../utils';
 import { useGetAssessment } from '@/features/company-assessments/hooks/useGetAssessment';
 import PostJobResultModals from './post-job/PostJobResultModals';
 import PostJobDataState from './post-job/PostJobDataState';
@@ -162,9 +163,8 @@ function mapJobToFormData(
     educationLevel: (job.education_levels ?? []).map((item) => String(item.id)),
     mandatoryCertifications: (job.mandatory_certifications ?? [])
       .map((item) => {
-        if (item.mandatory_certification_id != null) {
-          return String(item.mandatory_certification_id);
-        }
+        const certificationId = getJobCertificationId(item);
+        if (certificationId) return certificationId;
 
         if (item.title?.trim()) {
           return `${CUSTOM_CERTIFICATION_PREFIX}${item.title.trim()}`;
