@@ -29,6 +29,8 @@ type PhoneInputCodeProps = Omit<
   Omit<RPNInput.Props<typeof RPNInput.default>, 'onChange'> & {
     onChange?: (value: RPNInput.Value) => void;
     error?: boolean;
+    /** Only national digits can be typed: the country comes from the select alone. */
+    lockCountry?: boolean;
   };
 
 const PhoneInputCode: React.ForwardRefExoticComponent<PhoneInputCodeProps> =
@@ -44,6 +46,7 @@ const PhoneInputCode: React.ForwardRefExoticComponent<PhoneInputCodeProps> =
         error,
         countrySelectProps,
         defaultCountry,
+        lockCountry,
         ...props
       },
       ref,
@@ -72,7 +75,7 @@ const PhoneInputCode: React.ForwardRefExoticComponent<PhoneInputCodeProps> =
            * @param {E164Number | undefined} value - The entered value
            */
           onChange={(value) => onChange?.(value || ('' as RPNInput.Value))}
-          numberInputProps={{ error }}
+          numberInputProps={{ error, lockCountry }}
           defaultCountry={defaultCountry}
           {...props}
         />
@@ -83,8 +86,8 @@ PhoneInputCode.displayName = 'PhoneInputCode';
 
 const InputComponent = React.forwardRef<
   HTMLInputElement,
-  React.ComponentProps<'input'> & { error?: boolean }
->(({ className, error, ...props }, ref) => (
+  React.ComponentProps<'input'> & { error?: boolean; lockCountry?: boolean }
+>(({ className, error, lockCountry, onChange, ...props }, ref) => (
   <Input
     aria-invalid={!!error}
     className={cn(
@@ -92,6 +95,13 @@ const InputComponent = React.forwardRef<
       error && 'border-red-500 focus-visible:ring-red-500',
     )}
     {...props}
+    onChange={(event) => {
+      // A leading `+` makes the library switch (and later reset) the country.
+      if (lockCountry) {
+        event.target.value = event.target.value.replace(/\+/g, '');
+      }
+      onChange?.(event);
+    }}
     ref={ref}
   />
 ));
