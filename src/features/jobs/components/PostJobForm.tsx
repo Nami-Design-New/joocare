@@ -65,6 +65,7 @@ type JobPreviewLabels = Partial<{
 }>;
 
 const LAST_STEP = 2;
+
 const CUSTOM_CERTIFICATION_PREFIX = '__custom__:';
 
 function normalizeMandatoryCertificationValue(value: string) {
@@ -190,13 +191,20 @@ export default function PostJobForm() {
   const jobIdParam = searchParams.get('jobId'); // complete mode
   const editIdParam = searchParams.get('editId'); // edit mode
 
+  // The job id this page put in the URL after step one created the job. The
+  // open page keeps going in create mode; a refresh opens it as a draft to
+  // complete, with the saved data loaded from the server.
+  const [ownUrlJobId, setOwnUrlJobId] = useState<string | null>(null);
+  const completeJobId =
+    jobIdParam && jobIdParam !== ownUrlJobId ? jobIdParam : null;
+
   const mode: FormMode = useMemo(() => {
     if (editIdParam) return 'edit';
-    if (jobIdParam) return 'complete';
+    if (completeJobId) return 'complete';
     return 'create';
-  }, [editIdParam, jobIdParam]);
+  }, [editIdParam, completeJobId]);
 
-  const existingJobId = editIdParam ?? jobIdParam ?? null;
+  const existingJobId = editIdParam ?? completeJobId ?? null;
   const isEditMode = mode === 'edit';
 
   // ─── Fetch existing job data (complete / edit) ────────
@@ -547,6 +555,10 @@ export default function PostJobForm() {
           setCreatedJobId(id);
           setReviewJob(savedJob);
           setValue('assessmentLocked', true);
+          setOwnUrlJobId(String(id));
+          const url = new URL(window.location.href);
+          url.searchParams.set('jobId', String(id));
+          window.history.replaceState(window.history.state, '', url);
         }
       } else {
         await persistStepTwo(getValues());

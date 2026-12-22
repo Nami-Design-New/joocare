@@ -2420,6 +2420,7 @@
         "custom-title": "Custom Question",
         "custom-subtitle": "Create a custom screening question tailored to your hiring needs.",
         "count": "{count} questions added",
+        "limit-helper": "You can add up to {max} questions ({count}/{max})",
         "empty-title": "No screening questions yet",
         "empty-description": "Pick a ready-made question from Question Templates or create your own custom question.",
         "empty-optional": "Screening questions are (Optional) — you can skip this and continue.",
