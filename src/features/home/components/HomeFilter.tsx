@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import useGetCategories from '@/shared/hooks/useGetCategories';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetDomains from '@/shared/hooks/useGetDomains';
 import { InputField } from '@/shared/components/InputField';
 import { SelectInputField } from '@/shared/components/SelectInputField';
@@ -80,10 +81,7 @@ export default function HomeFilter() {
       }))
       .filter((item) => item.label);
 
-  const countryOptions = optionsToSelectInput(
-    countries as Array<Record<string, unknown>>,
-    'name',
-  );
+  const countryOptions = toCountryOptions(countries);
   const domainOptions = optionsToSelectInput(
     domains as Array<Record<string, unknown>>,
     'title',

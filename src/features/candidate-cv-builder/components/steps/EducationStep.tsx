@@ -8,6 +8,7 @@ import EducationFormModal, {
 } from '@/shared/components/modals/EducationFormModal';
 import type { Option } from '@/shared/components/SelectInputField';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
 import { emptyEducation } from '../../utils/cv-builder-defaults';
 import { createCvEducationSchema } from '../../validation/cv-builder-schema';
@@ -82,13 +83,7 @@ export default function EducationStep() {
   const [countrySearch, setCountrySearch] = useState('');
   const countries = useGetCountries(countrySearch);
   const countryOptions = useMemo(
-    () =>
-      countries.countries
-        .map((country) => ({
-          label: String(country.title ?? country.name ?? ''),
-          value: String(country.id ?? ''),
-        }))
-        .filter((country) => country.label && country.value),
+    () => toCountryOptions(countries.countries),
     [countries.countries],
   );
   const countryField: EducationCountryField = {

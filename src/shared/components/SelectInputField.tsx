@@ -14,6 +14,7 @@ import {
   ComboboxTrigger,
 } from './ui/combobox';
 import { Button } from './ui/button';
+import OptionImage from './OptionImage';
 
 export type Option = {
   label: string;
@@ -208,17 +209,12 @@ export const SelectInputField = React.forwardRef<
             }
           >
             {selectedOption ? (
-              <>
-                {showPlaceholderImage && selectedOption.image && (
-                  <Image
-                    src={selectedOption.image}
-                    alt={selectedOption.label}
-                    width={30}
-                    height={15}
-                  />
+              <span className="flex min-w-0 items-center gap-2">
+                {selectedOption.image && (
+                  <OptionImage src={selectedOption.image} />
                 )}
-                <span>{selectedOption.label}</span>
-              </>
+                <span className="truncate">{selectedOption.label}</span>
+              </span>
             ) : (
               <span className="flex gap-1 text-xs text-muted-foreground md:text-sm">
                 {showPlaceholderImage && (
@@ -258,14 +254,7 @@ export const SelectInputField = React.forwardRef<
                         'bg-accent text-accent-foreground',
                     )}
                   >
-                    {item.image && (
-                      <Image
-                        src={item.image}
-                        alt={item.label}
-                        width={30}
-                        height={15}
-                      />
-                    )}
+                    {item.image && <OptionImage src={item.image} />}
                     {item.label}
                   </ComboboxItem>
 

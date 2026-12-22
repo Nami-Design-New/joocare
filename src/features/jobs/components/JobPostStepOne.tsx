@@ -14,6 +14,7 @@ import useGetAvailabilities from '@/shared/hooks/useGetAvailabilities';
 import useGetCategories from '@/shared/hooks/useGetCategories';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetCurrencies from '@/shared/hooks/useGetCurrencies';
 import useGetEducationLevels from '@/shared/hooks/useGetEducationLevels';
 import useGetExperiences from '@/shared/hooks/useGetExperiences';
@@ -422,10 +423,7 @@ function JobPostStepOneContent({
     ...toSelectOptions(availabilities),
   ];
   const countryOptions = mergePersistedOption(
-    countries.map((country) => ({
-      label: country.name,
-      value: String(country.id),
-    })),
+    toCountryOptions(countries),
     persistedOptions?.country,
   );
   const cityOptions = mergePersistedOption(

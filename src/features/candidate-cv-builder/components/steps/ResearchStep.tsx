@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import { PUBLICATION_YEAR_OPTIONS } from '../../constants/cv-builder-options';
 import { emptyPublication } from '../../utils/cv-builder-defaults';
 import CvSelectField from '../fields/CvSelectField';
@@ -16,13 +17,7 @@ export default function ResearchStep() {
   const [countrySearch, setCountrySearch] = useState('');
   const countries = useGetCountries(countrySearch);
   const countryOptions = useMemo(
-    () =>
-      countries.countries
-        .map((country) => ({
-          label: String(country.title ?? country.name ?? ''),
-          value: String(country.id ?? ''),
-        }))
-        .filter((country) => country.label && country.value),
+    () => toCountryOptions(countries.countries),
     [countries.countries],
   );
 
