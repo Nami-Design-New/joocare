@@ -3,9 +3,21 @@ import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import { isValidGpa } from '@/shared/lib/gpa';
 
 const URL_PATTERN = /^https?:\/\/\S+\.\S+$/;
+const MIN_AGE = 17;
+
+// True when the birth date (`YYYY-MM-DD`) is at least MIN_AGE years before today.
+function isOldEnough(value: string) {
+  const birthDate = new Date(value);
+  if (Number.isNaN(birthDate.getTime())) return false;
+
+  const latestAllowed = new Date();
+  latestAllowed.setFullYear(latestAllowed.getFullYear() - MIN_AGE);
+  return birthDate <= latestAllowed;
+}
 
 type CvBuilderSchemaMessages = {
   required: string;
+  minAge: string;
   invalidEmail: string;
   invalidUrl: string;
   invalidGpa: string;
@@ -120,7 +132,7 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
       fullName: required,
       nationality: required,
       nationalityLabel: z.string().optional(),
-      yearOfBirth: required,
+      yearOfBirth: required.refine(isOldEnough, messages.minAge),
       maritalStatus: optional,
       country: required,
       countryLabel: z.string().optional(),
