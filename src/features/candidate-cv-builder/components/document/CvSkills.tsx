@@ -10,7 +10,7 @@ export default function CvSkills({ title, skills }: CvSkillsProps) {
   return (
     <section className="flex flex-col gap-4 px-2">
       <CvSectionTitle icon={Stethoscope} title={title} size="lg" />
-      <ul className="flex flex-wrap gap-2.5">
+      <ul data-cv-keep className="flex flex-wrap gap-2.5">
         {skills.map((skill) => (
           <li
             key={skill}

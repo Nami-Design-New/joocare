@@ -14,6 +14,7 @@ export default function CvSectionTitle({
 }: CvSectionTitleProps) {
   return (
     <h3
+      data-cv-keep="heading"
       className={cn(
         'flex items-center gap-3 font-semibold text-foreground',
         size === 'lg' ? 'text-[22px] leading-7' : 'text-xl leading-[26px]',

@@ -1083,6 +1083,7 @@
         "invalid-url": "Enter a valid link starting with https://",
         "invalid-gpa": "GPA must be a number between 0 and 4.",
         "min-age": "You must be at least 17 years old.",
+        "invalid-phone": "Phone number must be between 7 and 15 digits.",
         "skills-required": "Select or add at least one skill"
       },
       "save-success": "Personal details saved successfully.",
@@ -1301,7 +1302,8 @@
         "apply": "Apply",
         "applying": "Saving your CV...",
         "apply-error": "We couldn't save your CV. Please try again.",
-        "download-error": "Could not create the CV PDF. Please try again."
+        "download-error": "Could not create the CV PDF. Please try again.",
+        "page": "Page {number}"
       },
       "document": {
         "present": "Present",

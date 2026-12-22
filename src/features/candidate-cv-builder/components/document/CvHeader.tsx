@@ -23,7 +23,10 @@ export default function CvHeader({
   ].filter((item) => item.value);
 
   return (
-    <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+    <header
+      data-cv-keep
+      className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between"
+    >
       <div className="flex min-w-0 items-center gap-5">
         {photo && (
           <span className="shrink-0 rounded-full border-2 border-primary p-1">

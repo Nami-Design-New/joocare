@@ -16,10 +16,12 @@ import {
 } from '@/shared/components/ui/dialog';
 import { CV_BUILDER_ICONS, CV_BUILDER_ROUTES } from '../../constants';
 import { useCvDocument } from '../../hooks/useCvDocument';
+import { useCvPageBreaks } from '../../hooks/useCvPageBreaks';
 import { useUploadCvBuilderCv } from '../../hooks/useUploadCvBuilderCv';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
 import { createCvPdf, downloadBlob } from '../../utils/cv-pdf';
 import CandidateCvDocument from '../document/CandidateCvDocument';
+import CvPageBreaks from './CvPageBreaks';
 
 type CvViewModalProps = {
   values: CvBuilderValues;
@@ -54,6 +56,10 @@ export default function CvViewModal({
   const uploadCv = useUploadCvBuilderCv();
   const [isDownloading, setIsDownloading] = useState(false);
   const documentRef = useRef<HTMLDivElement>(null);
+  const [documentElement, setDocumentElement] = useState<HTMLDivElement | null>(
+    null,
+  );
+  const pageBreaks = useCvPageBreaks(documentElement);
   const uploadStarted = useRef(false);
   const fileName = `${cv.name || 'cv'}.pdf`;
 
@@ -61,6 +67,9 @@ export default function CvViewModal({
   // the automatic upload starts when the CV element is attached (once per opening).
   const attachDocument = (element: HTMLDivElement | null) => {
     documentRef.current = element;
+    // Only set when attached: this callback ref is recreated on each render
+    // (detach + attach), and the same element again is a no-op state update.
+    if (element) setDocumentElement(element);
     if (
       !element ||
       !isReady ||
@@ -128,9 +137,13 @@ export default function CvViewModal({
             </div>
           </DialogHeader>
 
-          {/* This element is what the downloaded / stored PDF is made from. */}
-          <div ref={attachDocument}>
-            <CandidateCvDocument cv={cv} />
+          {/* White sheet; the page breaks cut it into separate pages. */}
+          <div className="rounded-2xl bg-card p-4 sm:p-6">
+            {/* This element is what the downloaded / stored PDF is made from. */}
+            <div ref={attachDocument} className="relative">
+              <CandidateCvDocument cv={cv} />
+              <CvPageBreaks breaks={pageBreaks} />
+            </div>
           </div>
 
           <div className="flex flex-wrap justify-center gap-3">

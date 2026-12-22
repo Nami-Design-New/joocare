@@ -1,5 +1,7 @@
 'use client';
 
+import { applyCvPageBreaks, CV_PAGE_BREAK_ATTRIBUTE } from './cv-page-breaks';
+
 // A4 portrait, in millimetres.
 const PAGE_WIDTH = 210;
 const PAGE_HEIGHT = 297;
@@ -18,6 +20,8 @@ export async function createCvPdf(element: HTMLElement): Promise<Blob> {
   ]);
 
   await document.fonts.ready;
+  // Same page layout as the preview, even if it was captured before it ran.
+  applyCvPageBreaks(element);
   // JPEG keeps the file well under the upload limit (a PNG of a long CV can
   // pass 10 MB). PDF pages are white; the preview element has no background.
   const image = await toJpeg(element, {
@@ -26,6 +30,12 @@ export async function createCvPdf(element: HTMLElement): Promise<Blob> {
     cacheBust: true,
     backgroundColor: 'white',
     imagePlaceholder: IMAGE_PLACEHOLDER,
+    // The page separators are only a preview aid.
+    filter: (node) =>
+      !(
+        node instanceof HTMLElement &&
+        node.hasAttribute(CV_PAGE_BREAK_ATTRIBUTE)
+      ),
   });
 
   const pdf = new jsPDF({

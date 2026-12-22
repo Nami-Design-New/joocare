@@ -17,7 +17,11 @@ export default function CvCertifications({
       <CvSectionTitle icon={Award} title={title} />
       <ul className="flex flex-col gap-2.5">
         {certifications.map((certification) => (
-          <li key={certification.id} className="flex items-center gap-2.5">
+          <li
+            data-cv-keep
+            key={certification.id}
+            className="flex items-center gap-2.5"
+          >
             <CvCheckIcon />
             <div className="flex flex-col">
               <p className="text-sm text-secondary">{certification.title}</p>

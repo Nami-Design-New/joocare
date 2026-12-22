@@ -31,7 +31,10 @@ export default function CandidateCvDocument({ cv }: CandidateCvDocumentProps) {
       />
 
       {cv.summary && (
-        <section className="flex flex-col gap-3.5 rounded-xl bg-primary/5 px-6 pt-5.5 pb-6">
+        <section
+          data-cv-keep
+          className="flex flex-col gap-3.5 rounded-xl bg-primary/5 px-6 pt-5.5 pb-6"
+        >
           <CvSectionTitle
             icon={FileText}
             title={t('professional-summary')}

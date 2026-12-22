@@ -17,6 +17,7 @@ export default function CvLanguages({ title, languages }: CvLanguagesProps) {
       <ul className="flex flex-col gap-3">
         {languages.map((language) => (
           <li
+            data-cv-keep
             key={language.id}
             className="grid grid-cols-[96px_auto_1fr] items-center gap-3 text-[15px]"
           >

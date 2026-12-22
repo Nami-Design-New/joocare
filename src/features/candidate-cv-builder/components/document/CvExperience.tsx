@@ -16,7 +16,11 @@ export default function CvExperience({
       <CvSectionTitle icon={BriefcaseBusiness} title={title} size="lg" />
       <ol className="flex flex-col">
         {experiences.map((experience) => (
-          <li key={experience.id} className="grid grid-cols-[96px_1fr] gap-3">
+          <li
+            data-cv-keep
+            key={experience.id}
+            className="grid grid-cols-[96px_1fr] gap-3"
+          >
             <span className="pt-0.5 text-[13px] font-semibold text-primary">
               {experience.label}
             </span>

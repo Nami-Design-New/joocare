@@ -14,6 +14,7 @@ export default function CvHighlights({ title, highlights }: CvHighlightsProps) {
       <ul className="flex flex-col gap-2.5">
         {highlights.map((highlight) => (
           <li
+            data-cv-keep
             key={highlight}
             className="flex items-center gap-2.5 text-[15px] text-secondary"
           >

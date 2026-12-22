@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import { isValidGpa } from '@/shared/lib/gpa';
+import { hasValidNationalPhoneLength } from '@/shared/lib/phone';
 
 const URL_PATTERN = /^https?:\/\/\S+\.\S+$/;
 const MIN_AGE = 17;
@@ -18,6 +19,7 @@ function isOldEnough(value: string) {
 type CvBuilderSchemaMessages = {
   required: string;
   minAge: string;
+  invalidPhone: string;
   invalidEmail: string;
   invalidUrl: string;
   invalidGpa: string;
@@ -142,7 +144,10 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
     }),
     contact: z.object({
       email: required.pipe(z.email(messages.invalidEmail)),
-      phone: required,
+      phone: required.refine(
+        hasValidNationalPhoneLength,
+        messages.invalidPhone,
+      ),
       linkedin: optionalUrl,
     }),
     jobProfile: z
