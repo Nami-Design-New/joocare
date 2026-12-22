@@ -6,12 +6,15 @@ import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/shared/lib/utils';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 interface PdfViewerProps {
   url: string;
   fileName?: string;
+  /** Extra classes for the scroll area, e.g. a different height. */
+  className?: string;
 }
 
 function getFileExtension(source: string) {
@@ -84,7 +87,11 @@ function buildDocxSrcDoc(bodyHtml: string) {
 </html>`;
 }
 
-export default function PdfViewer({ url, fileName }: PdfViewerProps) {
+export default function PdfViewer({
+  url,
+  fileName,
+  className,
+}: PdfViewerProps) {
   const t = useTranslations();
   const [numPages, setNumPages] = useState<number>(0);
   const [docxHtml, setDocxHtml] = useState<string | null>(null);
@@ -187,7 +194,10 @@ export default function PdfViewer({ url, fileName }: PdfViewerProps) {
     return (
       <div
         ref={containerRef}
-        className="mt-6 flex h-125 w-full flex-col items-center overflow-x-hidden overflow-y-auto pe-1 text-4xl [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_40%,transparent)_transparent] [scrollbar-width:thin]"
+        className={cn(
+          'mt-6 flex h-125 w-full flex-col items-center overflow-x-hidden overflow-y-auto pe-1 text-4xl [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_40%,transparent)_transparent] [scrollbar-width:thin]',
+          className,
+        )}
       >
         {isDocxReady ? (
           <iframe
@@ -212,7 +222,10 @@ export default function PdfViewer({ url, fileName }: PdfViewerProps) {
   return (
     <div
       ref={containerRef}
-      className="mt-6 flex h-125 w-full flex-col items-center overflow-x-hidden overflow-y-auto pe-1 text-4xl [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_40%,transparent)_transparent] [scrollbar-width:thin]"
+      className={cn(
+        'mt-6 flex h-125 w-full flex-col items-center overflow-x-hidden overflow-y-auto pe-1 text-4xl [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_40%,transparent)_transparent] [scrollbar-width:thin]',
+        className,
+      )}
     >
       <Document
         file={fileUrl}
