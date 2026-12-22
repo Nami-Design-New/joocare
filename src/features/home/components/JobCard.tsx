@@ -9,7 +9,7 @@ interface JobProps {
   type: string;
   timeLabel: string;
   image: string;
-  updated_at: string;
+  created_at: string;
 }
 
 const JobCard = ({
@@ -20,7 +20,7 @@ const JobCard = ({
   timeLabel,
   id,
   image,
-  updated_at,
+  created_at,
 }: JobProps) => (
   <Link
     href={`/jobs/${id}`}
@@ -52,9 +52,9 @@ const JobCard = ({
           </span>
           <time
             className="rounded-xl bg-muted px-2.5 py-1 text-[10px] font-medium tracking-wider text-muted-foreground md:text-xs"
-            dateTime={updated_at}
+            dateTime={created_at}
           >
-            {updated_at}
+            {created_at}
           </time>
         </footer>
       </div>
