@@ -27,6 +27,18 @@ function withSelectedOption(options: Option[], value: string, label?: string) {
     : options;
 }
 
+function withoutLanguagesChosenElsewhere(
+  options: Option[],
+  chosen: string[],
+  index: number,
+) {
+  const taken = new Set(
+    chosen.filter((value, position) => value && position !== index),
+  );
+
+  return options.filter((option) => !taken.has(String(option.value)));
+}
+
 export default function PersonalDetailsStep() {
   const t = useTranslations('candidatePage.buildCv');
   const { control, setValue } = useFormContext<CvBuilderValues>();
@@ -64,6 +76,9 @@ export default function PersonalDetailsStep() {
         }))
         .filter((country) => country.label && country.value),
     [countries.countries],
+  );
+  const chosenLanguages = (personal.languages ?? []).map(
+    (item) => item.language,
   );
   const cityOptions = useMemo(
     () =>
@@ -176,7 +191,11 @@ export default function PersonalDetailsStep() {
                 name={`personal.languages.${index}.language`}
                 label={t('languages.language')}
                 placeholder={t('common.choose')}
-                options={languageOptions.options}
+                options={withoutLanguagesChosenElsewhere(
+                  languageOptions.options,
+                  chosenLanguages,
+                  index,
+                )}
                 disabled={languageOptions.disabled}
                 withSearchInput
                 clearable
