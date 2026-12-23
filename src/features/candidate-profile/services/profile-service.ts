@@ -229,6 +229,8 @@ export async function getCandidateProfile() {
     birthDate: user.birth_date ?? user.date_of_birth ?? null,
     image: resolveStoredFileUrl(user.image),
     cv: resolveStoredFileUrl(user.cv),
+    cvFileName: user.cv_text ?? null,
+    cvFileSize: user.cv_size ?? null,
     bio: user.bio ?? null,
     isProfileComplete: user.is_profile_complete ?? null,
     age: normalizeAge(user.age),

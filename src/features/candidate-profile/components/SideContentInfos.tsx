@@ -56,7 +56,11 @@ export default function SideContentInfos({
         personal={personal}
       />
 
-      <UploadCvSection cvUrl={profile?.cv ?? null} />
+      <UploadCvSection
+        cvUrl={profile?.cv ?? null}
+        cvFileName={profile?.cvFileName ?? null}
+        cvFileSize={profile?.cvFileSize ?? null}
+      />
     </aside>
   );
 }

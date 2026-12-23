@@ -4,12 +4,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/shared/components/ui/button';
 import { File, Eye } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
+import { getFileNameFromUrl } from '@/shared/lib/file-name';
+import { resolveStorageUrl } from '@/shared/lib/storage-url';
 import { storeUploadedFile } from '@/shared/services/store-uploaded-file-service';
 import CVModal from './CVModal';
 import { deleteCvAction, updateCvAction } from '../actions/cv-actions';
+import { getReadableFileSize } from '../utils/file-size';
 import { createCvSchema } from '../validation/cv-schema';
 
 function getShortFileName(fileName: string) {
@@ -35,25 +38,19 @@ function getShortFileName(fileName: string) {
   return extension ? `${shortBase}.${extension}` : shortBase;
 }
 
-function resolveStoredFileUrl(path: string | null) {
-  if (!path) {
-    return null;
-  }
+type UploadCvSectionProps = {
+  cvUrl: string | null;
+  cvFileName: string | null;
+  cvFileSize: number | null;
+};
 
-  if (/^https?:\/\//i.test(path)) {
-    return path;
-  }
-
-  const trimmedPath = path.trim().replace(/^\/+/, '');
-  const normalizedPath = trimmedPath.startsWith('storage/')
-    ? trimmedPath.slice('storage/'.length)
-    : trimmedPath;
-
-  return `https://joocare.nami-tec.com/storage/${normalizedPath}`;
-}
-
-const UploadCvSection = ({ cvUrl }: { cvUrl: string | null }) => {
+const UploadCvSection = ({
+  cvUrl,
+  cvFileName,
+  cvFileSize,
+}: UploadCvSectionProps) => {
   const t = useTranslations();
+  const format = useFormatter();
   const [currentCvUrl, setCurrentCvUrl] = useState<string | null>(cvUrl);
   const [selectedCvFile, setSelectedCvFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -101,26 +98,13 @@ const UploadCvSection = ({ cvUrl }: { cvUrl: string | null }) => {
     };
   }, [selectedCvFile]);
 
-  const displayUrl = objectUrlRef.current ?? resolveStoredFileUrl(currentCvUrl);
+  const displayUrl = objectUrlRef.current ?? resolveStorageUrl(currentCvUrl);
   const hasCv = Boolean(selectedCvFile || currentCvUrl);
-  const displayFileName = useMemo(() => {
-    if (selectedCvFile) {
-      return getShortFileName(selectedCvFile.name);
-    }
-
-    if (!currentCvUrl) {
-      return '';
-    }
-
-    const cleanUrl = currentCvUrl.split('?')[0];
-    return getShortFileName(
-      decodeURIComponent(cleanUrl.split('/').pop() || 'CV'),
-    );
-  }, [currentCvUrl, selectedCvFile]);
-
-  const displayFileSize = selectedCvFile
-    ? `${(selectedCvFile.size / (1024 * 1024)).toFixed(1)}MB`
-    : null;
+  // CVs uploaded before the API stored the original name only have the URL one.
+  const fileName =
+    selectedCvFile?.name || cvFileName || getFileNameFromUrl(currentCvUrl);
+  const fileSize = selectedCvFile?.size ?? cvFileSize;
+  const readableSize = fileSize ? getReadableFileSize(fileSize) : null;
 
   // open file picker
   const handleUploadClick = () => {
@@ -183,7 +167,7 @@ const UploadCvSection = ({ cvUrl }: { cvUrl: string | null }) => {
 
     const a = document.createElement('a');
     a.href = url;
-    a.download = displayFileName || t('candidatePage.profile.cv-file-name');
+    a.download = fileName || t('candidatePage.profile.cv-file-name');
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.click();
@@ -208,7 +192,6 @@ const UploadCvSection = ({ cvUrl }: { cvUrl: string | null }) => {
       setIsDeleting(false);
     }
   };
-  console.log('profile ', cvUrl);
 
   return (
     <>
@@ -246,11 +229,17 @@ const UploadCvSection = ({ cvUrl }: { cvUrl: string | null }) => {
               height={24}
             />
 
-            <span className="text-xs md:text-sm">{displayFileName}</span>
+            <bdi className="text-xs md:text-sm" title={fileName}>
+              {getShortFileName(fileName)}
+            </bdi>
 
-            {displayFileSize && (
+            {readableSize && (
               <span className="text-xs font-semibold text-primary md:text-sm">
-                {displayFileSize}
+                {t(`candidatePage.profile.file-size-${readableSize.unit}`, {
+                  size: format.number(readableSize.value, {
+                    maximumFractionDigits: 1,
+                  }),
+                })}
               </span>
             )}
           </div>
@@ -284,7 +273,7 @@ const UploadCvSection = ({ cvUrl }: { cvUrl: string | null }) => {
           onOpenChange={setOpen}
           title={t('candidatePage.profile.view-cv')}
           url={displayUrl ?? undefined}
-          fileName={displayFileName}
+          fileName={fileName}
           handleDownload={handleDownload}
           handleUploadClick={handleUploadClick}
           handleDelete={handleDelete}

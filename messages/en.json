@@ -749,6 +749,8 @@
       "pdf-preview-only": "Preview is available for PDF and DOCX files only. You can still download, update, or delete this CV.",
       "view-cv": "View Cv",
       "cv-file-name": "cv",
+      "file-size-kb": "{size} KB",
+      "file-size-mb": "{size} MB",
       "upload-image": "Upload Image",
       "skills": "Skills",
       "add-skills": "Add Skills",
