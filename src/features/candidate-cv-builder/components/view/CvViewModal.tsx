@@ -30,6 +30,8 @@ type CvViewModalProps = {
   /** The stored PDF already matches this CV, so `uploadOnApply` is skipped. */
   isUploaded?: boolean;
   onUploaded?: () => void;
+  /** Runs after a successful "Apply" instead of opening `applyHref`. */
+  onApplied?: () => void;
 };
 
 const actionClassName = 'h-9.5 gap-2 rounded-full px-6 text-sm font-normal';
@@ -38,7 +40,7 @@ const actionClassName = 'h-9.5 gap-2 rounded-full px-6 text-sm font-normal';
 // and optional Edit / Apply).
 // The PDF that is downloaded and stored is generated from this preview. Opening
 // it stores nothing: with `uploadOnApply`, "Apply" stores the PDF, then opens
-// the jobs list.
+// the jobs list (or runs `onApplied`).
 export default function CvViewModal({
   values,
   onOpenChange,
@@ -48,6 +50,7 @@ export default function CvViewModal({
   isUploaded = false,
   uploadOnApply = false,
   onUploaded,
+  onApplied,
 }: CvViewModalProps) {
   const t = useTranslations('candidatePage.buildCv.view');
   const router = useRouter();
@@ -94,7 +97,8 @@ export default function CvViewModal({
       onUploaded?.();
     }
     onOpenChange(false);
-    router.push(applyHref);
+    if (onApplied) onApplied();
+    else router.push(applyHref);
   };
 
   const download = async () => {

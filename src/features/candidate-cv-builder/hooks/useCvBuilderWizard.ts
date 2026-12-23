@@ -24,7 +24,9 @@ function getInitialValues(
   return getEmptyCvValues();
 }
 
-/** `storing-pdf`: "Save & Continue Later" is regenerating the CV PDF. */
+/** `storing-pdf`: "Save & Continue Later" is regenerating the CV PDF.
+ * `saved`: the CV was saved ("Save & Continue Later", or "Apply" in the last
+ * step's preview). */
 export type CvBuilderModal = 'saved' | 'preview' | 'storing-pdf' | null;
 
 // Wizard state: one form for all steps, the current step and the footer actions.
@@ -135,18 +137,25 @@ export function useCvBuilderWizard(
     else goToStep(stepIndex + 1);
   };
 
-  // "Save & Continue Later": save the current step, then confirm and leave.
-  // A complete CV whose data changed also gets its PDF stored again first
-  // (a draft has no PDF until it is finished).
+  // "Save & Continue Later": save the current step, then show the success
+  // modal. A complete CV whose data changed also gets its PDF stored again
+  // first (a draft has no PDF until it is finished).
   const saveForLater = async () => {
     if (!(await saveCurrentStep())) return;
     const isComplete = completedRef.current >= CV_BUILDER_STEPS.length;
-    setModal(isComplete && isPdfOutdated.current ? 'storing-pdf' : 'saved');
+    if (isComplete && isPdfOutdated.current) setModal('storing-pdf');
+    else setModal('saved');
   };
 
   const markCvUploaded = () => {
     setIsCvUploaded(true);
     isPdfOutdated.current = false;
+  };
+
+  // The PDF stored by "Save & Continue Later": show the success modal.
+  const finishStoringPdf = () => {
+    markCvUploaded();
+    setModal('saved');
   };
 
   return {
@@ -168,6 +177,7 @@ export function useCvBuilderWizard(
     isStoringPdf: modal === 'storing-pdf',
     isCvUploaded,
     markCvUploaded,
+    finishStoringPdf,
     prev: () => goToStep(Math.max(0, stepIndex - 1)),
     modal,
     setModal,

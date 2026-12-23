@@ -133,10 +133,12 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
       />
       <SuccessModal
         open={wizard.modal === 'saved'}
+        // Shown after "Save & Continue Later" and after "Apply" in the last
+        // step's preview; closing it opens the CV builder page.
         onOpenChange={(open) => {
           if (open) return;
           wizard.closeModal();
-          router.push(`${CV_BUILDER_ROUTES.root}?state=draft`);
+          router.push(CV_BUILDER_ROUTES.root);
         }}
         title={t('saved-modal.title')}
         description={t('saved-modal.description')}
@@ -144,10 +146,7 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
       {wizard.modal === 'storing-pdf' && (
         <CvPdfUploader
           values={wizard.form.getValues()}
-          onUploaded={() => {
-            wizard.markCvUploaded();
-            wizard.setModal('saved');
-          }}
+          onUploaded={wizard.finishStoringPdf}
           onFailed={wizard.closeModal}
         />
       )}
@@ -157,6 +156,7 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
           isUploaded={wizard.isCvUploaded}
           uploadOnApply
           onUploaded={wizard.markCvUploaded}
+          onApplied={() => wizard.setModal('saved')}
           onOpenChange={(open) => !open && wizard.closeModal()}
           onEdit={() => {
             wizard.closeModal();
