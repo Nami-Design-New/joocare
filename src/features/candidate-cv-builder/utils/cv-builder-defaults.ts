@@ -6,6 +6,7 @@ type Values<K extends keyof CvBuilderValues> = CvBuilderValues[K];
 export const emptyLanguage = (): Values<'personal'>['languages'][number] => ({
   language: '',
   proficiency: '',
+  proficiencyLabel: '',
 });
 
 export const emptyEducation = (): Values<'educations'>[number] => ({
@@ -62,6 +63,7 @@ export function getEmptyCvValues(): CvBuilderValues {
       nationalityLabel: '',
       yearOfBirth: '',
       maritalStatus: '',
+      maritalStatusLabel: '',
       country: '',
       countryLabel: '',
       city: '',

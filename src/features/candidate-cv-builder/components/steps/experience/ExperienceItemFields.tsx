@@ -97,6 +97,9 @@ export default function ExperienceItemFields({
         placeholder={t('employment-type-placeholder')}
         options={employmentTypeField.options}
         disabled={employmentTypeField.isLoading}
+        onSelectionChange={(option) =>
+          setValue(`${path}.employmentTypeLabel`, option?.label ?? '')
+        }
         withSearchInput
         onSearchChange={employmentTypeField.onSearchChange}
         clearable

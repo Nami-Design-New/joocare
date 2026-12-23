@@ -38,6 +38,7 @@ export const CV_BUILDER_PREVIEW_VALUES: CvBuilderValues = {
     nationalityLabel: 'Egyptian',
     yearOfBirth: '1986-05-14',
     maritalStatus: 'Married',
+    maritalStatusLabel: 'Married',
     country: '2',
     countryLabel: 'UAE',
     city: '1',

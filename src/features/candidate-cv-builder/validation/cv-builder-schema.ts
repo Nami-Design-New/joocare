@@ -130,7 +130,11 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
     });
   };
 
-  const language = z.object({ language: required, proficiency: required });
+  const language = z.object({
+    language: required,
+    proficiency: required,
+    proficiencyLabel: z.string().optional(),
+  });
   const education = createCvEducationSchema(messages);
   const certificate = z.object({
     name: required,
@@ -160,6 +164,7 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
       nationalityLabel: z.string().optional(),
       yearOfBirth: required.refine(isOldEnough, messages.minAge),
       maritalStatus: optional,
+      maritalStatusLabel: z.string().optional(),
       country: required,
       countryLabel: z.string().optional(),
       city: required,

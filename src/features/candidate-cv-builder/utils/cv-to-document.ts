@@ -125,7 +125,10 @@ export function toCvDocument(
   const additionalInfo: CandidateCvDetail[] = [
     { key: 'nationality', value: personal.nationalityLabel ?? '' },
     { key: 'year-of-birth', value: personal.yearOfBirth.slice(0, 4) },
-    { key: 'marital-status', value: personal.maritalStatus },
+    {
+      key: 'marital-status',
+      value: personal.maritalStatusLabel || personal.maritalStatus,
+    },
   ];
 
   return {
@@ -198,7 +201,7 @@ export function toCvDocument(
         return {
           id: `language-${index}`,
           name: labels.languageName(item.language),
-          level: known?.level ?? item.proficiency,
+          level: item.proficiencyLabel || known?.level || item.proficiency,
           rating: known?.rating ?? 0,
         };
       }),

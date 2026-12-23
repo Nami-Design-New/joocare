@@ -157,6 +157,7 @@ function mapLanguages(value: unknown) {
     proficiency: asString(
       getValue(language, 'proficiency_level', 'proficiency'),
     ),
+    proficiencyLabel: asString(language.proficiency_label),
   }));
 
   return languages.length ? languages : [emptyLanguage()];
@@ -209,6 +210,7 @@ function mapValues(record: ApiRecord): CvBuilderValues {
     nationalityLabel: lookupLabel(source('nationality')),
     yearOfBirth: asString(source('birth_date') ?? source('date_of_birth')),
     maritalStatus: asString(source('marital_status')),
+    maritalStatusLabel: asString(source('marital_label')),
     country: getId(record, 'country_id') || getId(personal ?? {}, 'country_id'),
     countryLabel: lookupLabel(source('country')),
     city: getId(record, 'city_id') || getId(personal ?? {}, 'city_id'),
@@ -287,6 +289,7 @@ function mapValues(record: ApiRecord): CvBuilderValues {
       ...toExperienceJobTitle(entry),
       organization: asString(getValue(entry, 'company', 'organization')),
       employmentType: getId(entry, 'employment_type_id'),
+      employmentTypeLabel: lookupLabel(entry.employment_type),
       startDate: toMonth(entry.start_date),
       endDate: toMonth(entry.end_date),
       currentlyWorking: asBoolean(entry.is_current),

@@ -52,6 +52,7 @@
   --color-cv-builder-skill-text: var(--cv-builder-skill-text);
   --color-cv-builder-skill-border: var(--cv-builder-skill-border);
   --color-cv-builder-sheet: var(--cv-builder-sheet);
+  --color-cv-builder-period: var(--cv-builder-period);
   --color-question-card-surface: var(--question-card-surface);
   --color-question-card-border: var(--question-card-border);
   --color-question-card-title: var(--question-card-title);
@@ -274,6 +275,8 @@
   --cv-builder-skill-border: #087b22;
   /* Background of the CV page in the "View CV" preview. */
   --cv-builder-sheet: #f7faf7;
+  /* Date range next to each entry on the CV document timeline. */
+  --cv-builder-period: #55645f;
   /* Yes / no question card (mobility: relocation, driving license) */
   --question-card-surface: #fdfefe;
   --question-card-border: #edf0f5;

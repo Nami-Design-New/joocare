@@ -60,8 +60,9 @@ export default function CvHeader({
           >
             <Icon
               aria-hidden="true"
-              className="size-5 shrink-0"
-              strokeWidth={1.5}
+              className="size-4.5 shrink-0 text-foreground"
+              strokeWidth={2}
+              absoluteStrokeWidth
             />
             <span dir={isLtr ? 'ltr' : undefined}>{value}</span>
           </li>

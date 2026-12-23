@@ -133,6 +133,9 @@ export default function PersonalDetailsStep() {
             disabled={maritalStatuses.disabled}
             withSearchInput
             clearable
+            onSelectionChange={(option) =>
+              setValue('personal.maritalStatusLabel', option?.label ?? '')
+            }
           />
           <CvSelectField
             name="personal.country"
@@ -197,6 +200,12 @@ export default function PersonalDetailsStep() {
                 disabled={proficiencyOptions.disabled}
                 withSearchInput
                 clearable
+                onSelectionChange={(option) =>
+                  setValue(
+                    `personal.languages.${index}.proficiencyLabel`,
+                    option?.label ?? '',
+                  )
+                }
               />
             </div>
             {languages.fields.length > 1 && (
