@@ -1116,6 +1116,7 @@
       "wizard": {
         "steps-label": "CV steps",
         "save-later": "Save & Continue Later",
+        "save-changes": "Save Changes",
         "prev": "Prev",
         "next": "Next",
         "preview-cv": "Preview CV",

@@ -25,9 +25,9 @@ type CvViewModalProps = {
   applyHref?: string;
   /** Hides "Apply", e.g. when the CV is previewed while applying to a job. */
   showApply?: boolean;
-  /** Store this preview as the CV PDF as soon as it opens (wizard last step). */
-  uploadOnOpen?: boolean;
-  /** The stored PDF already matches this CV, so `uploadOnOpen` is skipped. */
+  /** "Apply" first stores this preview as the CV PDF (wizard last step). */
+  uploadOnApply?: boolean;
+  /** The stored PDF already matches this CV, so `uploadOnApply` is skipped. */
   isUploaded?: boolean;
   onUploaded?: () => void;
 };
@@ -36,8 +36,9 @@ const actionClassName = 'h-9.5 gap-2 rounded-full px-6 text-sm font-normal';
 
 // Candidate's own CV view, mounted while open (shared CV document + Download,
 // and optional Edit / Apply).
-// The PDF that is downloaded and stored is generated from this preview. The CV
-// PDF is only stored when the CV is saved; "Apply" just opens the jobs list.
+// The PDF that is downloaded and stored is generated from this preview. Opening
+// it stores nothing: with `uploadOnApply`, "Apply" stores the PDF, then opens
+// the jobs list.
 export default function CvViewModal({
   values,
   onOpenChange,
@@ -45,7 +46,7 @@ export default function CvViewModal({
   applyHref = CV_BUILDER_ROUTES.jobs,
   showApply = true,
   isUploaded = false,
-  uploadOnOpen = false,
+  uploadOnApply = false,
   onUploaded,
 }: CvViewModalProps) {
   const t = useTranslations('candidatePage.buildCv.view');
@@ -69,36 +70,29 @@ export default function CvViewModal({
     setPage(next);
     scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  const uploadStarted = useRef(false);
   const fileName = `${cv.name || 'cv'}.pdf`;
+  const needsUpload = uploadOnApply && !isUploaded;
 
-  // The dialog renders its content in a portal after this component mounts, so
-  // the automatic upload starts when the CV element is attached (once per opening).
+  // The dialog renders its content in a portal after this component mounts.
   const attachDocument = (element: HTMLDivElement | null) => {
     documentRef.current = element;
     // Only set when attached: this callback ref is recreated on each render
     // (detach + attach), and the same element again is a no-op state update.
     if (element) setDocumentElement(element);
-    if (
-      !element ||
-      !isReady ||
-      !uploadOnOpen ||
-      isUploaded ||
-      uploadStarted.current
-    ) {
-      return;
-    }
-    uploadStarted.current = true;
-    uploadCv
-      .mutateAsync({ element, fileName })
-      .then(() => onUploaded?.())
-      .catch(() => {
-        // The mutation reports the failure in a toast.
-      });
   };
 
-  // Disabled while the PDF upload runs (it needs this preview mounted).
-  const apply = () => {
+  // Stores the PDF first when it is outdated (it needs this preview mounted);
+  // a failed upload keeps the preview open, with the error in a toast.
+  const apply = async () => {
+    if (needsUpload) {
+      if (!documentRef.current) return;
+      try {
+        await uploadCv.mutateAsync({ element: documentRef.current, fileName });
+      } catch {
+        return;
+      }
+      onUploaded?.();
+    }
     onOpenChange(false);
     router.push(applyHref);
   };
@@ -175,8 +169,9 @@ export default function CvViewModal({
         {showApply && (
           <Button
             type="button"
-            onClick={apply}
-            disabled={uploadCv.isPending}
+            onClick={() => void apply()}
+            // Language names must load before the PDF is made from the preview.
+            disabled={uploadCv.isPending || (needsUpload && !isReady)}
             className={`${actionClassName} bg-secondary text-primary-foreground hover:bg-secondary/90`}
           >
             <CheckCheck aria-hidden className="size-4" strokeWidth={1.5} />

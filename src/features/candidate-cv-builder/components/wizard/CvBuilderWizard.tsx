@@ -149,7 +149,7 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
         <CvViewModal
           values={wizard.form.getValues()}
           isUploaded={wizard.isCvUploaded}
-          uploadOnOpen
+          uploadOnApply
           onUploaded={wizard.markCvUploaded}
           onOpenChange={(open) => !open && wizard.closeModal()}
           onEdit={() => {
