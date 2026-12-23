@@ -39,7 +39,13 @@ export default function CvBuilderWizard({ mode }: CvBuilderWizardProps) {
   }
   const remoteCv = useGetCvBuilder({ enabled: shouldFetchCv === true });
 
-  if (shouldFetchCv === null || remoteCv.isLoading) {
+  // Stays true once loaded: a later refetch must not unmount the open form.
+  const [isReady, setIsReady] = useState(false);
+  if (!isReady && shouldFetchCv !== null && !remoteCv.isLoading) {
+    setIsReady(true);
+  }
+
+  if (!isReady) {
     return <Skeleton className="h-160 w-full rounded-2xl" />;
   }
 

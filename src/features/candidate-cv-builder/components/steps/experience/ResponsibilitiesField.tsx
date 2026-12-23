@@ -2,7 +2,9 @@
 
 import { Minus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
+import CharacterCount from '@/shared/components/CharacterCount';
+import { RESPONSIBILITY_MAX_LENGTH } from '../../../constants';
 import type { CvBuilderValues } from '../../../types/cv-builder.types';
 import CvTextField from '../../fields/CvTextField';
 import CvAddButton from '../../wizard/CvAddButton';
@@ -20,6 +22,10 @@ export default function ResponsibilitiesField({
     CvBuilderValues,
     `experience.items.${number}.responsibilities`
   >({ name: `experience.items.${experienceIndex}.responsibilities` });
+  const values = useWatch<
+    CvBuilderValues,
+    `experience.items.${number}.responsibilities`
+  >({ name: `experience.items.${experienceIndex}.responsibilities` });
   const lastIndex = fields.length - 1;
 
   return (
@@ -28,28 +34,35 @@ export default function ResponsibilitiesField({
         {t('responsibilities')}
       </legend>
       {fields.map((field, index) => (
-        <div key={field.id} className="flex items-center gap-3">
-          <CvTextField
-            name={`experience.items.${experienceIndex}.responsibilities.${index}.value`}
-            aria-label={t('responsibilities')}
-            placeholder={t('responsibilities-placeholder')}
-          />
-          {index === lastIndex ? (
-            <CvAddButton
-              variant="dark"
-              label={t('add-responsibility')}
-              onClick={() => append({ value: '' })}
+        <div key={field.id} className="flex flex-col gap-1">
+          <div className="flex items-center gap-3">
+            <CvTextField
+              name={`experience.items.${experienceIndex}.responsibilities.${index}.value`}
+              aria-label={t('responsibilities')}
+              placeholder={t('responsibilities-placeholder')}
             />
-          ) : (
-            <button
-              type="button"
-              onClick={() => remove(index)}
-              aria-label={t('remove-responsibility')}
-              className="flex size-13 shrink-0 items-center justify-center rounded-full bg-muted text-secondary"
-            >
-              <Minus aria-hidden className="size-6" strokeWidth={1.5} />
-            </button>
-          )}
+            {index === lastIndex ? (
+              <CvAddButton
+                variant="dark"
+                label={t('add-responsibility')}
+                onClick={() => append({ value: '' })}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => remove(index)}
+                aria-label={t('remove-responsibility')}
+                className="flex size-13 shrink-0 items-center justify-center rounded-full bg-muted text-secondary"
+              >
+                <Minus aria-hidden className="size-6" strokeWidth={1.5} />
+              </button>
+            )}
+          </div>
+          <CharacterCount
+            count={values?.[index]?.value.length ?? 0}
+            max={RESPONSIBILITY_MAX_LENGTH}
+            className="pe-19"
+          />
         </div>
       ))}
     </fieldset>

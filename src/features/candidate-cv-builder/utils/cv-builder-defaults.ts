@@ -49,7 +49,10 @@ export const emptyPublication = (): Values<'research'>['items'][number] => ({
 
 export const emptyConference = (): Values<'conferences'>['items'][number] => ({
   name: '',
-  location: '',
+  country: '',
+  countryLabel: '',
+  city: '',
+  cityLabel: '',
   date: '',
 });
 

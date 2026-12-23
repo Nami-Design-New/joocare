@@ -166,7 +166,10 @@ export const CV_BUILDER_PREVIEW_VALUES: CvBuilderValues = {
       {
         ...emptyConference(),
         name: 'Arab Health Conference',
-        location: 'Dubai, UAE',
+        country: 'UAE',
+        countryLabel: 'UAE',
+        city: 'Dubai',
+        cityLabel: 'Dubai',
         date: '2024-01-27',
       },
     ],

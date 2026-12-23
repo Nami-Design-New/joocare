@@ -21,6 +21,8 @@ type CvSelectFieldProps = {
   options: Option[];
   'aria-label'?: string;
   disabled?: boolean;
+  /** Marks the label as required. */
+  required?: boolean;
   onReachEnd?: () => void;
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;

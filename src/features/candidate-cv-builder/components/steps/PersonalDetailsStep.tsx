@@ -85,6 +85,7 @@ export default function PersonalDetailsStep() {
 
     previousCountryId.current = countryId;
     setValue('personal.city', '');
+    setValue('personal.cityLabel', '');
   }, [countryId, setValue]);
 
   return (
@@ -113,6 +114,10 @@ export default function PersonalDetailsStep() {
             disabled={nationalities.isLoading}
             withSearchInput
             onSearchChange={setNationalitySearch}
+            // The CV shows the names, so each one is kept with its id.
+            onSelectionChange={(option) =>
+              setValue('personal.nationalityLabel', option?.label ?? '')
+            }
             onReachEnd={() => void nationalities.fetchNextPage()}
             hasNextPage={nationalities.hasNextPage}
             isFetchingNextPage={nationalities.isFetchingNextPage}
@@ -149,6 +154,9 @@ export default function PersonalDetailsStep() {
             disabled={countries.isLoading}
             withSearchInput
             onSearchChange={setCountrySearch}
+            onSelectionChange={(option) =>
+              setValue('personal.countryLabel', option?.label ?? '')
+            }
             onReachEnd={() => void countries.fetchNextPage()}
             hasNextPage={countries.hasNextPage}
             isFetchingNextPage={countries.isFetchingNextPage}
@@ -165,6 +173,9 @@ export default function PersonalDetailsStep() {
             disabled={!countryId || cities.isLoading}
             withSearchInput
             onSearchChange={setCitySearch}
+            onSelectionChange={(option) =>
+              setValue('personal.cityLabel', option?.label ?? '')
+            }
             onReachEnd={() => void cities.fetchNextPage()}
             hasNextPage={cities.hasNextPage}
             isFetchingNextPage={cities.isFetchingNextPage}

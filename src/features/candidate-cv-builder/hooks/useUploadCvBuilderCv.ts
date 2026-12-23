@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { getActiveAccessToken } from '@/features/auth/lib/get-active-access-token';
 import { storeUploadedFile } from '@/shared/services/store-uploaded-file-service';
 import { uploadCvBuilderCvService } from '../services/cv-builder-service';
 import { createCvPdf } from '../utils/cv-pdf';
@@ -25,7 +26,7 @@ export function useUploadCvBuilderCv() {
 
   return useMutation({
     mutationFn: async ({ element, fileName }: UploadCvBuilderCvVariables) => {
-      const token = session?.accessToken;
+      const token = await getActiveAccessToken(session?.accessToken);
 
       if (!token) throw new Error(t('save-errors.session-expired'));
 

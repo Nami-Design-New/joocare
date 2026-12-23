@@ -4,11 +4,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { getActiveAccessToken } from '@/features/auth/lib/get-active-access-token';
 import { saveCvBuilderStepOneService } from '../services/cv-builder-service';
 import type {
   CvBuilderValues,
   CvStepOnePayload,
 } from '../types/cv-builder.types';
+import { optionalText } from '../utils/cv-step-payloads';
 
 function toId(value: string, message: string) {
   const id = Number(value);
@@ -23,6 +25,7 @@ function toId(value: string, message: string) {
 function createPayload(
   personal: CvBuilderValues['personal'],
   photoChanged: boolean,
+  savedMaritalStatus: string | undefined,
   invalidLocationMessage: string,
 ): CvStepOnePayload {
   const photo = personal.photo.trim();
@@ -30,13 +33,18 @@ function createPayload(
   return {
     name: personal.fullName.trim(),
     // A changed photo is either a new upload or a removed one.
-    ...(photoChanged ? (photo ? { image: photo } : { delete_image: true }) : {}),
+    ...(photoChanged
+      ? photo
+        ? { image: photo }
+        : { delete_image: true }
+      : {}),
     // The backend represents nationality with the selected country ID.
     nationality_id: toId(personal.nationality, invalidLocationMessage),
     ...(personal.yearOfBirth ? { birth_date: personal.yearOfBirth } : {}),
-    ...(personal.maritalStatus
-      ? { marital_status: personal.maritalStatus.toLowerCase() }
-      : {}),
+    marital_status: optionalText(
+      personal.maritalStatus.toLowerCase(),
+      savedMaritalStatus,
+    ),
     country_id: toId(personal.country, invalidLocationMessage),
     city_id: toId(personal.city, invalidLocationMessage),
     languages: personal.languages
@@ -58,11 +66,13 @@ export function useSaveCvBuilderStepOne() {
     mutationFn: async ({
       personal,
       photoChanged,
+      savedMaritalStatus,
     }: {
       personal: CvBuilderValues['personal'];
       photoChanged: boolean;
+      savedMaritalStatus?: string;
     }) => {
-      const token = session?.accessToken;
+      const token = await getActiveAccessToken(session?.accessToken);
 
       if (!token) {
         throw new Error(t('save-errors.session-expired'));
@@ -74,6 +84,7 @@ export function useSaveCvBuilderStepOne() {
         payload: createPayload(
           personal,
           photoChanged,
+          savedMaritalStatus,
           t('save-errors.invalid-location'),
         ),
       });

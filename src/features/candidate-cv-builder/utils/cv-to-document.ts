@@ -1,3 +1,4 @@
+import { isMonthValue } from '@/shared/lib/month-value';
 import { resolveStorageUrl } from '@/shared/lib/storage-url';
 import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import type {
@@ -6,6 +7,7 @@ import type {
   CandidateCvExperience,
 } from '../types/cv-document.types';
 import type { CvBuilderValues } from '../types/cv-builder.types';
+import { formatConferenceLocation } from './conference-location';
 
 // Saved CVs return the level lowercased (`native`, `fluent`, ...), so look it
 // up case-insensitively and keep the level text readable.
@@ -46,9 +48,19 @@ function formatMonth(value: string) {
   return year && month ? `${Number(month)} / ${year}` : value;
 }
 
-function formatPeriod(start: string, end: string, endLabel = '') {
-  const to = end ? formatMonth(end) : endLabel;
-  return join([start && formatMonth(start), to], ' : ');
+function formatPeriod(start: string, end: string) {
+  return join([formatMonth(start), formatMonth(end)], ' : ');
+}
+
+// "2021-01" → "Jan 2021", for the work-experience dates.
+function formatMonthName(value: string, locale: string) {
+  return isMonthValue(value)
+    ? new Intl.DateTimeFormat(locale, {
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(new Date(`${value}-01`))
+    : '';
 }
 
 // Fresh-graduate text: "- " lines = strengths, every other line = profile
@@ -76,6 +88,7 @@ function experienceTitle(item: CvBuilderValues['experience']['items'][number]) {
 function toExperiences(
   { experience }: CvBuilderValues,
   labels: CvDocumentLabels,
+  locale: string,
 ): CandidateCvExperience[] {
   if (experience.freshGraduate) {
     return [
@@ -93,10 +106,14 @@ function toExperiences(
     .filter((item) => item.organization || experienceTitle(item))
     .map((item, index) => ({
       id: `experience-${index}`,
-      label: formatPeriod(
-        item.startDate,
-        item.currentlyWorking ? '' : item.endDate,
-        item.currentlyWorking ? labels.present : '',
+      label: join(
+        [
+          formatMonthName(item.startDate, locale),
+          item.currentlyWorking
+            ? labels.present
+            : formatMonthName(item.endDate, locale),
+        ],
+        ' – ',
       ),
       title: experienceTitle(item),
       description: join([item.organization, item.employmentTypeLabel], ' · '),
@@ -147,7 +164,7 @@ export function toCvDocument(
     },
     summary: values.summary.text,
     skills: values.skills.map((skill) => skill.label),
-    experiences: toExperiences(values, labels),
+    experiences: toExperiences(values, labels, locale),
     publications: values.research.enabled
       ? values.research.items
           .filter((item) => item.title)
@@ -164,7 +181,10 @@ export function toCvDocument(
           .map((item, index) => ({
             id: `conference-${index}`,
             title: item.name,
-            meta: join([item.location, formatDate(item.date)], ' · '),
+            meta: join(
+              [formatConferenceLocation(item), formatDate(item.date)],
+              ' · ',
+            ),
           }))
       : [],
     highlights: [

@@ -5,6 +5,7 @@ import { Minus, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
+import CharacterCount from '@/shared/components/CharacterCount';
 import { InputField } from '@/shared/components/InputField';
 import MonthInputField from '@/shared/components/MonthInputField';
 import LabelCheckbox from '@/shared/components/LabelCheckbox';
@@ -75,6 +76,8 @@ type ExperienceFormModalProps = {
   employmentTypeField: ExperienceSelectField;
   /** `date` (day precision) or `month` (month and year). */
   dateType?: 'date' | 'month';
+  /** Shows a character count under each responsibility (`schema` enforces it). */
+  responsibilityMaxLength?: number;
 };
 
 const ROUND_BUTTON = 'h-13 w-15 shrink-0 rounded-full';
@@ -92,6 +95,7 @@ export default function ExperienceFormModal({
   otherJobTitleValue,
   employmentTypeField,
   dateType = 'date',
+  responsibilityMaxLength,
 }: ExperienceFormModalProps) {
   const t = useTranslations();
   const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(
@@ -114,6 +118,7 @@ export default function ExperienceFormModal({
     control,
     name: ['jobTitle', 'otherJobTitle', 'currentlyWorking'],
   });
+  const responsibilityValues = useWatch({ control, name: 'responsibilities' });
   const isOtherJobTitle = jobTitle === otherJobTitleValue;
   const lastResponsibility = responsibilities.fields.length - 1;
 
@@ -168,6 +173,7 @@ export default function ExperienceFormModal({
               <SelectInputField
                 id="experience-job-title"
                 label={t('authPage.common.job-title')}
+                required
                 placeholder={
                   jobTitleField.isLoading
                     ? t('candidatePage.profile.loading-job-titles')
@@ -199,6 +205,7 @@ export default function ExperienceFormModal({
             <InputField
               id="experience-other-job-title"
               label={t('authPage.common.other-job-title')}
+              required
               placeholder={t('candidatePage.profile.enter-job-title')}
               {...register('otherJobTitle')}
               error={errors.otherJobTitle?.message}
@@ -208,6 +215,7 @@ export default function ExperienceFormModal({
           <InputField
             id="experience-organization"
             label={t('candidatePage.profile.organization-name')}
+            required
             placeholder={t('candidatePage.profile.organization-placeholder')}
             {...register('organization')}
             error={errors.organization?.message}
@@ -266,6 +274,7 @@ export default function ExperienceFormModal({
                     <MonthInputField
                       id={id}
                       label={label}
+                      required={!isEnd}
                       value={field.value ?? ''}
                       onChange={field.onChange}
                       onBlur={field.onBlur}
@@ -279,6 +288,7 @@ export default function ExperienceFormModal({
                   key={name}
                   id={id}
                   label={label}
+                  required={!isEnd}
                   type="date"
                   disabled={disabled}
                   {...register(name)}
@@ -312,39 +322,48 @@ export default function ExperienceFormModal({
             </span>
 
             {responsibilities.fields.map((item, index) => (
-              <div key={item.id} className="flex items-end gap-2">
-                <InputField
-                  id={`experience-responsibility-${index}`}
-                  aria-label={t('candidatePage.profile.responsibilities')}
-                  placeholder={t(
-                    'candidatePage.profile.responsibilities-placeholder',
-                  )}
-                  {...register(`responsibilities.${index}.value`)}
-                  error={errors.responsibilities?.[index]?.value?.message}
-                />
-
-                {index === lastResponsibility ? (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    aria-label={t('candidatePage.profile.add-responsibility')}
-                    onClick={() => responsibilities.append({ value: '' })}
-                    className={ROUND_BUTTON}
-                  >
-                    <Plus className="size-6" />
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    aria-label={t(
-                      'candidatePage.profile.remove-responsibility',
+              <div key={item.id} className="flex flex-col gap-1">
+                <div className="flex items-end gap-2">
+                  <InputField
+                    id={`experience-responsibility-${index}`}
+                    aria-label={t('candidatePage.profile.responsibilities')}
+                    placeholder={t(
+                      'candidatePage.profile.responsibilities-placeholder',
                     )}
-                    onClick={() => responsibilities.remove(index)}
-                    className={`bg-muted text-secondary ${ROUND_BUTTON}`}
-                  >
-                    <Minus className="size-6" />
-                  </Button>
+                    {...register(`responsibilities.${index}.value`)}
+                    error={errors.responsibilities?.[index]?.value?.message}
+                  />
+
+                  {index === lastResponsibility ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      aria-label={t('candidatePage.profile.add-responsibility')}
+                      onClick={() => responsibilities.append({ value: '' })}
+                      className={ROUND_BUTTON}
+                    >
+                      <Plus className="size-6" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      aria-label={t(
+                        'candidatePage.profile.remove-responsibility',
+                      )}
+                      onClick={() => responsibilities.remove(index)}
+                      className={`bg-muted text-secondary ${ROUND_BUTTON}`}
+                    >
+                      <Minus className="size-6" />
+                    </Button>
+                  )}
+                </div>
+                {responsibilityMaxLength !== undefined && (
+                  <CharacterCount
+                    count={responsibilityValues?.[index]?.value.length ?? 0}
+                    max={responsibilityMaxLength}
+                    className="pe-21"
+                  />
                 )}
               </div>
             ))}

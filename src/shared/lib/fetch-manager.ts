@@ -40,12 +40,16 @@ export const UNAUTHORIZED_EVENT = 'app:unauthorized';
 
 // Tells `UnauthorizedSessionHandler` to sign the user out. `apiFetch` calls it
 // on a 401; call it directly only for requests `apiFetch` can't make (file downloads).
-export function notifyUnauthorized(message: string | null) {
+// `sessionMissing`: the session itself is gone, so there is no token to check.
+export function notifyUnauthorized(
+  message: string | null,
+  { sessionMissing = false }: { sessionMissing?: boolean } = {},
+) {
   if (typeof window === 'undefined') return;
 
   window.dispatchEvent(
     new CustomEvent(UNAUTHORIZED_EVENT, {
-      detail: { message, statusCode: 401 },
+      detail: { message, statusCode: 401, sessionMissing },
     }),
   );
 }

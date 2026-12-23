@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { getActiveAccessToken } from '@/features/auth/lib/get-active-access-token';
 import { saveCvBuilderStepService } from '../services/cv-builder-service';
 import type { CvBuilderValues } from '../types/cv-builder.types';
 import {
@@ -11,7 +12,12 @@ import {
   buildCvStepPayload,
 } from '../utils/cv-step-payloads';
 
-type SaveStepInput = { step: number; values: CvBuilderValues };
+type SaveStepInput = {
+  step: number;
+  values: CvBuilderValues;
+  /** The step's values the server already has, to clear emptied fields. */
+  saved?: Partial<CvBuilderValues>;
+};
 
 export function useSaveCvBuilderStep() {
   const locale = useLocale();
@@ -20,14 +26,14 @@ export function useSaveCvBuilderStep() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ step, values }: SaveStepInput) => {
-      if (!session?.accessToken)
-        throw new Error(t('save-errors.session-expired'));
+    mutationFn: async ({ step, values, saved }: SaveStepInput) => {
+      const token = await getActiveAccessToken(session?.accessToken);
+      if (!token) throw new Error(t('save-errors.session-expired'));
       return saveCvBuilderStepService({
         locale,
-        token: session.accessToken,
+        token,
         step,
-        payload: buildCvStepPayload(step, values),
+        payload: buildCvStepPayload(step, values, saved),
       });
     },
     onSuccess: () => {

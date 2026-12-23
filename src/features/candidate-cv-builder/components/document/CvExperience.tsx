@@ -19,7 +19,7 @@ export default function CvExperience({
           <li
             data-cv-keep
             key={experience.id}
-            className="grid grid-cols-[150px_1fr] gap-3"
+            className="grid grid-cols-[160px_1fr] gap-3"
           >
             <span className="pt-0.5 text-[13px] leading-5 font-normal whitespace-nowrap text-cv-builder-period">
               {experience.label}
