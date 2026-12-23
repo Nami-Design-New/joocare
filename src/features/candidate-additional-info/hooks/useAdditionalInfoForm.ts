@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { CANDIDATE_ROUTES } from '@/features/candidate-profile/constants';
+import { useRouter } from '@/i18n/navigation';
 import { typedZodResolver } from '@/shared/lib/typed-zod-resolver';
 import type { AdditionalInfoValues } from '../types/additional-info.types';
 import { getProfileCompletion } from '../utils/profile-completion';
@@ -34,12 +36,14 @@ export function useAdditionalInfoForm(savedValues: AdditionalInfoValues) {
     [savedValues],
   );
   const save = useSaveProfileDetails();
+  const router = useRouter();
 
   const onSubmit = form.handleSubmit((values) => {
     save.mutate(toProfileDetailsFormData(values), {
       onSuccess: (details) => {
         form.reset(toAdditionalInfoForm(details));
         toast.success(t('saved'));
+        router.push(CANDIDATE_ROUTES.profile);
       },
       onError: (error) => {
         toast.error(error.message || t('errors.save-failed'));
