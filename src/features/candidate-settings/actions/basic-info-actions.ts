@@ -34,6 +34,7 @@ export async function storeUploadedFileAction(
   });
 }
 
+// Returns failures instead of throwing: Next.js hides thrown messages in production.
 export async function updateCandidateBasicInfoAction(
   formData: FormData,
   locale = 'en',
@@ -50,6 +51,8 @@ export async function updateCandidateBasicInfoAction(
     locale,
     token,
   });
+
+  if (!response.ok) return response;
 
   revalidatePath(`/${locale}/candidate/settings/basic-info`);
   revalidatePath(`/${locale}/candidate/profile`);

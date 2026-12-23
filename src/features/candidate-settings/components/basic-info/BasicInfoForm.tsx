@@ -2,7 +2,10 @@
 
 import { InputField } from '@/shared/components/InputField';
 import { PhoneInputCode } from '@/shared/components/PhoneInputCode';
-import { SelectInputField } from '@/shared/components/SelectInputField';
+import {
+  type Option,
+  SelectInputField,
+} from '@/shared/components/SelectInputField';
 import { StoredFilepondUpload } from '@/shared/components/StoredFilepondUpload';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import useGetCountries from '@/shared/hooks/useGetCountries';
@@ -15,6 +18,7 @@ import {
   getNationalPhoneValue,
   parsePhoneWithCode,
 } from '@/shared/lib/phone';
+import { storeUploadedFile } from '@/shared/services/store-uploaded-file-service';
 import { typedZodResolver } from '@/shared/lib/typed-zod-resolver';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
@@ -31,7 +35,10 @@ import {
   storeUploadedFileAction,
   updateCandidateBasicInfoAction,
 } from '../../actions/basic-info-actions';
-import type { CandidateSettingsProfile } from '../../services/basic-info-service';
+import type {
+  CandidateSettingsOption,
+  CandidateSettingsProfile,
+} from '../../services/basic-info-service';
 import {
   createSettingBasicInfoSchema,
   type TSettingBasicInfoSchema,
@@ -49,6 +56,12 @@ import {
 type BasicInfoFormProps = {
   profile: CandidateSettingsProfile;
 };
+
+// The country and city lists load page by page, so the saved choice may not be loaded yet.
+const toSelectOption = (
+  saved: CandidateSettingsOption | null,
+): Option | undefined =>
+  saved ? { value: saved.id, label: saved.label } : undefined;
 
 const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
   const t = useTranslations();
@@ -136,6 +149,7 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
     setValue,
     setError,
     clearErrors,
+    trigger,
     formState: { errors },
   } = useForm<TSettingBasicInfoSchema>({
     resolver: typedZodResolver(basicInfoSchema),
@@ -291,17 +305,22 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
       }
 
       const response = await updateCandidateBasicInfoAction(formData, locale);
+
+      if (!response.ok) {
+        toast.error(
+          response.message ??
+            t('candidateSettingsPage.toasts.profile-update-failed'),
+        );
+        return;
+      }
+
       toast.success(
         response.message ?? t('candidateSettingsPage.toasts.profile-updated'),
       );
       queryClient.invalidateQueries({ queryKey: ['candidate-profile'] });
       router.push('/candidate/profile');
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : t('candidateSettingsPage.toasts.profile-update-failed');
-      toast.error(message);
+    } catch {
+      toast.error(t('candidateSettingsPage.toasts.profile-update-failed'));
     } finally {
       setIsSaving(false);
     }
@@ -339,16 +358,25 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
                 const requestId = imageUploadRequestIdRef.current + 1;
                 imageUploadRequestIdRef.current = requestId;
                 setShowExistingProfileImage(false);
-                clearErrors('profileImage');
+                setUploadedImagePath(null);
+
+                const isValidImage = await trigger('profileImage');
+
+                if (
+                  !isValidImage ||
+                  imageUploadRequestIdRef.current !== requestId
+                ) {
+                  return;
+                }
+
                 setIsImageUploading(true);
 
                 try {
-                  const uploadFormData = new FormData();
-                  uploadFormData.append('image', imageFile);
-                  const result = await storeUploadedFileAction(
-                    uploadFormData,
+                  // Uploaded from the browser, so the user sees the API's own error.
+                  const result = await storeUploadedFile({
+                    file: imageFile,
                     locale,
-                  );
+                  });
 
                   if (imageUploadRequestIdRef.current !== requestId) {
                     return;
@@ -576,6 +604,7 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
                       : undefined)
                   }
                   options={toCountryOptions(countries)}
+                  fallbackSelectedOption={toSelectOption(profile.country)}
                   disabled={isCountriesLoading}
                   onReachEnd={() => fetchMoreCountries()}
                   hasNextPage={Boolean(hasMoreCountries)}
@@ -610,6 +639,7 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
                     label: city.name,
                     value: String(city.id),
                   }))}
+                  fallbackSelectedOption={toSelectOption(profile.city)}
                   disabled={!selectedCountryId || isCitiesLoading}
                   onReachEnd={() => fetchMoreCities()}
                   hasNextPage={Boolean(hasMoreCities)}
