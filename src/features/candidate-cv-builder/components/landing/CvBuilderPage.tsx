@@ -70,6 +70,7 @@ export default function CvBuilderPage({
         <CvViewModal
           values={data.values}
           onOpenChange={(open) => !open && cv.closeModal()}
+          // A created CV is only viewed and downloaded here.
           showApply={false}
         />
       )}

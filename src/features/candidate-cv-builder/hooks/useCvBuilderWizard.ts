@@ -130,7 +130,7 @@ export function useCvBuilderWizard(
 
   const next = async () => {
     if (!(await saveCurrentStep())) return;
-    // Last step: the preview opens and stores itself as the CV PDF.
+    // Last step: the preview opens; its "Apply" stores the CV PDF.
     if (stepIndex === LAST_STEP) setModal('preview');
     else goToStep(stepIndex + 1);
   };

@@ -91,9 +91,6 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
   // refetched then, so `mode` stays 'new'.
   const isDraft =
     mode === 'draft' || (mode === 'new' && wizard.isStepCompleted(0));
-  // Once every step is saved the CV is complete, no longer a draft.
-  const canSaveForLater =
-    isDraft && !wizard.isStepCompleted(CV_BUILDER_STEPS.length - 1);
 
   return (
     <FormProvider {...wizard.form}>
@@ -112,7 +109,6 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
           <CvStepContent step={step.key} />
           <CvBuilderFooter
             wizard={wizard}
-            canSaveForLater={canSaveForLater}
             onDeleteDraft={isDraft ? () => setIsDeleteOpen(true) : undefined}
           />
         </form>
@@ -159,7 +155,7 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
         <CvViewModal
           values={wizard.form.getValues()}
           isUploaded={wizard.isCvUploaded}
-          uploadOnOpen
+          uploadOnApply
           onUploaded={wizard.markCvUploaded}
           onOpenChange={(open) => !open && wizard.closeModal()}
           onEdit={() => {
