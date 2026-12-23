@@ -56,12 +56,6 @@ export default function CandidateProfileSidebar({
               {t(status.label)}
             </span>
           )}
-          {summary.jobSearchStatusPlaceholder && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t('job-search-status')}{' '}
-              <bdi>{summary.jobSearchStatusPlaceholder}</bdi>
-            </p>
-          )}
         </div>
         <div className="flex flex-col items-center gap-2">
           <h1 className="text-[21px] font-semibold text-foreground">
@@ -101,26 +95,32 @@ export default function CandidateProfileSidebar({
           </div>
         ))}
 
-        <div className="flex flex-col gap-2 p-2">
-          <dt className="text-muted-foreground">{t('languages-known')}</dt>
-          <dd>
-            <CandidateProfileChips items={summary.languages} />
-          </dd>
-        </div>
+        {summary.languages.length > 0 && (
+          <div className="flex flex-col gap-2 p-2">
+            <dt className="text-muted-foreground">{t('languages-known')}</dt>
+            <dd>
+              <CandidateProfileChips items={summary.languages} />
+            </dd>
+          </div>
+        )}
 
-        <div className="flex items-center justify-between gap-4 p-2">
-          <dt className="text-muted-foreground">{t('driving-license')}</dt>
-          <dd className="text-foreground">{summary.drivingLicense}</dd>
-        </div>
+        {summary.drivingLicense && (
+          <div className="flex items-center justify-between gap-4 p-2">
+            <dt className="text-muted-foreground">{t('driving-license')}</dt>
+            <dd className="text-foreground">{summary.drivingLicense}</dd>
+          </div>
+        )}
 
-        <div className="ms-2 flex flex-col gap-2 border-s-2 border-border py-2 ps-4">
-          <dt className="text-[13px] text-muted-foreground">
-            {t('issuing-countries')}
-          </dt>
-          <dd>
-            <CandidateProfileChips items={summary.licenseCountries} />
-          </dd>
-        </div>
+        {summary.licenseCountries.length > 0 && (
+          <div className="ms-2 flex flex-col gap-2 border-s-2 border-border py-2 ps-4">
+            <dt className="text-[13px] text-muted-foreground">
+              {t('issuing-countries')}
+            </dt>
+            <dd>
+              <CandidateProfileChips items={summary.licenseCountries} />
+            </dd>
+          </div>
+        )}
       </dl>
     </aside>
   );

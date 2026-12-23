@@ -185,8 +185,8 @@ export async function getCandidateProfile() {
     return null;
   }
 
-  const country = user.country?.name ?? null;
-  const city = user.city?.name ?? null;
+  const country = user.country?.name ?? user.country?.title ?? null;
+  const city = user.city?.name ?? user.city?.title ?? null;
   const jobTitle = user.job_title?.title || resolveJobTitle(user.title);
   const fullPhone =
     user.phone && user.phone_code
@@ -224,8 +224,10 @@ export async function getCandidateProfile() {
     categoryId: toLookupId(user.category_id ?? user.category?.id),
     categoryTitle: user.category?.title ?? user.category?.name ?? null,
     experienceId: user.experience_id ? String(user.experience_id) : null,
-    countryId: user.country_id ? String(user.country_id) : null,
-    cityId: user.city_id ? String(user.city_id) : null,
+    countryId: toLookupId(user.country_id ?? user.country?.id),
+    countryName: country,
+    cityId: toLookupId(user.city_id ?? user.city?.id),
+    cityName: city,
     birthDate: user.birth_date ?? user.date_of_birth ?? null,
     image: resolveStoredFileUrl(user.image),
     cv: resolveStoredFileUrl(user.cv),

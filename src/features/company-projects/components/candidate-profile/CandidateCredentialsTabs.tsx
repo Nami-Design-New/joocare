@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import CertificateCard from '@/features/candidate-credentials/components/certificates/CertificateCard';
 import LicenseCard from '@/features/candidate-credentials/components/licenses/LicenseCard';
 import QualificationCard from '@/features/candidate-credentials/components/qualifications/QualificationCard';
-import EmptyDataState from '@/shared/components/EmptyDataState';
 import { buttonVariants } from '@/shared/components/ui/button';
 import { cn } from '@/shared/lib/utils';
 import type {
@@ -21,18 +20,18 @@ const CREDENTIAL_TABS: CandidateCredentialTab[] = [
 
 type CandidateCredentialsTabsProps = Pick<
   ProjectCandidateProfile,
-  'qualifications' | 'certificates' | 'licenses' | 'sectionPlaceholders'
+  'qualifications' | 'certificates' | 'licenses'
 >;
 
 export default function CandidateCredentialsTabs({
   qualifications,
   certificates,
   licenses,
-  sectionPlaceholders,
 }: CandidateCredentialsTabsProps) {
   const t = useTranslations('companyPage.projects.candidate-profile');
-  const [activeTab, setActiveTab] =
-    useState<CandidateCredentialTab>('qualifications');
+  const [selectedTab, setSelectedTab] = useState<CandidateCredentialTab | null>(
+    null,
+  );
 
   const counts: Record<CandidateCredentialTab, number> = {
     qualifications: qualifications.length,
@@ -40,7 +39,10 @@ export default function CandidateCredentialsTabs({
     licenses: licenses.length,
   };
 
-  const placeholder = sectionPlaceholders?.[activeTab];
+  const tabs = CREDENTIAL_TABS.filter((tab) => counts[tab] > 0);
+  const activeTab = tabs.find((tab) => tab === selectedTab) ?? tabs[0];
+
+  if (!activeTab) return null;
 
   return (
     <section className="flex flex-col gap-6 rounded-2xl border bg-card p-4">
@@ -49,7 +51,7 @@ export default function CandidateCredentialsTabs({
         aria-label={t('credentials')}
         className="flex w-full gap-2 overflow-x-auto rounded-full p-2 shadow sm:w-fit"
       >
-        {CREDENTIAL_TABS.map((tab) => (
+        {tabs.map((tab) => (
           <button
             key={tab}
             type="button"
@@ -57,7 +59,7 @@ export default function CandidateCredentialsTabs({
             id={`credential-tab-${tab}`}
             aria-selected={activeTab === tab}
             aria-controls={`credential-panel-${tab}`}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => setSelectedTab(tab)}
             className={cn(
               buttonVariants({
                 variant: activeTab === tab ? 'default' : 'ghost',
@@ -78,14 +80,6 @@ export default function CandidateCredentialsTabs({
         aria-labelledby={`credential-tab-${activeTab}`}
         className="flex flex-col gap-3"
       >
-        {counts[activeTab] === 0 &&
-          (placeholder ? (
-            <p className="text-sm text-muted-foreground">{placeholder}</p>
-          ) : (
-            <EmptyDataState
-              title={`companyPage.projects.candidate-profile.no-${activeTab}`}
-            />
-          ))}
         {activeTab === 'qualifications' &&
           qualifications.map((qualification) => (
             <QualificationCard
