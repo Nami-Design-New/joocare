@@ -33,7 +33,8 @@ export type CvStepOnePayload = {
   delete_image?: true;
   nationality_id: number;
   birth_date?: string;
-  marital_status?: string;
+  /** `null` clears the saved status. */
+  marital_status?: string | null;
   country_id: number;
   city_id: number;
   languages: Array<{

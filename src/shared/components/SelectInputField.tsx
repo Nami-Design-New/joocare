@@ -15,6 +15,7 @@ import {
 } from './ui/combobox';
 import { Button } from './ui/button';
 import OptionImage from './OptionImage';
+import RequiredMark from './RequiredMark';
 
 export type Option = {
   label: string;
@@ -37,6 +38,8 @@ type SelectInputFieldProps = {
   className?: string;
   showPlaceholderImage?: string;
   disabled?: boolean;
+  /** Marks the label as required. */
+  required?: boolean;
 
   // pagination
   onReachEnd?: () => void;
@@ -73,6 +76,7 @@ export const SelectInputField = React.forwardRef<
       showPlaceholderImage,
       containerStyles,
       disabled = false,
+      required = false,
       onReachEnd,
       hasNextPage,
       isFetchingNextPage,
@@ -149,6 +153,7 @@ export const SelectInputField = React.forwardRef<
           <div className="mx-1 mb-1 flex items-baseline gap-2">
             <label htmlFor={id} className="font-semibold">
               {label}
+              {required && <RequiredMark />}
             </label>
             {hint ? (
               <span className="text-xs text-muted-foreground">{hint}</span>

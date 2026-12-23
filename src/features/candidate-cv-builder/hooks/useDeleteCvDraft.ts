@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { getActiveAccessToken } from '@/features/auth/lib/get-active-access-token';
 import { CV_BUILDER_STEPS } from '../constants';
 import { deleteCvDraftService } from '../services/cv-builder-service';
 import { mapCvBuilderRemoteData } from '../utils/cv-builder-response';
@@ -17,7 +18,7 @@ export function useDeleteCvDraft() {
 
   return useMutation({
     mutationFn: async () => {
-      const token = session?.accessToken;
+      const token = await getActiveAccessToken(session?.accessToken);
       if (!token) {
         throw new Error(t('save-errors.session-expired'));
       }

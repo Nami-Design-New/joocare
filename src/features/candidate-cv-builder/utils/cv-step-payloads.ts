@@ -2,6 +2,7 @@ import { isMonthValue } from '@/shared/lib/month-value';
 import { parsePhoneNumber } from 'react-phone-number-input';
 import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import type { CvBuilderValues } from '../types/cv-builder.types';
+import { formatConferenceLocation } from './conference-location';
 
 export class CvStepPayloadError extends Error {
   constructor() {
@@ -25,7 +26,17 @@ function text(value: string) {
   return value.trim();
 }
 
-export function buildCvStepPayload(step: number, values: CvBuilderValues) {
+// An optional text field: its value, or `null` when the candidate emptied a
+// value the server has (a missing key keeps the old value there).
+export function optionalText(value: string, savedValue?: string) {
+  return text(value) || (savedValue?.trim() ? null : undefined);
+}
+
+export function buildCvStepPayload(
+  step: number,
+  values: CvBuilderValues,
+  saved: Partial<CvBuilderValues> = {},
+) {
   switch (step) {
     case 1:
       return {
@@ -59,9 +70,10 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
         ...(phone?.countryCallingCode
           ? { phone_code: `+${phone.countryCallingCode}` }
           : {}),
-        ...(text(values.contact.linkedin)
-          ? { linkedin: text(values.contact.linkedin) }
-          : {}),
+        linkedin: optionalText(
+          values.contact.linkedin,
+          saved.contact?.linkedin,
+        ),
       };
     }
     case 3:
@@ -76,11 +88,10 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
         ...(text(values.jobProfile.specialty)
           ? { specialty_title: text(values.jobProfile.specialty) }
           : {}),
-        ...(text(values.jobProfile.subspecialty)
-          ? {
-              sub_specialty_title: text(values.jobProfile.subspecialty),
-            }
-          : {}),
+        sub_specialty_title: optionalText(
+          values.jobProfile.subspecialty,
+          saved.jobProfile?.subspecialty,
+        ),
         has_professional_license: values.jobProfile.hasLicense,
         ...(values.jobProfile.hasLicense
           ? {
@@ -129,7 +140,6 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
             experiences: values.experience.items
               .filter((item) => text(item.organization))
               .map((item) => ({
-                // Job title and employment type are optional in the backend.
                 // "Other" sends only the typed title; a listed one its id + name.
                 ...(item.jobTitle === OTHER_JOB_TITLE
                   ? text(item.otherJobTitle)
@@ -197,9 +207,7 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
               .filter((item) => text(item.name))
               .map((item) => ({
                 title: text(item.name),
-                ...(text(item.location)
-                  ? { location: text(item.location) }
-                  : {}),
+                location: formatConferenceLocation(item),
                 ...(item.date ? { date: item.date } : {}),
               })),
           }

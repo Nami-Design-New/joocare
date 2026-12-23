@@ -8,6 +8,7 @@ import ExperienceFormModal, {
 } from '@/shared/components/modals/ExperienceFormModal';
 import useGetEmploymentTypes from '@/shared/hooks/useGetEmploymentTypes';
 import useGetJobTitles from '@/shared/hooks/useGetJobTitles';
+import { RESPONSIBILITY_MAX_LENGTH } from '../../../constants';
 import { OTHER_JOB_TITLE } from '../../../constants/cv-builder-options';
 import { FRESH_GRADUATE_PROFILE } from '../../../constants/cv-builder-preview-data';
 import type { CvBuilderValues } from '../../../types/cv-builder.types';
@@ -40,7 +41,13 @@ function CvExperienceModal({
   const tWizard = useTranslations('candidatePage.buildCv.wizard');
   const tErrors = useTranslations('candidatePage.buildCv.errors');
   const schema = useMemo(
-    () => createCvExperienceModalSchema({ required: tErrors('required') }),
+    () =>
+      createCvExperienceModalSchema({
+        required: tErrors('required'),
+        responsibilityMax: tErrors('max-length', {
+          max: RESPONSIBILITY_MAX_LENGTH,
+        }),
+      }),
     [tErrors],
   );
 
@@ -52,6 +59,7 @@ function CvExperienceModal({
       submitLabel={tWizard('add')}
       schema={schema}
       dateType="month"
+      responsibilityMaxLength={RESPONSIBILITY_MAX_LENGTH}
       otherJobTitleValue={OTHER_JOB_TITLE}
       jobTitleField={jobTitleField}
       employmentTypeField={employmentTypeField}
@@ -66,6 +74,10 @@ function CvExperienceModal({
             : (jobTitleField.options.find(
                 (option) => option.value === values.jobTitle,
               )?.label ?? ''),
+          employmentTypeLabel:
+            employmentTypeField.options.find(
+              (option) => option.value === values.employmentType,
+            )?.label ?? '',
         });
         onClose();
       }}

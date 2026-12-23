@@ -9,6 +9,7 @@ type CvMonthFieldProps = {
   name: FieldPath<CvBuilderValues>;
   label: string;
   disabled?: boolean;
+  required?: boolean;
 };
 
 // Month (`YYYY-MM`) field bound to the CV builder form.
@@ -16,6 +17,7 @@ export default function CvMonthField({
   name,
   label,
   disabled = false,
+  required = false,
 }: CvMonthFieldProps) {
   const background = useFieldBackground();
   const id = useFieldId(name);
@@ -32,6 +34,7 @@ export default function CvMonthField({
           onBlur={field.onBlur}
           error={fieldState.error?.message}
           disabled={disabled}
+          required={required}
           className={background}
         />
       )}

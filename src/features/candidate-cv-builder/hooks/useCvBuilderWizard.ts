@@ -87,7 +87,11 @@ export function useCvBuilderWizard(
   const saveCurrentStep = async () => {
     const step = CV_BUILDER_STEPS[stepIndex];
     const currentValues = JSON.stringify(form.getValues(step.key));
-    if (savedSteps.current?.get(stepIndex) === currentValues) return true;
+    const savedStep = savedSteps.current?.get(stepIndex);
+    if (savedStep === currentValues) return true;
+    const saved: Partial<CvBuilderValues> = savedStep
+      ? { [step.key]: JSON.parse(savedStep) }
+      : {};
 
     // Array form: the error update then reaches every nested field of the step.
     const isValid = await form.trigger([step.key], {
@@ -101,12 +105,14 @@ export function useCvBuilderWizard(
         await saveStepOne.mutateAsync({
           personal,
           photoChanged: personal.photo !== savedPhoto.current,
+          savedMaritalStatus: saved.personal?.maritalStatus,
         });
         savedPhoto.current = personal.photo;
       } else {
         await saveStep.mutateAsync({
           step: stepIndex + 1,
           values: form.getValues(),
+          saved,
         });
       }
     } catch {

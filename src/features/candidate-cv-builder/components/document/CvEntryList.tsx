@@ -27,7 +27,18 @@ export default function CvEntryList({
           >
             <div className="flex flex-col gap-1">
               <p className="text-[15px] leading-5 font-medium text-foreground">
-                {entry.title}
+                {entry.url ? (
+                  <a
+                    href={entry.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-primary"
+                  >
+                    {entry.title}
+                  </a>
+                ) : (
+                  entry.title
+                )}
               </p>
               <p className="text-[13px] text-muted-foreground">{entry.meta}</p>
             </div>
