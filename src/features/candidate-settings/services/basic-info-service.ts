@@ -26,6 +26,8 @@ export type CandidateSettingsProfile = {
   experienceId: string;
   countryId: string;
   cityId: string;
+  country: CandidateSettingsOption | null;
+  city: CandidateSettingsOption | null;
   birthDate: string;
   image: string | null;
   cv: string | null;
@@ -100,6 +102,8 @@ export function mapCandidateProfileToSettingsProfile(
     experienceId: profile.experienceId ?? '',
     countryId: profile.countryId ?? '',
     cityId: profile.cityId ?? '',
+    country: toSavedOption(profile.countryId, profile.countryName),
+    city: toSavedOption(profile.cityId, profile.cityName),
     birthDate: normalizeDate(profile.birthDate),
     image: resolveStoredFileUrl(profile.image),
     cv: resolveStoredFileUrl(profile.cv),
@@ -156,12 +160,5 @@ export async function updateCandidateBasicInfo({
     },
   );
 
-  if (!ok) {
-    throw new Error(message || 'Failed to update profile information.');
-  }
-
-  return {
-    data,
-    message: message || data?.message || 'Profile updated successfully.',
-  };
+  return { ok, message: message || data?.message || null };
 }

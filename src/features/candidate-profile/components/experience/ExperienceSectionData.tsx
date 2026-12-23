@@ -16,11 +16,9 @@ import ExperienceActions from './ExperienceActions';
 export function ExperienceSectionData({
   profile,
   readOnly = false,
-  emptyText,
 }: {
   profile: CandidateProfileViewModel | null;
   readOnly?: boolean;
-  emptyText?: string;
 }) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
@@ -107,7 +105,7 @@ export function ExperienceSectionData({
           </Accordion>
         ) : (
           <p className="text-xs text-muted-foreground md:text-sm">
-            {emptyText ?? t('candidatePage.profile.no-experience')}
+            {t('candidatePage.profile.no-experience')}
           </p>
         )}
       </div>

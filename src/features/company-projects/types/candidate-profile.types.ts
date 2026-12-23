@@ -30,16 +30,12 @@ export type CandidateProfileDetail = {
   value: string;
 };
 
-export type CandidateProfilePlaceholder = '-' | '#';
-
-export type CandidateProfileList = string[] | CandidateProfilePlaceholder;
-
 export type CandidateCareerPreferences = {
-  desiredDesignations: CandidateProfileList;
-  preferredWorkLocations: CandidateProfileList;
-  desiredIndustries: CandidateProfileList;
-  noticePeriod: string;
-  willingToRelocate: string;
+  desiredDesignations: string[];
+  preferredWorkLocations: string[];
+  desiredIndustries: string[];
+  noticePeriod: string | null;
+  willingToRelocate: string | null;
 };
 
 export type CandidateJobSearchStatus =
@@ -47,28 +43,21 @@ export type CandidateJobSearchStatus =
 
 export type CandidateProfileSummary = {
   jobSearchStatus?: CandidateJobSearchStatus;
-  jobSearchStatusPlaceholder?: CandidateProfilePlaceholder;
   lastActive: string | null;
   details: CandidateProfileDetail[];
-  languages: CandidateProfileList;
-  drivingLicense: string;
-  licenseCountries: CandidateProfileList;
+  languages: string[];
+  drivingLicense: string | null;
+  licenseCountries: string[];
 };
 
 export type ProjectCandidateProfile = {
   profile: CandidateProfileViewModel;
   summary: CandidateProfileSummary;
   careerPreferences: CandidateCareerPreferences;
-  clinicalPrivileges: CandidateProfileList;
+  clinicalPrivileges: string[];
   qualifications: QualificationViewModel[];
   certificates: CertificateViewModel[];
   licenses: LicenseViewModel[];
-  sectionPlaceholders?: Partial<
-    Record<
-      'educations' | 'skills' | 'experiences' | CandidateCredentialTab,
-      CandidateProfilePlaceholder
-    >
-  >;
 };
 
 export type CandidateCredentialTab =
@@ -107,7 +96,6 @@ export type CandidateProfileApiItem = {
   subspecialty: ProfileLookupApiItem | null;
   experience: ProfileLookupApiItem | null;
   religion: ProfileLookupApiItem | null;
-  domain?: ProfileLookupApiItem | null;
   last_active_at?: string | null;
   has_driving_license?: boolean | null;
   willing_to_relocate?: boolean | null;
@@ -116,6 +104,7 @@ export type CandidateProfileApiItem = {
     job_titles?:
       | { id: number; job_title?: ProfileLookupApiItem | null }[]
       | null;
+    domains?: { id: number; domain?: ProfileLookupApiItem | null }[] | null;
     availability?: ProfileLookupApiItem | null;
   } | null;
   experiences?:

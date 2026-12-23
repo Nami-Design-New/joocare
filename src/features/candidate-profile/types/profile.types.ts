@@ -130,7 +130,9 @@ export type CandidateProfileViewModel = {
   categoryTitle?: string | null;
   experienceId?: string | null;
   countryId?: string | null;
+  countryName?: string | null;
   cityId?: string | null;
+  cityName?: string | null;
   birthDate?: string | null;
   image: string | null;
   cv: string | null;
