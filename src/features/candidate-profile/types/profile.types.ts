@@ -1,3 +1,5 @@
+import type { JobSearchStatus } from '@/shared/lib/job-search-status';
+
 export type CandidateProfileApiLookup = {
   id: number;
   name?: string;
@@ -104,6 +106,8 @@ export type CandidateProfileApiUser = {
   date_of_birth?: string | null;
   created_at: string;
   updated_at: string;
+  /** Localized relative time, ready to display ("2 days ago"). */
+  last_active_at?: string | null;
   hiring_readiness_score?: number | null;
   missing_score_items: string[];
 };
@@ -142,6 +146,7 @@ export type CandidateProfileViewModel = {
   age: number | null;
   location: string | null;
   jobTitle: string | null;
+  lastActive: string | null;
   experience: string | null;
   isProfileComplete: boolean | null;
   skills: CandidateSkillViewModel[];
@@ -156,6 +161,7 @@ export type CandidateProfileViewModel = {
 
 // Personal rows of the profile side panel, from `GET USER/profile-details`.
 export type CandidatePersonalDetails = {
+  jobSearchStatus: JobSearchStatus | null;
   domain: string | null;
   gender: string | null;
   maritalStatus: string | null;

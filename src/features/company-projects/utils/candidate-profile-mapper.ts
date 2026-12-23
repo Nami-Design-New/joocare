@@ -1,8 +1,8 @@
 import { mapCertificate } from '@/features/candidate-credentials/services/certificate-utils';
 import { mapLicense } from '@/features/candidate-credentials/services/license-utils';
 import { mapQualification } from '@/features/candidate-credentials/services/qualification-utils';
+import { findJobSearchStatus } from '@/shared/lib/job-search-status';
 import { resolveStorageUrl } from '@/shared/lib/storage-url';
-import { CANDIDATE_JOB_SEARCH_STATUSES } from '../constants/candidate-job-search-status';
 import type {
   CandidateProfileApiItem,
   CandidateProfileDetail,
@@ -87,18 +87,21 @@ export function mapCandidateProfile(
   const age = Number.isNaN(parsedAge) ? null : parsedAge;
   const experience = lookupName(item.experience);
   const preference = item.preference;
-  const jobSearchStatus = preference?.job_search_status;
-  const jobSearchStatusValue =
-    typeof jobSearchStatus === 'object'
-      ? jobSearchStatus?.value
-      : jobSearchStatus;
   const details: { key: CandidateProfileDetailKey; value: string | null }[] = [
     { key: 'email', value: item.email },
     { key: 'location', value: location },
     { key: 'phone', value: fullPhone },
     { key: 'experience', value: experience },
-    { key: 'specialty', value: lookupName(item.specialty) },
-    { key: 'subspecialty', value: lookupName(item.subspecialty) },
+    {
+      key: 'specialty',
+      value: firstValue(item.specialty_title, lookupName(item.specialty)),
+    },
+    {
+      key: 'subspecialty',
+      value: firstValue(item.subspecialty_title, lookupName(item.subspecialty)),
+    },
+    { key: 'domain', value: lookupName(item.domain) },
+    { key: 'category', value: lookupName(item.category) },
     {
       key: 'age',
       value: age ? new Intl.NumberFormat(locale).format(age) : null,
@@ -132,6 +135,7 @@ export function mapCandidateProfile(
       age,
       location,
       jobTitle: firstValue(lookupName(item.job_title), item.title),
+      lastActive: item.last_active_at?.trim() || null,
       experience,
       isProfileComplete: null,
       skills: (item.skills ?? []).flatMap((skill) => {
@@ -174,13 +178,9 @@ export function mapCandidateProfile(
       missing_score_items: [],
     },
     summary: {
-      jobSearchStatus: CANDIDATE_JOB_SEARCH_STATUSES.find(
-        ({ value }) => value === jobSearchStatusValue,
-      )?.value,
-      lastActive: formatDate(item.last_active_at, locale, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }),
+      jobSearchStatus: findJobSearchStatus(preference?.job_search_status)
+        ?.value,
+      lastActive: item.last_active_at?.trim() || null,
       details: details.filter((detail): detail is CandidateProfileDetail =>
         Boolean(detail.value),
       ),

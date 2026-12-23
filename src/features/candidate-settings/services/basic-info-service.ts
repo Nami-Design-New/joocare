@@ -31,6 +31,8 @@ export type CandidateSettingsProfile = {
   birthDate: string;
   image: string | null;
   cv: string | null;
+  cvFileName: string | null;
+  cvFileSize: number | null;
 };
 
 export type CandidateBasicInfoOptions = {
@@ -107,6 +109,8 @@ export function mapCandidateProfileToSettingsProfile(
     birthDate: normalizeDate(profile.birthDate),
     image: resolveStoredFileUrl(profile.image),
     cv: resolveStoredFileUrl(profile.cv),
+    cvFileName: profile.cvFileName,
+    cvFileSize: profile.cvFileSize,
   };
 }
 

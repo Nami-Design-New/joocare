@@ -34,6 +34,7 @@ export default function SideContentInfos({
           image={profile?.image || DEFAULT_PROFILE_IMAGE}
           alt={t('profile-image')}
           isVerified={Boolean(profile?.isVerified)}
+          jobSearchStatus={personal.jobSearchStatus}
         />
         <div className="flex flex-col gap-2">
           <h2 className="text-[21px] leading-6.5 font-semibold text-foreground">
@@ -42,6 +43,15 @@ export default function SideContentInfos({
           <span className="text-sm font-semibold text-assessment-primary">
             {profile?.jobTitle || t('candidate-account')}
           </span>
+          {profile?.lastActive && (
+            <p className="flex items-center justify-center gap-1.5 text-[13px] text-muted-foreground">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-muted-foreground"
+              />
+              {t('last-active')} <bdi>{profile.lastActive}</bdi>
+            </p>
+          )}
         </div>
       </section>
 

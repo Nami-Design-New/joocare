@@ -64,7 +64,6 @@
   --color-question-card-chip: var(--question-card-chip);
   --color-answer-missing: var(--answer-missing);
   --color-profile-accent: var(--profile-accent);
-  --color-profile-online: var(--profile-online);
   --color-profile-verified: var(--profile-verified);
   --color-job-status-open: var(--job-status-open);
   --color-job-status-active: var(--job-status-active);
@@ -289,9 +288,8 @@
   --question-card-chip: #e4f2ec;
   /* Screening answers review: unanswered (missing) question */
   --answer-missing: #d97706;
-  /* Candidate profile side panel (avatar ring, online dot, verified badge) */
+  /* Candidate profile side panel (avatar ring, verified badge) */
   --profile-accent: #29b89e;
-  --profile-online: #17993d;
   --profile-verified: #e5f2e8;
   /* Candidate job search status badge dots */
   --job-status-open: #047857;

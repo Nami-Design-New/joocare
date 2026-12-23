@@ -3,8 +3,8 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { CandidateProfileViewModel } from '@/features/candidate-profile/types/profile.types';
+import { findJobSearchStatus } from '@/shared/lib/job-search-status';
 import { cn } from '@/shared/lib/utils';
-import { CANDIDATE_JOB_SEARCH_STATUSES } from '../../constants/candidate-job-search-status';
 import type {
   CandidateProfileDetailKey,
   CandidateProfileSummary,
@@ -24,9 +24,7 @@ export default function CandidateProfileSidebar({
   summary,
 }: CandidateProfileSidebarProps) {
   const t = useTranslations('companyPage.projects.candidate-profile');
-  const status = CANDIDATE_JOB_SEARCH_STATUSES.find(
-    ({ value }) => value === summary.jobSearchStatus,
-  );
+  const status = findJobSearchStatus(summary.jobSearchStatus);
 
   return (
     <aside className="flex flex-col gap-7 rounded-2xl border bg-card p-4">
@@ -50,7 +48,7 @@ export default function CandidateProfileSidebar({
             <span
               className={cn(
                 '-mt-3.5 max-w-full rounded-full border-2 border-card px-3 py-0.5 text-[13px] font-semibold text-primary-foreground',
-                status.badgeClassName,
+                status.backgroundClassName,
               )}
             >
               {t(status.label)}
