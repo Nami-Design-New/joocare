@@ -30,6 +30,8 @@ type CvViewModalProps = {
   /** The stored PDF already matches this CV, so `uploadOnApply` is skipped. */
   isUploaded?: boolean;
   onUploaded?: () => void;
+  onApply?: () => Promise<unknown>;
+  isApplying?: boolean;
   /** Runs after a successful "Apply" instead of opening `applyHref`. */
   onApplied?: () => void;
 };
@@ -50,6 +52,8 @@ export default function CvViewModal({
   isUploaded = false,
   uploadOnApply = false,
   onUploaded,
+  onApply,
+  isApplying = false,
   onApplied,
 }: CvViewModalProps) {
   const t = useTranslations('candidatePage.buildCv.view');
@@ -75,6 +79,7 @@ export default function CvViewModal({
   };
   const fileName = `${cv.name || 'cv'}.pdf`;
   const needsUpload = uploadOnApply && !isUploaded;
+  const isApplyPending = uploadCv.isPending || isApplying;
 
   // The dialog renders its content in a portal after this component mounts.
   const attachDocument = (element: HTMLDivElement | null) => {
@@ -87,14 +92,16 @@ export default function CvViewModal({
   // Stores the PDF first when it is outdated (it needs this preview mounted);
   // a failed upload keeps the preview open, with the error in a toast.
   const apply = async () => {
-    if (needsUpload) {
-      if (!documentRef.current) return;
-      try {
+    if (isApplyPending) return;
+    try {
+      if (needsUpload) {
+        if (!documentRef.current) return;
         await uploadCv.mutateAsync({ element: documentRef.current, fileName });
-      } catch {
-        return;
+        onUploaded?.();
       }
-      onUploaded?.();
+      await onApply?.();
+    } catch {
+      return;
     }
     onOpenChange(false);
     if (onApplied) onApplied();
@@ -175,11 +182,12 @@ export default function CvViewModal({
             type="button"
             onClick={() => void apply()}
             // Language names must load before the PDF is made from the preview.
-            disabled={uploadCv.isPending || (needsUpload && !isReady)}
+            disabled={isApplyPending || (needsUpload && !isReady)}
+            aria-busy={isApplyPending}
             className={`${actionClassName} bg-secondary text-primary-foreground hover:bg-secondary/90`}
           >
             <CheckCheck aria-hidden className="size-4" strokeWidth={1.5} />
-            {uploadCv.isPending ? t('applying') : t('apply')}
+            {isApplyPending ? t('applying') : t('apply')}
           </Button>
         )}
       </div>

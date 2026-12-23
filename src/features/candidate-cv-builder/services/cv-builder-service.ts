@@ -178,6 +178,19 @@ export async function uploadCvBuilderCvService({
   return data;
 }
 
+export async function completeCvBuilderService({
+  locale,
+  token,
+}: GetCvBuilderOptions): Promise<unknown> {
+  const { ok, data, message } = await apiFetch<unknown>(
+    `${getUserApiUrl()}/cv/complete-cv`,
+    { method: 'POST', locale, token },
+  );
+
+  if (!ok) throw new Error(message || undefined);
+  return data;
+}
+
 // Clears/deletes the CV draft.
 export async function deleteCvDraftService({
   locale,

@@ -389,9 +389,7 @@ export function mapCvBuilderRemoteData(
   }
 
   const summary = toSummary(cv, progress, totalSteps, locale);
-  const completed =
-    asBoolean(getValue(cv, 'is_completed', 'completed')) ||
-    summary.completedSteps >= totalSteps;
+  const completed = asBoolean(getValue(cv, 'is_completed', 'completed'));
 
   return {
     state: completed ? 'exists' : 'draft',

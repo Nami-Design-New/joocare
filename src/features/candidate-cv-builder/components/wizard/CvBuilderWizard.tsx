@@ -9,6 +9,7 @@ import SuccessModal from '@/shared/components/modals/SuccessModal';
 import { Button } from '@/shared/components/ui/button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { CV_BUILDER_ROUTES, CV_BUILDER_STEPS } from '../../constants';
+import { useCompleteCvBuilder } from '../../hooks/useCompleteCvBuilder';
 import { useDeleteCvDraft } from '../../hooks/useDeleteCvDraft';
 import { useGetCvBuilder } from '../../hooks/useGetCvBuilder';
 import { useHasBuiltCv } from '../../hooks/useHasBuiltCv';
@@ -85,6 +86,7 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
   const [initialMode] = useState(mode);
   const wizard = useCvBuilderWizard(initialMode, remoteCv);
   const step = CV_BUILDER_STEPS[wizard.stepIndex];
+  const completeCv = useCompleteCvBuilder();
   const deleteDraft = useDeleteCvDraft();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // A new CV becomes a draft as soon as step one is saved; the CV isn't
@@ -156,6 +158,8 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
           isUploaded={wizard.isCvUploaded}
           uploadOnApply
           onUploaded={wizard.markCvUploaded}
+          onApply={() => completeCv.mutateAsync()}
+          isApplying={completeCv.isPending}
           onApplied={() => wizard.setModal('saved')}
           onOpenChange={(open) => !open && wizard.closeModal()}
           onEdit={() => {
