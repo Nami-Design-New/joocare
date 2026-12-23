@@ -167,6 +167,8 @@ export function mapCandidateProfile(
       unread_notifications_count: 0,
       image: resolveStorageUrl(item.image),
       cv: resolveStorageUrl(item.cv),
+      cvFileName: null,
+      cvFileSize: null,
       bio: display(item.bio),
       age,
       location,
