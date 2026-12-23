@@ -1,13 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { CONFERENCE_LOCATION_OPTIONS } from '../../constants/cv-builder-options';
 import { emptyConference } from '../../utils/cv-builder-defaults';
-import CvSelectField from '../fields/CvSelectField';
 import CvTextField from '../fields/CvTextField';
 import CvStepCard from '../wizard/CvStepCard';
 import CvSwitchEntries from '../wizard/CvSwitchEntries';
 import { getTodayIsoDate } from '../../utils/today';
+import ConferenceLocationFields from './ConferenceLocationFields';
 
 // Step 10: CPD programs and conferences attended (optional).
 export default function ConferencesStep() {
@@ -29,14 +28,7 @@ export default function ConferencesStep() {
               label={t('name')}
               placeholder={t('name-placeholder')}
             />
-            <CvSelectField
-              name={`conferences.items.${index}.location`}
-              label={t('location')}
-              placeholder={t('location-placeholder')}
-              options={CONFERENCE_LOCATION_OPTIONS}
-              withSearchInput
-              clearable
-            />
+            <ConferenceLocationFields index={index} />
             <CvTextField
               name={`conferences.items.${index}.date`}
               type="date"

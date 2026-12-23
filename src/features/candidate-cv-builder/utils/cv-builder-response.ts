@@ -4,6 +4,7 @@ import type {
   CvBuilderSummary,
   CvBuilderValues,
 } from '../types/cv-builder.types';
+import { parseConferenceLocation } from './conference-location';
 import {
   emptyCertificate,
   emptyConference,
@@ -331,7 +332,7 @@ function mapValues(record: ApiRecord): CvBuilderValues {
   const conferences = asRecords(getValue(record, 'conferences')).map(
     (entry) => ({
       name: asString(getValue(entry, 'title', 'name')),
-      location: asString(entry.location),
+      ...parseConferenceLocation(asString(entry.location)),
       date: asString(entry.date),
     }),
   );

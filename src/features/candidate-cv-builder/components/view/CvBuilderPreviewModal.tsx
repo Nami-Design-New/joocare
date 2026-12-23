@@ -19,7 +19,7 @@ export default function CvBuilderPreviewModal({
   const t = useTranslations('candidatePage.buildCv');
   const { data, isLoading, isError, refetch } = useGetCvBuilder();
 
-  if (data?.values) {
+  if (data?.values && !isLoading) {
     return (
       <CvViewModal
         values={data.values}

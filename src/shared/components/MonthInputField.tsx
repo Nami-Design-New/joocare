@@ -3,6 +3,7 @@
 import { CalendarDays } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import MonthPicker from '@/shared/components/MonthPicker';
+import RequiredMark from '@/shared/components/RequiredMark';
 import { cn } from '@/shared/lib/utils';
 
 type MonthInputFieldProps = {
@@ -14,6 +15,8 @@ type MonthInputFieldProps = {
   onBlur?: () => void;
   error?: string;
   disabled?: boolean;
+  /** Marks the label as required. */
+  required?: boolean;
   /** Extra classes for the trigger, e.g. its background. */
   className?: string;
   containerStyles?: string;
@@ -30,6 +33,7 @@ export default function MonthInputField({
   onBlur,
   error,
   disabled = false,
+  required = false,
   className,
   containerStyles,
 }: MonthInputFieldProps) {
@@ -40,6 +44,7 @@ export default function MonthInputField({
     <div className={cn('flex w-full flex-col', containerStyles)}>
       <label htmlFor={id} className="mx-1 mb-1 font-semibold">
         {label}
+        {required && <RequiredMark />}
       </label>
       <MonthPicker
         id={id}

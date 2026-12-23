@@ -39,7 +39,13 @@ export default function CvBuilderWizard({ mode }: CvBuilderWizardProps) {
   }
   const remoteCv = useGetCvBuilder({ enabled: shouldFetchCv === true });
 
-  if (shouldFetchCv === null || remoteCv.isLoading) {
+  // Stays true once loaded: a later refetch must not unmount the open form.
+  const [isReady, setIsReady] = useState(false);
+  if (!isReady && shouldFetchCv !== null && !remoteCv.isLoading) {
+    setIsReady(true);
+  }
+
+  if (!isReady) {
     return <Skeleton className="h-160 w-full rounded-2xl" />;
   }
 
@@ -85,6 +91,9 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
   // refetched then, so `mode` stays 'new'.
   const isDraft =
     mode === 'draft' || (mode === 'new' && wizard.isStepCompleted(0));
+  // Once every step is saved the CV is complete, no longer a draft.
+  const canSaveForLater =
+    isDraft && !wizard.isStepCompleted(CV_BUILDER_STEPS.length - 1);
 
   return (
     <FormProvider {...wizard.form}>
@@ -103,6 +112,7 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
           <CvStepContent step={step.key} />
           <CvBuilderFooter
             wizard={wizard}
+            canSaveForLater={canSaveForLater}
             onDeleteDraft={isDraft ? () => setIsDeleteOpen(true) : undefined}
           />
         </form>

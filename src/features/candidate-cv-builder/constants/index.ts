@@ -55,6 +55,10 @@ export const CV_BUILDER_ICONS = {
   cameraAdd: '/assets/build-cv/camera-add.svg',
   circleX: '/assets/build-cv/circle-x.svg',
   watermark: '/assets/build-cv/cv-watermark.svg',
+  phone: '/assets/build-cv/cv-phone.svg',
+  mail: '/assets/build-cv/cv-mail.svg',
+  pin: '/assets/build-cv/cv-pin.svg',
+  linkedin: '/assets/build-cv/cv-linkedin.svg',
 } as const;
 
 // Design-only data until the CV builder API is ready (not translated).
@@ -65,3 +69,6 @@ export const CV_BUILDER_PREVIEW_SUMMARY: CvBuilderSummary = {
 };
 
 export const SKILLS_VISIBLE_COUNT = 11;
+
+// Longest responsibility the backend accepts.
+export const RESPONSIBILITY_MAX_LENGTH = 1000;

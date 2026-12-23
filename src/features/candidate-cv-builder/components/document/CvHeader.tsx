@@ -1,5 +1,5 @@
-import { Linkedin, Mail, MapPin, Phone } from 'lucide-react';
 import Image from 'next/image';
+import { CV_BUILDER_ICONS } from '../../constants';
 import type { CandidateCvContact } from '../../types/cv-document.types';
 
 type CvHeaderProps = {
@@ -16,10 +16,10 @@ export default function CvHeader({
   contact,
 }: CvHeaderProps) {
   const contactItems = [
-    { icon: Phone, value: contact.phone, isLtr: true },
-    { icon: Mail, value: contact.email, isLtr: true },
-    { icon: MapPin, value: contact.location, isLtr: false },
-    { icon: Linkedin, value: contact.linkedin, isLtr: true },
+    { icon: CV_BUILDER_ICONS.phone, value: contact.phone, isLtr: true },
+    { icon: CV_BUILDER_ICONS.mail, value: contact.email, isLtr: true },
+    { icon: CV_BUILDER_ICONS.pin, value: contact.location, isLtr: false },
+    { icon: CV_BUILDER_ICONS.linkedin, value: contact.linkedin, isLtr: true },
   ].filter((item) => item.value);
 
   return (
@@ -53,16 +53,17 @@ export default function CvHeader({
       </div>
 
       <ul className="flex shrink-0 flex-col gap-3 border-border sm:border-s sm:ps-5">
-        {contactItems.map(({ icon: Icon, value, isLtr }) => (
+        {contactItems.map(({ icon, value, isLtr }) => (
           <li
             key={value}
             className="flex items-center gap-3 text-[15px] leading-5 text-secondary"
           >
-            <Icon
-              aria-hidden="true"
-              className="size-4.5 shrink-0 text-foreground"
-              strokeWidth={2}
-              absoluteStrokeWidth
+            <Image
+              src={icon}
+              alt=""
+              width={18}
+              height={18}
+              className="size-4.5 shrink-0"
             />
             <span dir={isLtr ? 'ltr' : undefined}>{value}</span>
           </li>

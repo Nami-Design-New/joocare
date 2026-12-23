@@ -56,6 +56,7 @@ export default function ExperienceItemFields({
       <CvSelectField
         name={`${path}.jobTitle`}
         label={t('job-title')}
+        required
         placeholder={t('job-title-placeholder')}
         options={withSavedJobTitle(
           jobTitleField.options,
@@ -83,12 +84,14 @@ export default function ExperienceItemFields({
         <CvTextField
           name={`${path}.otherJobTitle`}
           label={t('other-job-title')}
+          required
           placeholder={t('other-job-title-placeholder')}
         />
       )}
       <CvTextField
         name={`${path}.organization`}
         label={t('organization')}
+        required
         placeholder={t('organization-placeholder')}
       />
       <CvSelectField
@@ -108,7 +111,11 @@ export default function ExperienceItemFields({
         isFetchingNextPage={employmentTypeField.isFetchingNextPage}
       />
       <div className="grid gap-3 sm:grid-cols-2">
-        <CvMonthField name={`${path}.startDate`} label={t('start-date')} />
+        <CvMonthField
+          name={`${path}.startDate`}
+          label={t('start-date')}
+          required
+        />
         <div className="flex flex-col gap-3">
           <CvMonthField
             name={`${path}.endDate`}

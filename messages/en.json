@@ -1085,6 +1085,7 @@
       },
       "errors": {
         "required": "This field is required",
+        "max-length": "Enter no more than {max} characters.",
         "invalid-email": "Enter a valid email address",
         "invalid-url": "Enter a valid link starting with https://",
         "invalid-gpa": "GPA must be a number between 0 and 4.",
@@ -1292,8 +1293,10 @@
         "toggle-description": "Do you have CPD or conferences? (Yes / No)",
         "name": "Conference Name",
         "name-placeholder": "ex: Arab Health Conference",
-        "location": "Location",
-        "location-placeholder": "ex: Dubai, UAE",
+        "country": "Country",
+        "country-placeholder": "ex: UAE",
+        "city": "City",
+        "city-placeholder": "ex: Dubai",
         "date": "Date",
         "add": "Add another conference",
         "remove": "Remove conference"

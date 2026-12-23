@@ -85,6 +85,9 @@ export default function JobProfileStep() {
         disabled={experiences.isLoading}
         withSearchInput
         onSearchChange={setExperienceSearch}
+        onSelectionChange={(option) =>
+          setValue('jobProfile.experienceLabel', option?.label ?? '')
+        }
         clearable
         onReachEnd={() => void experiences.fetchNextPage()}
         hasNextPage={experiences.hasNextPage}

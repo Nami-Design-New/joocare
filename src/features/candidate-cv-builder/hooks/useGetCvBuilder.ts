@@ -27,6 +27,11 @@ export function useGetCvBuilder({
 
   return {
     ...query,
-    isLoading: status === 'loading' || (isEnabled && query.isPending),
+    // Also while outdated cached data is refetched on mount, so the CV and the
+    // edit form never start from the values before the last save.
+    isLoading:
+      status === 'loading' ||
+      (isEnabled &&
+        (query.isPending || (query.isFetching && !query.isFetchedAfterMount))),
   };
 }
