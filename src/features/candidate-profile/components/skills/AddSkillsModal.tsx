@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import useGetSkills from '@/shared/hooks/useGetSkills';
 import { Button } from '@/shared/components/ui/button';
 import {
   Dialog,
@@ -14,9 +15,11 @@ import {
 } from '@/shared/components/ui/dialog';
 import { saveSkillsAction } from '../../actions/skills-actions';
 import type { SkillOption } from '../../services/skills-client-service';
-import type { CandidateSkillViewModel } from '../../types/profile.types';
+import type {
+  CandidateProfileApiSkill,
+  CandidateSkillViewModel,
+} from '../../types/profile.types';
 import { MultiSelectInputSkills } from './MultiSelectInputSkills';
-import useGetUserSkills from '../../hooks/useGetUserSkills';
 import useGetUserSkillsSuggestions from '../../hooks/useGetUserSkillsSuggestions';
 
 interface AddSkillsModalProps {
@@ -24,7 +27,6 @@ interface AddSkillsModalProps {
   onOpenChange: (open: boolean) => void;
   skills: CandidateSkillViewModel[];
   onSave: (skills: CandidateSkillViewModel[]) => void;
-  jobTitleId: string;
 }
 
 export function AddSkillsModal({
@@ -32,7 +34,6 @@ export function AddSkillsModal({
   onOpenChange,
   skills,
   onSave,
-  jobTitleId,
 }: AddSkillsModalProps) {
   const locale = useLocale();
   const t = useTranslations();
@@ -46,26 +47,33 @@ export function AddSkillsModal({
   const [skillsSearch, setSkillsSearch] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
+  // The full catalog: `user-skills` leaves out every skill suggested for the job
+  // title, while the suggestions below show only some of them.
   const {
-    data: rawSkills,
+    skills: rawSkills,
     isLoading: isSkillsLoading,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useGetUserSkills(skillsSearch, jobTitleId, token);
+  } = useGetSkills(skillsSearch, '', open);
 
   const { data: rawSuggestions, isLoading: isSuggestionLoading } =
     useGetUserSkillsSuggestions({ token });
 
   const skillOptions: SkillOption[] = useMemo(
     () =>
-      rawSkills.map((s) => ({
+      rawSkills.map((s: CandidateProfileApiSkill) => ({
         id: String(s.id),
         label: s.title,
         deleteId: String(s.id),
       })),
     [rawSkills],
   );
+
+  const availableSkills = useMemo(() => {
+    const ownedIds = new Set(skills.map((skill) => skill.id));
+    return skillOptions.filter((option) => !ownedIds.has(option.id));
+  }, [skillOptions, skills]);
 
   const suggestionSkills: SkillOption[] = useMemo(
     () =>
@@ -90,15 +98,11 @@ export function AddSkillsModal({
 
   useEffect(() => {
     if (open) {
-      queryClient.removeQueries({
-        queryKey: ['user-skills', locale, jobTitleId],
-        exact: false,
-      });
       setSelected([]);
       setSkillsSearch('');
       setSelectedSkillsCache(new Map());
     }
-  }, [open, jobTitleId, locale, queryClient]);
+  }, [open]);
 
   const toggle = (skillId: string) => {
     setSelected((prev) => {
@@ -181,7 +185,7 @@ export function AddSkillsModal({
             selected={selected}
             onSelect={toggle}
             onRemove={remove}
-            options={skillOptions}
+            options={availableSkills}
             // Pass the full map so selected tags always resolve to labels
             optionsById={skillOptionsById}
             searchValue={skillsSearch}
