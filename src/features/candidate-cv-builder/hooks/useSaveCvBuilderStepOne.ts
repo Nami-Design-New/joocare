@@ -11,7 +11,6 @@ import type {
   CvStepOnePayload,
 } from '../types/cv-builder.types';
 import { optionalText } from '../utils/cv-step-payloads';
-import { suggestedCvSummaryQueryKey } from './useGetSuggestedCvSummary';
 
 function toId(value: string, message: string) {
   const id = Number(value);
@@ -95,11 +94,6 @@ export function useSaveCvBuilderStepOne() {
       // refetches the CV when it mounts.
       void queryClient.invalidateQueries({
         queryKey: ['candidate-cv-builder', locale],
-        refetchType: 'none',
-      });
-      // The suggested summary is built from the saved steps.
-      void queryClient.invalidateQueries({
-        queryKey: suggestedCvSummaryQueryKey(locale),
         refetchType: 'none',
       });
       // Step one creates the CV, which turns the profile's `cv_builder.has_cv` on.

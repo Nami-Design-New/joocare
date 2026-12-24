@@ -5,18 +5,15 @@ import { useSession } from 'next-auth/react';
 import { useLocale } from 'next-intl';
 import { getSuggestedCvSummaryService } from '../services/cv-builder-service';
 
-export const suggestedCvSummaryQueryKey = (locale: string) =>
-  ['cv-suggested-summary', locale] as const;
-
-// Each request writes a new summary, so it is fetched once per step visit and
-// again only on "Refresh" or after a step save marks it stale.
+// Each request writes a new AI summary, so one suggestion per CV is kept for the
+// whole visit (until a reload); only "Refresh" asks for a new one.
 export function useGetSuggestedCvSummary(cvId: number | null) {
   const locale = useLocale();
   const { data: session } = useSession();
   const token = session?.accessToken;
 
   return useQuery({
-    queryKey: [...suggestedCvSummaryQueryKey(locale), cvId],
+    queryKey: ['cv-suggested-summary', locale, cvId],
     enabled: Boolean(token) && cvId !== null,
     queryFn: () =>
       getSuggestedCvSummaryService({
@@ -25,6 +22,6 @@ export function useGetSuggestedCvSummary(cvId: number | null) {
         cvId: cvId ?? 0,
       }),
     staleTime: Infinity,
-    refetchOnMount: true,
+    gcTime: Infinity,
   });
 }

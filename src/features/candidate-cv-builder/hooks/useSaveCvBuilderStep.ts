@@ -11,7 +11,6 @@ import {
   CvStepPayloadError,
   buildCvStepPayload,
 } from '../utils/cv-step-payloads';
-import { suggestedCvSummaryQueryKey } from './useGetSuggestedCvSummary';
 
 type SaveStepInput = {
   step: number;
@@ -42,11 +41,6 @@ export function useSaveCvBuilderStep() {
       // refetches the CV when it mounts.
       void queryClient.invalidateQueries({
         queryKey: ['candidate-cv-builder', locale],
-        refetchType: 'none',
-      });
-      // The suggested summary is built from the saved steps.
-      void queryClient.invalidateQueries({
-        queryKey: suggestedCvSummaryQueryKey(locale),
         refetchType: 'none',
       });
       toast.success(t('save-success'));
