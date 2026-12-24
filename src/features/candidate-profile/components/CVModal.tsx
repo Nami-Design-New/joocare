@@ -27,6 +27,7 @@ type ConfirmDialogProps = {
   handleDownload: () => void;
   handleUploadClick: () => void;
   handleDelete: () => void;
+  isDownloading?: boolean;
   isDeleting?: boolean;
   isUploading?: boolean;
 };
@@ -38,6 +39,7 @@ export default function CVModal({
   fileName,
   handleDownload,
   handleUploadClick,
+  isDownloading = false,
   isDeleting = false,
   isUploading = false,
 }: ConfirmDialogProps) {
@@ -56,6 +58,7 @@ export default function CVModal({
             variant="secondary"
             className="flex items-center gap-1.5 rounded-full px-4"
             onClick={() => handleDownload()}
+            disabled={isDownloading}
           >
             <Image
               src="/assets/icons/pdf-icon.svg"

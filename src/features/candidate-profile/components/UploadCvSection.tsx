@@ -7,6 +7,8 @@ import { File, Eye } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
+import { downloadCv } from '@/features/jobs/services/download-cv-service';
+import { downloadFile } from '@/shared/lib/download-file';
 import { getFileNameFromUrl } from '@/shared/lib/file-name';
 import { resolveStorageUrl } from '@/shared/lib/storage-url';
 import { storeUploadedFile } from '@/shared/services/store-uploaded-file-service';
@@ -38,6 +40,20 @@ function getShortFileName(fileName: string) {
   return extension ? `${shortBase}.${extension}` : shortBase;
 }
 
+function resolveDownloadFileName(rawName: string, fallback: string) {
+  const trimmedName = rawName.trim();
+
+  if (!trimmedName) {
+    return fallback;
+  }
+
+  if (/^https?:\/\//i.test(trimmedName)) {
+    return getFileNameFromUrl(trimmedName) || fallback;
+  }
+
+  return trimmedName;
+}
+
 type UploadCvSectionProps = {
   cvUrl: string | null;
   cvFileName: string | null;
@@ -54,6 +70,7 @@ const UploadCvSection = ({
   const [currentCvUrl, setCurrentCvUrl] = useState<string | null>(cvUrl);
   const [selectedCvFile, setSelectedCvFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [open, setOpen] = useState(false);
@@ -161,16 +178,37 @@ const UploadCvSection = ({
   };
 
   // download file
-  const handleDownload = () => {
-    if (!displayUrl) return;
-    const url = displayUrl;
+  const handleDownload = async () => {
+    if (!displayUrl || isDownloading) return;
 
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName || t('candidatePage.profile.cv-file-name');
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.click();
+    const downloadName = resolveDownloadFileName(
+      fileName,
+      t('candidatePage.profile.cv-file-name'),
+    );
+
+    // Local object URLs are same-origin, so the browser honors `a.download`.
+    if (displayUrl.startsWith('blob:')) {
+      downloadFile(displayUrl, downloadName);
+      return;
+    }
+
+    try {
+      setIsDownloading(true);
+      await downloadCv({
+        url: displayUrl,
+        fileName: downloadName,
+        locale,
+        errorMessage: t('candidatePage.toasts.download-cv-failed'),
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : t('candidatePage.toasts.download-cv-failed');
+      toast.error(message);
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   const handleDelete = async () => {
@@ -249,6 +287,7 @@ const UploadCvSection = ({
             <Button
               variant="secondary"
               onClick={handleDownload}
+              disabled={isDownloading}
               className="flex h-8 flex-1 items-center justify-center gap-1 rounded-full text-[10px] md:text-xs"
             >
               <File className="h-3 w-3" />
@@ -277,6 +316,7 @@ const UploadCvSection = ({
           handleDownload={handleDownload}
           handleUploadClick={handleUploadClick}
           handleDelete={handleDelete}
+          isDownloading={isDownloading}
           isDeleting={isDeleting}
           isUploading={isUploading}
         />
