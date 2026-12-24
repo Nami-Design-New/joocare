@@ -17,6 +17,7 @@ import LookupSelectField from '../fields/LookupSelectField';
 import MultiSelectWithOtherField from '../fields/MultiSelectWithOtherField';
 import InfoSection from '../InfoSection';
 import InfoSubsection from '../InfoSubsection';
+import LookupMultiSelectField from '../fields/LookupMultiSelectField';
 
 const GRID = 'grid grid-cols-1 items-start gap-5 md:grid-cols-2';
 
@@ -31,7 +32,6 @@ export default function QualificationsSection() {
   const clearLicenseDetails = (license: string) => {
     if (license) return;
     setValue('professionalLicenseCountries', [], { shouldDirty: true });
-    setValue('otherLicenseCountry', '', { shouldDirty: true });
     setValue('licenseStatus', '', { shouldDirty: true });
     setValue('verificationStatus', '', { shouldDirty: true });
   };
@@ -66,7 +66,6 @@ export default function QualificationsSection() {
           />
           <MultiSelectWithOtherField
             name="certifications"
-            otherName="otherCertification"
             label={t('fields.certifications')}
             placeholder={t('placeholders.add-certifications')}
             otherPlaceholder={t('placeholders.other-certification')}
@@ -79,14 +78,12 @@ export default function QualificationsSection() {
             useLookup={usePrimaryLicenseLookup}
             onValueChange={clearLicenseDetails}
           />
-          <MultiSelectWithOtherField
+          <LookupMultiSelectField
             name="professionalLicenseCountries"
-            otherName="otherLicenseCountry"
             label={t('fields.license-country')}
             placeholder={licenseDetailPlaceholder(
               t('placeholders.select-country'),
             )}
-            otherPlaceholder={t('placeholders.other-license-country')}
             useLookup={useCountryLookup}
             disabled={!hasLicense}
           />

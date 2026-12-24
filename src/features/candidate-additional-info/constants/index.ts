@@ -29,15 +29,11 @@ export const MOBILITY_ICONS = {
 // Value of the "Other" choice in the multi-selects that accept free text.
 export const OTHER_OPTION = 'other';
 
+// Prefix stored in form state for custom certifications added via the "Other" modal.
+export const CUSTOM_CERTIFICATION_PREFIX = '__custom__:';
+
 // Value of the "Clear selection" option that empties a single select.
 export const CLEAR_OPTION = '__clear__';
-
-// Status dot colors by `/job-search-statuses` value (labels come from the API).
-export const JOB_SEARCH_STATUS_DOTS: Record<string, string> = {
-  open_to_work: 'bg-job-status-open',
-  actively_looking: 'bg-job-status-active',
-  open_to_opportunities: 'bg-job-status-passive',
-};
 
 // Sections tracked by the profile completion checklist (in display order).
 export const COMPLETION_SECTIONS: readonly AdditionalInfoSectionKey[] = [
@@ -55,10 +51,8 @@ export const EMPTY_ADDITIONAL_INFO: AdditionalInfoValues = {
   seniorityLevel: '',
   educationLevel: '',
   certifications: [],
-  otherCertification: '',
   professionalLicense: '',
   professionalLicenseCountries: [],
-  otherLicenseCountry: '',
   licenseStatus: '',
   verificationStatus: '',
   languages: Array.from({ length: LANGUAGE_SLOTS }, () => ({

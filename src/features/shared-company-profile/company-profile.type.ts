@@ -14,7 +14,7 @@ export type CompanyProfile = CompanyBase & {
   linkedin: string;
   instagram: string;
   snapchat: string;
-  bio: string;
+  bio: string | null;
   created_at: string;
   updated_at: string;
   // Sent when the request carries a candidate token (`is_followed`).

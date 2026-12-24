@@ -780,6 +780,10 @@
       "add-responsibility": "إضافة مسؤولية",
       "remove-responsibility": "حذف المسؤولية",
       "verified": "موثّق",
+      "last-active": "آخر نشاط:",
+      "open-to-work": "متاح للعمل",
+      "actively-looking": "أبحث عن عمل بشكل نشط",
+      "open-to-opportunities": "منفتح على الفرص",
       "specialty": "التخصص",
       "subspecialty": "التخصص الدقيق",
       "domain": "المجال",
@@ -1020,8 +1024,7 @@
         "current-salary": "الراتب الحالي",
         "expectedMin": "الحد الأدنى",
         "expectedMax": "الحد الأقصى",
-        "other-certification": "أدخل اسم الشهادة",
-        "other-license-country": "أدخل اسم الدولة"
+        "other-certification": "أدخل اسم الشهادة"
       },
       "mobility": {
         "relocation-title": "الاستعداد للانتقال",
@@ -1044,8 +1047,12 @@
       "options": {
         "lookup-error": "تعذر تحميل الخيارات.",
         "other": "أخرى",
-        "clear-selection": "إلغاء الاختيار",
-        "back-to-list": "العودة إلى القائمة"
+        "clear-selection": "إلغاء الاختيار"
+      },
+      "custom-certification": {
+        "title": "إضافة شهادة",
+        "description": "اكتب اسم الشهادة ثم اضغط Enter لإضافتها.",
+        "add": "إضافة"
       },
       "load-error": "تعذر تحميل معلوماتك الإضافية.",
       "saving": "جارٍ الحفظ..."
@@ -1963,6 +1970,8 @@
         "experience": "الخبرة",
         "specialty": "التخصص",
         "subspecialty": "التخصص الدقيق",
+        "domain": "المجال",
+        "category": "الفئة",
         "age": "العمر",
         "gender": "النوع",
         "religion": "الديانة",

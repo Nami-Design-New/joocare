@@ -11,7 +11,7 @@ import type {
   QualificationViewModel,
 } from '@/features/candidate-credentials/types/qualification.types';
 import type { CandidateProfileViewModel } from '@/features/candidate-profile/types/profile.types';
-import type { CANDIDATE_JOB_SEARCH_STATUSES } from '../constants/candidate-job-search-status';
+import type { JobSearchStatus } from '@/shared/lib/job-search-status';
 
 export type CandidateProfileDetailKey =
   | 'email'
@@ -20,6 +20,8 @@ export type CandidateProfileDetailKey =
   | 'experience'
   | 'specialty'
   | 'subspecialty'
+  | 'domain'
+  | 'category'
   | 'age'
   | 'gender'
   | 'religion'
@@ -38,11 +40,8 @@ export type CandidateCareerPreferences = {
   willingToRelocate: string | null;
 };
 
-export type CandidateJobSearchStatus =
-  (typeof CANDIDATE_JOB_SEARCH_STATUSES)[number]['value'];
-
 export type CandidateProfileSummary = {
-  jobSearchStatus?: CandidateJobSearchStatus;
+  jobSearchStatus?: JobSearchStatus;
   lastActive: string | null;
   details: CandidateProfileDetail[];
   languages: string[];
@@ -94,8 +93,14 @@ export type CandidateProfileApiItem = {
   title: string | null;
   specialty: ProfileLookupApiItem | null;
   subspecialty: ProfileLookupApiItem | null;
+  // Free text saved by the candidate; the API does not return these two yet.
+  specialty_title?: string | null;
+  subspecialty_title?: string | null;
+  domain?: ProfileLookupApiItem | null;
+  category?: ProfileLookupApiItem | null;
   experience: ProfileLookupApiItem | null;
   religion: ProfileLookupApiItem | null;
+  /** Localized relative time, ready to display ("2 days ago"). */
   last_active_at?: string | null;
   has_driving_license?: boolean | null;
   willing_to_relocate?: boolean | null;

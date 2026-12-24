@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Plus } from 'lucide-react';
+import { CheckCheck, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/lib/utils';
@@ -34,7 +34,7 @@ export default function FollowCompanyButton({
       )}
     >
       {isFollowing ? (
-        <Check aria-hidden className="text-primary" />
+        <CheckCheck aria-hidden className="text-primary" />
       ) : (
         <Plus aria-hidden />
       )}

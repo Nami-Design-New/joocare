@@ -780,6 +780,10 @@
       "add-responsibility": "Add responsibility",
       "remove-responsibility": "Remove responsibility",
       "verified": "Verified",
+      "last-active": "Last active:",
+      "open-to-work": "Open to Work",
+      "actively-looking": "Actively Looking",
+      "open-to-opportunities": "Open to Opportunities",
       "specialty": "Specialty",
       "subspecialty": "Subspecialty",
       "domain": "Domain",
@@ -1020,8 +1024,7 @@
         "current-salary": "Current Salary",
         "expectedMin": "Min",
         "expectedMax": "Max",
-        "other-certification": "Enter the certification name",
-        "other-license-country": "Enter the country name"
+        "other-certification": "Enter the certification name"
       },
       "mobility": {
         "relocation-title": "Relocation Preference",
@@ -1044,8 +1047,12 @@
       "options": {
         "lookup-error": "Options could not be loaded.",
         "other": "Other",
-        "clear-selection": "Clear selection",
-        "back-to-list": "Back to the list"
+        "clear-selection": "Clear selection"
+      },
+      "custom-certification": {
+        "title": "Add Certification",
+        "description": "Type the certification name and press Enter to add it.",
+        "add": "Add"
       },
       "load-error": "Your additional information couldn't be loaded.",
       "saving": "Saving..."
@@ -1963,6 +1970,8 @@
         "experience": "Experience",
         "specialty": "Specialty",
         "subspecialty": "Subspecialty",
+        "domain": "Domain",
+        "category": "Category",
         "age": "Age",
         "gender": "Gender",
         "religion": "Religion",

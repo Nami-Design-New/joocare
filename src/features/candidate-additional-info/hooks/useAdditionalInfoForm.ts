@@ -23,7 +23,6 @@ export function useAdditionalInfoForm(savedValues: AdditionalInfoValues) {
       createAdditionalInfoSchema({
         invalidAmount: t('errors.invalid-amount'),
         salaryRange: t('errors.salary-range'),
-        otherRequired: t('errors.other-required'),
       }),
     [t],
   );

@@ -3,8 +3,8 @@
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/shared/components/ui/skeleton';
+import { findJobSearchStatus } from '@/shared/lib/job-search-status';
 import { cn } from '@/shared/lib/utils';
-import { JOB_SEARCH_STATUS_DOTS } from '../../constants';
 import useGetEnumLookup from '../../hooks/useGetEnumLookup';
 import type { AdditionalInfoValues } from '../../types/additional-info.types';
 import LookupError from './LookupError';
@@ -71,7 +71,8 @@ export default function JobSearchStatusField() {
                     aria-hidden
                     className={cn(
                       'size-2 shrink-0 rounded-full',
-                      JOB_SEARCH_STATUS_DOTS[value] ?? 'bg-muted-foreground',
+                      findJobSearchStatus(value)?.backgroundClassName ??
+                        'bg-muted-foreground',
                     )}
                   />
                   {label}

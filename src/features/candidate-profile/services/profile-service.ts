@@ -239,6 +239,7 @@ export async function getCandidateProfile() {
     experience: experienceLabel,
     location: buildLocation(country, city),
     jobTitle,
+    lastActive: user.last_active_at?.trim() || null,
     skills,
     educations,
     experiences,

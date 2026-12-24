@@ -7,6 +7,7 @@ import {
   SelectInputField,
 } from '@/shared/components/SelectInputField';
 import { StoredFilepondUpload } from '@/shared/components/StoredFilepondUpload';
+import { getFileNameFromUrl } from '@/shared/lib/file-name';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import useGetCountries from '@/shared/hooks/useGetCountries';
 import { toCountryOptions } from '@/shared/lib/country-options';
@@ -217,24 +218,12 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
     setShowExistingCv(Boolean(profile.cv));
   }, [profile.image, profile.cv]);
 
-  const currentCvLabel = useMemo(() => {
-    if (!profile.cv) {
-      return null;
-    }
-
-    const fallbackLabel = t('candidateSettingsPage.current-cv');
-
-    try {
-      const pathname = new URL(profile.cv).pathname;
-      return decodeURIComponent(
-        pathname.split('/').filter(Boolean).pop() ?? fallbackLabel,
-      );
-    } catch {
-      return decodeURIComponent(
-        profile.cv.split('/').filter(Boolean).pop() ?? fallbackLabel,
-      );
-    }
-  }, [profile.cv, t]);
+  // CVs uploaded before the API stored the original name only have the URL one.
+  const currentCvLabel = profile.cv
+    ? profile.cvFileName ||
+      getFileNameFromUrl(profile.cv) ||
+      t('candidateSettingsPage.current-cv')
+    : null;
 
   const jobTitleOptions = useMemo(
     () => [
@@ -688,6 +677,7 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
             }}
             existingFileUrl={showExistingCv ? profile.cv : null}
             existingFileLabel={currentCvLabel}
+            existingFileSize={profile.cvFileSize}
             onExistingFileRemove={() => {
               setShowExistingCv(false);
               setUploadedCvPath(null);
