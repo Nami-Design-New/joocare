@@ -42,8 +42,6 @@ export function MultiSelectInputSkills({
   const fieldRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
-  const lastTriggerScrollTopRef = useRef(-1);
-  const wasFetchingNextPageRef = useRef(false);
 
   const effectiveQuery = searchValue ?? query;
 
@@ -102,7 +100,6 @@ export function MultiSelectInputSkills({
       return;
     }
 
-    lastTriggerScrollTopRef.current = -1;
     if (listRef.current) {
       listRef.current.scrollTop = 0;
     }
@@ -114,45 +111,13 @@ export function MultiSelectInputSkills({
     };
   }, [open, effectiveQuery]);
 
-  useEffect(() => {
-    const list = listRef.current;
-
-    if (!open || !list) {
-      wasFetchingNextPageRef.current = false;
-      return;
-    }
-
-    const finishedFetching =
-      wasFetchingNextPageRef.current && !isFetchingNextPage;
-    wasFetchingNextPageRef.current = Boolean(isFetchingNextPage);
-
-    if (!finishedFetching) {
-      return;
-    }
-
-    // After appending a new page, move slightly up so we don't stay pinned at the end.
-    const nextScrollTop = Math.max(0, list.scrollTop - 200);
-    if (nextScrollTop !== list.scrollTop) {
-      list.scrollTop = nextScrollTop;
-    }
-  }, [isFetchingNextPage, open]);
-
   const handleObserver = (node: HTMLLIElement | null) => {
-    if (isFetchingNextPage) return;
-
-    if (observerRef.current) {
-      observerRef.current.disconnect();
-    }
+    observerRef.current?.disconnect();
+    if (!node || isFetchingNextPage) return;
 
     observerRef.current = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting && hasNextPage && !isFetchingNextPage) {
-          const scrollTop = listRef.current?.scrollTop ?? 0;
-          if (scrollTop <= lastTriggerScrollTopRef.current) {
-            return;
-          }
-
-          lastTriggerScrollTopRef.current = scrollTop;
           onReachEnd?.();
         }
       },
@@ -162,7 +127,7 @@ export function MultiSelectInputSkills({
       },
     );
 
-    if (node) observerRef.current.observe(node);
+    observerRef.current.observe(node);
   };
 
   const handleSelect = (skillId: string) => {
