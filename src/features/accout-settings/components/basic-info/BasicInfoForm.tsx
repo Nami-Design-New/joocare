@@ -98,13 +98,15 @@ const BasicInfoForm = () => {
     isFetchingNextPage: domainsIsFetchingNextPage,
   } = useGetDomains();
 
+  const [countrySearch, setCountrySearch] = useState('');
+  const [citySearch, setCitySearch] = useState('');
   const {
     countries,
     isLoading: countriesLoading,
     hasNextPage: countriesHasNextPage,
     fetchNextPage: countriesFetchNextPage,
     isFetchingNextPage: countriesIsFetchingNextPage,
-  } = useGetCountries();
+  } = useGetCountries(countrySearch);
 
   // ── mutation ─────────────────────────────────────────────────────────
   const { mutate: updateBasicInfo, isPending } = useUpdateBasicInfo({ token });
@@ -168,7 +170,7 @@ const BasicInfoForm = () => {
     hasNextPage: citiesHasNextPage,
     fetchNextPage: citiesFetchNextPage,
     isFetchingNextPage: citiesIsFetchingNextPage,
-  } = useGetCitiesByCountryId(selectedCountryId ?? 0);
+  } = useGetCitiesByCountryId(selectedCountryId ?? 0, citySearch);
 
   // Sync form values when session data arrives (async).
   useEffect(() => {
@@ -380,10 +382,11 @@ const BasicInfoForm = () => {
                   {...field}
                   error={errors.country?.message}
                   options={toCountryOptions(countries)}
-                  disabled={countriesLoading}
+                  disabled={countriesLoading && !countrySearch}
                   onReachEnd={() => countriesFetchNextPage()}
                   hasNextPage={!!countriesHasNextPage}
                   isFetchingNextPage={countriesIsFetchingNextPage}
+                  onSearchChange={setCountrySearch}
                   onChange={field.onChange}
                 />
               )}
@@ -402,10 +405,13 @@ const BasicInfoForm = () => {
                     label: city.name,
                     value: String(city.id),
                   }))}
-                  disabled={citiesLoading || !selectedCountryId}
+                  disabled={
+                    (citiesLoading && !citySearch) || !selectedCountryId
+                  }
                   onReachEnd={() => citiesFetchNextPage()}
                   hasNextPage={!!citiesHasNextPage}
                   isFetchingNextPage={citiesIsFetchingNextPage}
+                  onSearchChange={setCitySearch}
                 />
               )}
             />
