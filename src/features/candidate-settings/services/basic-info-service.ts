@@ -21,6 +21,7 @@ export type CandidateSettingsProfile = {
   domainId: string;
   categoryId: string;
   // Saved choices with their labels, for selects whose loaded options miss them.
+  savedJobTitle: CandidateSettingsOption | null;
   domain: CandidateSettingsOption | null;
   category: CandidateSettingsOption | null;
   experienceId: string;
@@ -99,6 +100,7 @@ export function mapCandidateProfileToSettingsProfile(
     subspecialtyTitle: profile.subspecialtyTitle ?? '',
     domainId: profile.domainId ?? '',
     categoryId: profile.categoryId ?? '',
+    savedJobTitle: toSavedOption(profile.jobTitleId, profile.jobTitle),
     domain: toSavedOption(profile.domainId, profile.domainTitle),
     category: toSavedOption(profile.categoryId, profile.categoryTitle),
     experienceId: profile.experienceId ?? '',
