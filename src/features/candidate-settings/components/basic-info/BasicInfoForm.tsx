@@ -58,7 +58,7 @@ type BasicInfoFormProps = {
   profile: CandidateSettingsProfile;
 };
 
-// The country and city lists load page by page, so the saved choice may not be loaded yet.
+// The job title, country and city lists load page by page, so the saved choice may not be loaded yet.
 const toSelectOption = (
   saved: CandidateSettingsOption | null,
 ): Option | undefined =>
@@ -497,6 +497,7 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
                 : undefined)
             }
             options={jobTitleOptions}
+            fallbackSelectedOption={toSelectOption(profile.savedJobTitle)}
             disabled={isJobTitlesLoading}
             onReachEnd={() => fetchMoreJobTitles()}
             hasNextPage={Boolean(hasMoreJobTitles)}
