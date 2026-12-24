@@ -26,6 +26,8 @@ import useGetCountries from '@/shared/hooks/useGetCountries';
 import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import useGetDomains from '@/shared/hooks/useGetDomains';
+import { useDebouncedValue } from '@/features/company-assessments/hooks/useDebouncedValue';
+import { LOCATION_SEARCH_DEBOUNCE_MS } from '../../constants';
 import useGetCompanyProfile from '@/features/company-profile/hooks/useGetCompanyProfile';
 import { TCompanyProfileViewModel } from '@/features/company-profile/types';
 import { UpdateEmailModal } from './UpdateEmailModal';
@@ -100,13 +102,21 @@ const BasicInfoForm = () => {
 
   const [countrySearch, setCountrySearch] = useState('');
   const [citySearch, setCitySearch] = useState('');
+  const debouncedCountrySearch = useDebouncedValue(
+    countrySearch.trim(),
+    LOCATION_SEARCH_DEBOUNCE_MS,
+  );
+  const debouncedCitySearch = useDebouncedValue(
+    citySearch.trim(),
+    LOCATION_SEARCH_DEBOUNCE_MS,
+  );
   const {
     countries,
     isLoading: countriesLoading,
     hasNextPage: countriesHasNextPage,
     fetchNextPage: countriesFetchNextPage,
     isFetchingNextPage: countriesIsFetchingNextPage,
-  } = useGetCountries(countrySearch);
+  } = useGetCountries(debouncedCountrySearch);
 
   // ── mutation ─────────────────────────────────────────────────────────
   const { mutate: updateBasicInfo, isPending } = useUpdateBasicInfo({ token });
@@ -170,7 +180,7 @@ const BasicInfoForm = () => {
     hasNextPage: citiesHasNextPage,
     fetchNextPage: citiesFetchNextPage,
     isFetchingNextPage: citiesIsFetchingNextPage,
-  } = useGetCitiesByCountryId(selectedCountryId ?? 0, citySearch);
+  } = useGetCitiesByCountryId(selectedCountryId ?? 0, debouncedCitySearch);
 
   // Sync form values when session data arrives (async).
   useEffect(() => {
