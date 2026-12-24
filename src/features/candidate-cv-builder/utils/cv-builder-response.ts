@@ -370,6 +370,12 @@ function toSummary(
   };
 }
 
+// The CV id in a CV response (`GET cv`, or a step save that returns the CV).
+export function getCvId(response: unknown) {
+  const id = Number(unwrapCvData(response)?.id);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
 export function mapCvBuilderRemoteData(
   cvResponse: unknown,
   progressResponse: unknown,
@@ -381,6 +387,7 @@ export function mapCvBuilderRemoteData(
 
   if (!cv) {
     return {
+      cvId: null,
       state: 'intro',
       summary: { lastSavedAt: '', completedSteps: 0, totalSteps },
       currentStep: 1,
@@ -392,6 +399,7 @@ export function mapCvBuilderRemoteData(
   const completed = asBoolean(getValue(cv, 'is_completed', 'completed'));
 
   return {
+    cvId: getCvId(cvResponse),
     state: completed ? 'exists' : 'draft',
     summary: {
       ...summary,

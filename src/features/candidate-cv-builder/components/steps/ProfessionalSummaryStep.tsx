@@ -1,23 +1,28 @@
 'use client';
 
-import { RefreshCw } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Controller, useFormContext, useFormState } from 'react-hook-form';
-import { Button } from '@/shared/components/ui/button';
 import { Textarea } from '@/shared/components/ui/textarea';
-import { SUGGESTED_SUMMARIES } from '../../constants/cv-builder-preview-data';
+import { useGetSuggestedCvSummary } from '../../hooks/useGetSuggestedCvSummary';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
 import CvStepCard from '../wizard/CvStepCard';
+import SummarySuggestion from './SummarySuggestion';
 
-// Last step: professional summary with a suggested text (Refresh cycles, Apply copies it).
-export default function ProfessionalSummaryStep() {
+type ProfessionalSummaryStepProps = {
+  /** Server id of the CV the suggestion is written for. */
+  cvId: number | null;
+};
+
+// Last step: professional summary with a suggested text from the API
+// (Refresh asks for a new one, Apply copies it).
+export default function ProfessionalSummaryStep({
+  cvId,
+}: ProfessionalSummaryStepProps) {
   const t = useTranslations('candidatePage.buildCv.summary');
-  const [suggestionIndex, setSuggestionIndex] = useState(0);
   const { setValue } = useFormContext<CvBuilderValues>();
   const { errors } = useFormState<CvBuilderValues>({ name: 'summary.text' });
   const error = errors.summary?.text?.message;
-  const suggestion = SUGGESTED_SUMMARIES[suggestionIndex];
+  const suggestion = useGetSuggestedCvSummary(cvId);
 
   return (
     <CvStepCard title={t('title')} description={t('description')}>
@@ -38,42 +43,18 @@ export default function ProfessionalSummaryStep() {
             )}
           />
           <div className="border-t border-border p-3">
-            <section
-              aria-label={t('suggestion-label')}
-              className="flex flex-col gap-8 rounded-2xl bg-cv-builder-primary/8 p-3"
-            >
-              <p className="text-base leading-5 text-foreground">
-                {suggestion}
-              </p>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="pill"
-                  onClick={() =>
-                    setSuggestionIndex(
-                      (index) => (index + 1) % SUGGESTED_SUMMARIES.length,
-                    )
-                  }
-                  className="h-10 gap-2 border-border bg-card px-5 font-normal text-foreground"
-                >
-                  <RefreshCw aria-hidden className="size-5" />
-                  {t('refresh')}
-                </Button>
-                <Button
-                  type="button"
-                  size="pill"
-                  onClick={() =>
-                    setValue('summary.text', suggestion, {
-                      shouldValidate: true,
-                    })
-                  }
-                  className="h-12.5 w-full bg-cv-builder-primary font-semibold hover:bg-cv-builder-primary/90 sm:w-56"
-                >
-                  {t('apply')}
-                </Button>
-              </div>
-            </section>
+            <SummarySuggestion
+              suggestion={suggestion.data ?? ''}
+              isLoading={suggestion.isFetching}
+              // No CV id: the suggestion can't be requested.
+              isError={cvId === null || suggestion.isError}
+              onRefresh={() => {
+                if (cvId !== null) void suggestion.refetch();
+              }}
+              onApply={(text) =>
+                setValue('summary.text', text, { shouldValidate: true })
+              }
+            />
           </div>
         </div>
         {error && (

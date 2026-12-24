@@ -15,6 +15,8 @@ export type CvBuilderSummary = {
 };
 
 export type CvBuilderRemoteData = {
+  /** Server id of the CV (`null` before step one creates it). */
+  cvId: number | null;
   state: CvBuilderState;
   summary: CvBuilderSummary;
   /** One-based active step returned by `GET /cv/progress`. */

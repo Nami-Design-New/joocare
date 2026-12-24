@@ -11,11 +11,13 @@ import ProfessionalSummaryStep from '../steps/ProfessionalSummaryStep';
 import ResearchStep from '../steps/ResearchStep';
 import SkillsStep from '../steps/SkillsStep';
 
-const STEP_COMPONENTS: Record<CvBuilderStepKey, ComponentType> = {
+const STEP_COMPONENTS: Record<
+  Exclude<CvBuilderStepKey, 'summary'>,
+  ComponentType
+> = {
   personal: PersonalDetailsStep,
   contact: ContactInfoStep,
   jobProfile: JobProfileStep,
-  summary: ProfessionalSummaryStep,
   educations: EducationStep,
   certificates: CertificatesStep,
   experience: WorkExperienceStep,
@@ -24,8 +26,15 @@ const STEP_COMPONENTS: Record<CvBuilderStepKey, ComponentType> = {
   conferences: ConferencesStep,
 };
 
+type CvStepContentProps = {
+  step: CvBuilderStepKey;
+  /** Server id of the CV, for the summary suggestion. */
+  cvId: number | null;
+};
+
 // Renders the fields of the current wizard step.
-export default function CvStepContent({ step }: { step: CvBuilderStepKey }) {
+export default function CvStepContent({ step, cvId }: CvStepContentProps) {
+  if (step === 'summary') return <ProfessionalSummaryStep cvId={cvId} />;
   const Step = STEP_COMPONENTS[step];
   return <Step />;
 }

@@ -191,6 +191,27 @@ export async function completeCvBuilderService({
   return data;
 }
 
+// A new AI-written professional summary for the CV, from its saved steps.
+export async function getSuggestedCvSummaryService({
+  locale,
+  token,
+  cvId,
+}: GetCvBuilderOptions & { cvId: number }): Promise<string> {
+  const { ok, data, message } = await apiFetch<{
+    professional_summary?: unknown;
+  }>(`${getUserApiUrl()}/cv/suggest-summary`, {
+    method: 'POST',
+    locale,
+    token,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cv_id: cvId }),
+  });
+
+  if (!ok) throw new Error(message || undefined);
+  const summary = data?.data?.professional_summary;
+  return typeof summary === 'string' ? summary.trim() : '';
+}
+
 // Clears/deletes the CV draft.
 export async function deleteCvDraftService({
   locale,

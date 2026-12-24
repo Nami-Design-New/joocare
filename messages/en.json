@@ -1204,6 +1204,8 @@
         "label": "Professional Summary",
         "placeholder": "• Marketing manager with 6+ years of experience helping brands grow through smart strategy and creative campaigns.",
         "suggestion-label": "Suggested summary",
+        "suggestion-error": "We couldn't load a suggested summary. Tap Refresh to try again.",
+        "suggestion-empty": "No suggestion yet. Tap Refresh to get one.",
         "refresh": "Refresh",
         "apply": "Apply"
       },

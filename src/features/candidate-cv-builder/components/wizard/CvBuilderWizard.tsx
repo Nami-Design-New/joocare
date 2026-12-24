@@ -108,7 +108,7 @@ function CvBuilderWizardForm({ mode, remoteCv }: CvBuilderWizardFormProps) {
           }}
           className="flex min-w-0 flex-col gap-8 sm:gap-15"
         >
-          <CvStepContent step={step.key} />
+          <CvStepContent step={step.key} cvId={wizard.cvId} />
           <CvBuilderFooter
             wizard={wizard}
             onDeleteDraft={isDraft ? () => setIsDeleteOpen(true) : undefined}

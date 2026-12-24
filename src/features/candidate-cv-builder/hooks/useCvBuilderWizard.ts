@@ -10,6 +10,7 @@ import type {
   CvBuilderValues,
 } from '../types/cv-builder.types';
 import { getEmptyCvValues } from '../utils/cv-builder-defaults';
+import { getCvId } from '../utils/cv-builder-response';
 import { useCvBuilderSchema } from './useCvBuilderSchema';
 import { useSaveCvBuilderStepOne } from './useSaveCvBuilderStepOne';
 import { useSaveCvBuilderStep } from './useSaveCvBuilderStep';
@@ -61,6 +62,9 @@ export function useCvBuilderWizard(
   });
   const hasStepErrors = Boolean(errors[CV_BUILDER_STEPS[stepIndex].key]);
   const [isCvUploaded, setIsCvUploaded] = useState(false);
+  // CV id the summary suggestion needs: from the loaded CV, or (a new CV) from
+  // the step-nine save response.
+  const [cvId, setCvId] = useState(remoteCv?.cvId ?? null);
   // Read right after a save (before the state update renders).
   const completedRef = useRef(initialCompleted);
   // A step was saved since the CV PDF was last stored, so the PDF is outdated.
@@ -111,11 +115,14 @@ export function useCvBuilderWizard(
         });
         savedPhoto.current = personal.photo;
       } else {
-        await saveStep.mutateAsync({
+        const response = await saveStep.mutateAsync({
           step: stepIndex + 1,
           values: form.getValues(),
           saved,
         });
+        if (step.key === 'conferences') {
+          setCvId((currentId) => getCvId(response) ?? currentId);
+        }
       }
     } catch {
       return false;
@@ -161,6 +168,7 @@ export function useCvBuilderWizard(
   return {
     form,
     mode,
+    cvId,
     stepIndex,
     isFirstStep: stepIndex === 0,
     isLastStep: stepIndex === LAST_STEP,
