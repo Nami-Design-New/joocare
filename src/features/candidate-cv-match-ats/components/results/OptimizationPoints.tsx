@@ -7,7 +7,7 @@ type OptimizationPointsProps = {
   points: string[];
 };
 
-// Numbered improvement tips and the "Create CV" link to the CV Builder.
+// Improvement tips (the API already numbers them) and the "Create CV" link to the CV Builder.
 export default function OptimizationPoints({
   points,
 }: OptimizationPointsProps) {
@@ -20,15 +20,12 @@ export default function OptimizationPoints({
           {t('optimization-points')}
         </h2>
         <ol className="flex flex-col gap-5 px-1">
-          {points.map((point, index) => (
+          {points.map((point) => (
             <li
               key={point}
-              className="flex gap-0.5 text-base leading-5 font-semibold text-foreground"
+              className="text-base leading-5 font-semibold text-foreground"
             >
-              <span className="shrink-0">{index + 1}-</span>
-              <p>
-                <bdi>{point}</bdi>
-              </p>
+              <bdi>{point}</bdi>
             </li>
           ))}
         </ol>
