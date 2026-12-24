@@ -36,13 +36,13 @@ export const CV_BUILDER_STEPS: readonly CvBuilderStep[] = [
   { key: 'personal', label: 'personal', endpoint: 'step-one' },
   { key: 'contact', label: 'contact', endpoint: 'step-two' },
   { key: 'jobProfile', label: 'job-profile', endpoint: 'step-three' },
-  { key: 'summary', label: 'summary', endpoint: 'step-four' },
-  { key: 'educations', label: 'education', endpoint: 'step-five' },
-  { key: 'certificates', label: 'certificates', endpoint: null },
-  { key: 'experience', label: 'experience', endpoint: null },
-  { key: 'skills', label: 'skills', endpoint: null },
-  { key: 'research', label: 'research', endpoint: null },
-  { key: 'conferences', label: 'conferences', endpoint: null },
+  { key: 'educations', label: 'education', endpoint: 'step-four' },
+  { key: 'certificates', label: 'certificates', endpoint: 'step-five' },
+  { key: 'experience', label: 'experience', endpoint: 'step-six' },
+  { key: 'skills', label: 'skills', endpoint: 'step-seven' },
+  { key: 'research', label: 'research', endpoint: 'step-eight' },
+  { key: 'conferences', label: 'conferences', endpoint: 'step-nine' },
+  { key: 'summary', label: 'summary', endpoint: 'step-ten' },
 ];
 
 export const CV_BUILDER_HERO_IMAGE = '/assets/build-cv/hero.png';

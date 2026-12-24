@@ -101,8 +101,6 @@ export function buildCvStepPayload(
         is_available_now: values.jobProfile.availableNow,
       };
     case 4:
-      return { professional_summary: text(values.summary.text) };
-    case 5:
       return {
         education: values.educations
           .filter((item) => text(item.degree) || text(item.university))
@@ -117,7 +115,7 @@ export function buildCvStepPayload(
             ...(date(item.endDate) ? { end_date: date(item.endDate) } : {}),
           })),
       };
-    case 6:
+    case 5:
       return {
         certificates: values.certificates
           .filter((item) => text(item.name))
@@ -132,7 +130,7 @@ export function buildCvStepPayload(
             ...(date(item.endDate) ? { end_date: date(item.endDate) } : {}),
           })),
       };
-    case 7:
+    case 6:
       return values.experience.freshGraduate
         ? { is_fresher: true, fresher_bio: text(values.experience.profile) }
         : {
@@ -171,7 +169,7 @@ export function buildCvStepPayload(
                   .map((entry) => ({ responsibility: text(entry.value) })),
               })),
           };
-    case 8:
+    case 7:
       return {
         skills: values.skills
           .filter((skill) => text(skill.label))
@@ -185,7 +183,7 @@ export function buildCvStepPayload(
               : { skill_title: text(skill.label) };
           }),
       };
-    case 9:
+    case 8:
       return values.research.enabled
         ? {
             has_researches: true,
@@ -199,7 +197,7 @@ export function buildCvStepPayload(
               })),
           }
         : { has_researches: false };
-    case 10:
+    case 9:
       return values.conferences.enabled
         ? {
             has_conferences: true,
@@ -212,6 +210,8 @@ export function buildCvStepPayload(
               })),
           }
         : { has_conferences: false };
+    case 10:
+      return { professional_summary: text(values.summary.text) };
     default:
       throw new CvStepPayloadError();
   }

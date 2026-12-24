@@ -10,7 +10,7 @@ import { SUGGESTED_SUMMARIES } from '../../constants/cv-builder-preview-data';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
 import CvStepCard from '../wizard/CvStepCard';
 
-// Step 4: professional summary with a suggested text (Refresh cycles, Apply copies it).
+// Last step: professional summary with a suggested text (Refresh cycles, Apply copies it).
 export default function ProfessionalSummaryStep() {
   const t = useTranslations('candidatePage.buildCv.summary');
   const [suggestionIndex, setSuggestionIndex] = useState(0);
