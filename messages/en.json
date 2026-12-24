@@ -858,6 +858,7 @@
         "low": "Not Aligned"
       },
       "apply": "Apply",
+      "applied": "Applied",
       "view-job": "View Job",
       "no-matches-title": "No high-match jobs yet",
       "no-matches-description": "Turn off \"Show only high-match jobs\" or update your preferences to see more jobs.",
