@@ -3,10 +3,11 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Controller } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import { FieldError } from '@/shared/components/ui/field';
 import { Input } from '@/shared/components/ui/input';
 import { CV_BUILDER_ICONS, SKILLS_VISIBLE_COUNT } from '../../constants';
+import { OTHER_JOB_TITLE } from '../../constants/cv-builder-options';
 import { useGetSuggestedCvSkills } from '../../hooks/useGetSuggestedCvSkills';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
 import CvAddButton from '../wizard/CvAddButton';
@@ -17,7 +18,12 @@ export default function SkillsStep() {
   const t = useTranslations('candidatePage.buildCv.skills');
   const [showAll, setShowAll] = useState(false);
   const [customSkill, setCustomSkill] = useState('');
-  const suggestions = useGetSuggestedCvSkills();
+  // Skills are suggested for listed job titles only, not for a typed ("Other") one.
+  const jobTitle = useWatch<CvBuilderValues, 'jobProfile.jobTitle'>({
+    name: 'jobProfile.jobTitle',
+  });
+  const hasOtherJobTitle = jobTitle === OTHER_JOB_TITLE;
+  const suggestions = useGetSuggestedCvSkills(!hasOtherJobTitle);
   const skillOptions = suggestions.data ?? [];
 
   return (
@@ -57,61 +63,63 @@ export default function SkillsStep() {
 
           return (
             <>
-              <section className="rounded-xl bg-muted p-3">
-                <div className="flex flex-col items-start gap-4 rounded-2xl bg-cv-builder-primary/2 p-4">
-                  <h3 className="text-base leading-5 text-foreground">
-                    {t('recommended')}
-                  </h3>
-                  <ul className="flex flex-wrap gap-3">
-                    {suggestions.isLoading && (
-                      <li className="text-sm text-muted-foreground">
-                        {t('suggestions-loading')}
-                      </li>
-                    )}
-                    {suggestions.isError && (
-                      <li className="flex items-center gap-3 text-sm text-destructive">
-                        {t('suggestions-error')}
-                        <button
-                          type="button"
-                          onClick={() => void suggestions.refetch()}
-                          className="font-semibold underline"
-                        >
-                          {t('retry')}
-                        </button>
-                      </li>
-                    )}
-                    {suggestions.isSuccess && recommended.length === 0 && (
-                      <li className="text-sm text-muted-foreground">
-                        {t('suggestions-empty')}
-                      </li>
-                    )}
-                    {visible.map((skill) => (
-                      <li key={skill.id}>
-                        <button
-                          type="button"
-                          onClick={() => addSkill(skill)}
-                          aria-label={t('add-skill', { skill: skill.label })}
-                          className="h-9 rounded-2xl border border-border px-4 text-base text-foreground transition-colors hover:border-cv-builder-primary hover:text-cv-builder-primary"
-                        >
-                          {skill.label}
-                        </button>
-                      </li>
-                    ))}
-                    {recommended.length > SKILLS_VISIBLE_COUNT && (
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => setShowAll((value) => !value)}
-                          aria-expanded={showAll}
-                          className="h-9 rounded-2xl border border-cv-builder-primary bg-cv-builder-primary px-4 text-base text-primary-foreground"
-                        >
-                          {t(showAll ? 'show-less' : 'show-more')}
-                        </button>
-                      </li>
-                    )}
-                  </ul>
-                </div>
-              </section>
+              {!hasOtherJobTitle && (
+                <section className="rounded-xl bg-muted p-3">
+                  <div className="flex flex-col items-start gap-4 rounded-2xl bg-cv-builder-primary/2 p-4">
+                    <h3 className="text-base leading-5 text-foreground">
+                      {t('recommended')}
+                    </h3>
+                    <ul className="flex flex-wrap gap-3">
+                      {suggestions.isLoading && (
+                        <li className="text-sm text-muted-foreground">
+                          {t('suggestions-loading')}
+                        </li>
+                      )}
+                      {suggestions.isError && (
+                        <li className="flex items-center gap-3 text-sm text-destructive">
+                          {t('suggestions-error')}
+                          <button
+                            type="button"
+                            onClick={() => void suggestions.refetch()}
+                            className="font-semibold underline"
+                          >
+                            {t('retry')}
+                          </button>
+                        </li>
+                      )}
+                      {suggestions.isSuccess && recommended.length === 0 && (
+                        <li className="text-sm text-muted-foreground">
+                          {t('suggestions-empty')}
+                        </li>
+                      )}
+                      {visible.map((skill) => (
+                        <li key={skill.id}>
+                          <button
+                            type="button"
+                            onClick={() => addSkill(skill)}
+                            aria-label={t('add-skill', { skill: skill.label })}
+                            className="h-9 rounded-2xl border border-border px-4 text-base text-foreground transition-colors hover:border-cv-builder-primary hover:text-cv-builder-primary"
+                          >
+                            {skill.label}
+                          </button>
+                        </li>
+                      ))}
+                      {recommended.length > SKILLS_VISIBLE_COUNT && (
+                        <li>
+                          <button
+                            type="button"
+                            onClick={() => setShowAll((value) => !value)}
+                            aria-expanded={showAll}
+                            className="h-9 rounded-2xl border border-cv-builder-primary bg-cv-builder-primary px-4 text-base text-primary-foreground"
+                          >
+                            {t(showAll ? 'show-less' : 'show-more')}
+                          </button>
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                </section>
+              )}
 
               <section className="flex flex-col gap-3 rounded-xl bg-cv-builder-skill-surface p-4">
                 <h3 className="flex items-center gap-2 text-[15px] font-semibold text-cv-builder-skill-text">
