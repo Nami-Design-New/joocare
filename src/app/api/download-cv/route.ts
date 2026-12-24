@@ -10,6 +10,7 @@ function getAllowedHosts() {
     process.env.NEXT_PUBLIC_BASE_COMPANY_URL,
     'admin.joocare.com',
     'joocare.com',
+    'joocare.nami-tec.com',
   ].filter(Boolean) as string[];
 
   return new Set(

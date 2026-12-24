@@ -810,6 +810,7 @@
       "experience-delete-failed": "Failed to delete experience.",
       "invalid-cv-file": "Invalid CV file.",
       "upload-cv-failed": "Failed to upload CV.",
+      "download-cv-failed": "Failed to download CV.",
       "delete-cv-failed": "Failed to delete CV.",
       "qualification-deleted": "Qualification deleted successfully.",
       "qualification-delete-failed": "Failed to delete qualification.",

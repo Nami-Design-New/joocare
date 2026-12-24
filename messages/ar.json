@@ -810,6 +810,7 @@
       "experience-delete-failed": "فشل حذف الخبرة.",
       "invalid-cv-file": "ملف السيرة الذاتية غير صالح.",
       "upload-cv-failed": "فشل رفع السيرة الذاتية.",
+      "download-cv-failed": "فشل تحميل السيرة الذاتية.",
       "delete-cv-failed": "فشل حذف السيرة الذاتية.",
       "qualification-deleted": "تم حذف المؤهل بنجاح.",
       "qualification-delete-failed": "فشل حذف المؤهل.",
