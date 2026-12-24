@@ -30,7 +30,8 @@ type MultiSelectChipsFieldProps<T extends FieldValues> = {
   isFetchingNextPage?: boolean;
   chipVariant?: ComponentProps<typeof RemovableChips>['variant'];
   chipClassName?: string;
-  withInitial?: boolean;
+  /** Show each option's image, or its first letter, in the list and the chips. */
+  withAvatar?: boolean;
   hint?: string;
   onChange?: (values: string[]) => void;
 };
@@ -53,17 +54,30 @@ export default function MultiSelectChipsField<T extends FieldValues>({
   isFetchingNextPage,
   chipVariant,
   chipClassName,
-  withInitial,
+  withAvatar,
   hint,
   onChange,
 }: MultiSelectChipsFieldProps<T>) {
   const t = useTranslations('common');
-  // Keep labels of selected values, even when a search hides them from `options`.
-  const [labels, setLabels] = useState(() => new Map<string, string>());
-  if (options.some((option) => labels.get(option.value) !== option.label)) {
-    setLabels((current) => {
+  // Keep selected options, even when a search hides them from `options`.
+  const [knownOptions, setKnownOptions] = useState(
+    () => new Map<string, Option>(),
+  );
+  const hasNewOption = options.some((option) => {
+    const known = knownOptions.get(option.value);
+    return (
+      known?.label !== option.label || Boolean(option.image && !known.image)
+    );
+  });
+  if (hasNewOption) {
+    setKnownOptions((current) => {
       const next = new Map(current);
-      options.forEach((option) => next.set(option.value, option.label));
+      options.forEach((option) =>
+        next.set(option.value, {
+          ...option,
+          image: option.image ?? next.get(option.value)?.image,
+        }),
+      );
       return next;
     });
   }
@@ -99,15 +113,15 @@ export default function MultiSelectChipsField<T extends FieldValues>({
               isFetchingNextPage={isFetchingNextPage}
               portalContainer={portalContainer}
               className={className}
+              withAvatar={withAvatar}
             />
             <RemovableChips
               variant={chipVariant}
               chipClassName={chipClassName}
-              withInitial={withInitial}
-              items={values.map((value) => ({
-                value,
-                label: labels.get(value) ?? value,
-              }))}
+              withAvatar={withAvatar}
+              items={values.map(
+                (value) => knownOptions.get(value) ?? { value, label: value },
+              )}
               onRemove={(value) =>
                 handleChange(values.filter((item) => item !== value))
               }

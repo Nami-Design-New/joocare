@@ -1,6 +1,6 @@
 import { getUserApiUrl } from '@/shared/lib/api-endpoints';
-import { apiFetch } from '@/shared/lib/fetch-manager';
-import type { LookupOptionSource } from '@/features/candidate-profile/types/profile.types';
+import { apiFetch, type ApiFetchResponse } from '@/shared/lib/fetch-manager';
+import type { CompanyLookup } from '../types/ai-job-match.types';
 
 type RequestOptions = {
   locale: string;
@@ -9,15 +9,13 @@ type RequestOptions = {
   search: string;
 };
 
-type CompaniesPage = {
-  data?: LookupOptionSource[];
+// The API puts the pagination beside `data`, not inside it.
+type CompaniesResponse = ApiFetchResponse<CompanyLookup[]> & {
   next_page_url?: string | null;
 };
 
-type CompaniesPayload = LookupOptionSource[] | CompaniesPage;
-
 export type CompanyLookupPage = {
-  companies: LookupOptionSource[];
+  companies: CompanyLookup[];
   nextPage: number | undefined;
 };
 
@@ -44,22 +42,18 @@ export async function getCompanyLookupService({
     params.set('search', search.trim());
   }
 
-  const result = await apiFetch<CompaniesPayload>(
+  const result = await apiFetch<CompanyLookup[]>(
     `${getUserApiUrl()}/companies?${params.toString()}`,
     { locale, token, cache: 'no-store' },
   );
-  const payload = result.data?.data;
+  const response: CompaniesResponse | null = result.data;
 
-  if (!result.ok || !payload) {
+  if (!result.ok || !response?.data) {
     throw new Error(result.message ?? '');
   }
 
-  if (Array.isArray(payload)) {
-    return { companies: payload, nextPage: undefined };
-  }
-
   return {
-    companies: payload.data ?? [],
-    nextPage: getNextPage(payload.next_page_url),
+    companies: response.data,
+    nextPage: getNextPage(response.next_page_url),
   };
 }

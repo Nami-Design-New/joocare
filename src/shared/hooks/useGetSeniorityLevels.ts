@@ -1,8 +1,14 @@
 import { useInfiniteLookup } from './useInfiniteLookup';
 
+type SeniorityLevelsOptions = {
+  /** Load every level when no role category is given, instead of none. */
+  allWhenNoCategory?: boolean;
+};
+
 export default function useGetSeniorityLevels(
   search = '',
   roleCategoryIds: number[] = [],
+  { allWhenNoCategory = false }: SeniorityLevelsOptions = {},
 ) {
   const normalizedRoleCategoryIds = roleCategoryIds.filter((id) => id > 0);
 
@@ -14,7 +20,7 @@ export default function useGetSeniorityLevels(
     extraParams: {
       'role_category_ids[]': normalizedRoleCategoryIds,
     },
-    enabled: normalizedRoleCategoryIds.length > 0,
+    enabled: allWhenNoCategory || normalizedRoleCategoryIds.length > 0,
   });
 
   return {

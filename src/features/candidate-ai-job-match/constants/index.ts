@@ -14,11 +14,10 @@ export const MATCH_LEVELS: readonly MatchLevelRange[] = [
 
 export const HIGH_MATCH_THRESHOLD = 80;
 export const AI_JOB_MATCH_PAGE_SIZE = 10;
-export const JOB_FUNCTION_BOTH = 'both';
 
 export const EMPTY_JOB_PREFERENCES: JobPreferences = {
   domainIds: [],
-  jobFunction: '',
+  jobFunctionIds: [],
   jobTitleIds: [],
   jobTitleOptions: [],
   companyIds: [],
@@ -26,5 +25,6 @@ export const EMPTY_JOB_PREFERENCES: JobPreferences = {
   countryId: '',
   countryOption: null,
   seniorityLevelIds: [],
+  seniorityLevelOptions: [],
   highMatchOnly: false,
 };

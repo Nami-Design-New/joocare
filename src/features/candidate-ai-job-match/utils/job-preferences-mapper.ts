@@ -1,3 +1,4 @@
+import { resolveStorageUrl } from '@/shared/lib/storage-url';
 import type {
   ApiJobPreferences,
   ApiPreferenceLookup,
@@ -16,13 +17,24 @@ const toStringIds = (
 const toBoolean = (value: ApiJobPreferences['is_only_high']) =>
   value === true || value === 1 || value === '1';
 
+// "5,6" → ['5', '6']. Skips the old "both" value: no ids already means any job function.
+const toJobFunctionIds = (value: ApiJobPreferences['job_function']) =>
+  String(value ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter((id) => Number(id) > 0);
+
 function toPreferenceOption(
   value: ApiPreferenceLookup | null | undefined,
 ): JobPreferenceOption | null {
   const label = value?.title ?? value?.name;
   if (!value || !label) return null;
 
-  return { value: String(value.id), label };
+  return {
+    value: String(value.id),
+    label,
+    image: resolveStorageUrl(value.image) ?? undefined,
+  };
 }
 
 function toPreferenceOptions(
@@ -50,7 +62,7 @@ export function toJobPreferences(api: ApiJobPreferences): JobPreferences {
     domainIds: api.domain_ids
       ? toStringIds(api.domain_ids)
       : domainOptions.map((option) => option.value),
-    jobFunction: api.job_function ?? '',
+    jobFunctionIds: toJobFunctionIds(api.job_function),
     jobTitleIds: api.job_title_ids
       ? toStringIds(api.job_title_ids)
       : jobTitleOptions.map((option) => option.value),
@@ -68,13 +80,29 @@ export function toJobPreferences(api: ApiJobPreferences): JobPreferences {
     seniorityLevelIds: api.seniority_level_ids
       ? toStringIds(api.seniority_level_ids)
       : seniorityLevelOptions.map((option) => option.value),
+    seniorityLevelOptions,
     highMatchOnly: toBoolean(api.is_only_high),
   };
 }
 
+// Whether the candidate saved the AI Job Match preferences form. Additional info
+// writes its domains, job titles and job search status to the same API record, so
+// those fields don't count: only the ones this form alone saves do.
+export function hasSavedPreferences(preferences: JobPreferences) {
+  return (
+    preferences.highMatchOnly ||
+    Boolean(preferences.countryId) ||
+    [
+      preferences.jobFunctionIds,
+      preferences.companyIds,
+      preferences.seniorityLevelIds,
+    ].some((ids) => ids.length > 0)
+  );
+}
+
 export function toApiJobPreferences(preferences: JobPreferences) {
   return {
-    job_function: preferences.jobFunction || null,
+    job_function: preferences.jobFunctionIds.join(',') || null,
     country_id: preferences.countryId ? Number(preferences.countryId) : null,
     is_only_high: Number(preferences.highMatchOnly),
     domain_ids: preferences.domainIds.map(Number),

@@ -6,7 +6,7 @@ import type { TJobPreferencesSchema } from '../../validation/job-preferences-sch
 import MultiSelectChipsField from '@/shared/components/MultiSelectChipsField';
 import type { Option } from '@/shared/components/SelectInputField';
 import { useTranslations } from 'next-intl';
-import { toLookupOptions } from '@/features/candidate-profile/utils/lookup-options';
+import { toCompanyOptions } from '../../utils/company-options';
 import useGetCompanies from '../../hooks/useGetCompanies';
 
 type PreferredCompaniesFieldProps = {
@@ -30,12 +30,12 @@ export default function PreferredCompaniesField({
     fetchNextPage,
   } = useGetCompanies(search);
   const options = useMemo(() => {
-    const companyOptions = toLookupOptions(companies);
-    const savedValues = new Set(savedOptions.map((option) => option.value));
+    const companyOptions = toCompanyOptions(companies);
+    const loadedValues = new Set(companyOptions.map((option) => option.value));
 
     return [
-      ...savedOptions,
-      ...companyOptions.filter((option) => !savedValues.has(option.value)),
+      ...companyOptions,
+      ...savedOptions.filter((option) => !loadedValues.has(option.value)),
     ];
   }, [companies, savedOptions]);
 
@@ -48,7 +48,7 @@ export default function PreferredCompaniesField({
       options={options}
       portalContainer={portalContainer}
       disabled={isLoading}
-      withInitial
+      withAvatar
       searchPlaceholder={t('search')}
       onSearchChange={setSearch}
       onReachEnd={() => void fetchNextPage()}

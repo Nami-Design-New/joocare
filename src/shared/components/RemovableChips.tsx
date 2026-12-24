@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { cn } from '../lib/utils';
+import OptionAvatar from './OptionAvatar';
 import type { Option } from './SelectInputField';
 
 const chipVariants = cva('flex items-center rounded-full', {
@@ -23,8 +24,8 @@ const chipVariants = cva('flex items-center rounded-full', {
 type RemovableChipsProps = VariantProps<typeof chipVariants> & {
   items: Option[];
   onRemove: (value: string) => void;
-  /** Show the first letter of each item in a small circle (used for companies). */
-  withInitial?: boolean;
+  /** Show each item's image, or its first letter, in a small circle (used for companies). */
+  withAvatar?: boolean;
   className?: string;
   chipClassName?: string;
 };
@@ -34,7 +35,7 @@ export default function RemovableChips({
   items,
   onRemove,
   variant = 'soft',
-  withInitial = false,
+  withAvatar = false,
   className,
   chipClassName,
 }: RemovableChipsProps) {
@@ -48,14 +49,7 @@ export default function RemovableChips({
           key={item.value}
           className={cn(chipVariants({ variant }), chipClassName)}
         >
-          {withInitial && (
-            <span
-              aria-hidden
-              className="flex size-6 items-center justify-center rounded-full bg-card text-xs"
-            >
-              {item.label.charAt(0)}
-            </span>
-          )}
+          {withAvatar && <OptionAvatar option={item} className="bg-card" />}
           <bdi>{item.label}</bdi>
           <button
             type="button"

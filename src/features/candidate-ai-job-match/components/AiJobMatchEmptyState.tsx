@@ -33,9 +33,10 @@ export default function AiJobMatchEmptyState({
       <AiJobMatchHeader
         title={t('title')}
         subtitle={t('subtitle')}
+        titleClassName="text-muted-foreground md:text-[28px]"
         icon={<BriefcaseBusiness aria-hidden className="size-6" />}
         action={
-          <Button size="pill" className="h-12" onClick={onSetPreferences}>
+          <Button size="pill" className="h-13 gap-2" onClick={onSetPreferences}>
             <Settings aria-hidden className="size-5" />
             {t('set-your-preferences')}
           </Button>
@@ -50,11 +51,17 @@ export default function AiJobMatchEmptyState({
           alt=""
           className="size-28"
         />
-        <h3 className="text-xl font-semibold text-secondary">{t('heading')}</h3>
-        <p className="leading-relaxed text-muted-foreground">
+        <h3 className="text-[21px] font-semibold text-foreground">
+          {t('heading')}
+        </h3>
+        <p className="text-[15px] leading-relaxed text-muted-foreground">
           {t('description')}
         </p>
-        <Button size="pill" className="mt-4 h-12" onClick={onSetPreferences}>
+        <Button
+          size="pill"
+          className="mt-8 h-13 gap-2"
+          onClick={onSetPreferences}
+        >
           {t('set-preferences')}
           <ChevronRight aria-hidden className="size-5 rtl:rotate-180" />
         </Button>
@@ -66,7 +73,7 @@ export default function AiJobMatchEmptyState({
             key={key}
             className="flex gap-3 border-border xl:border-e xl:px-4 xl:first:ps-0 xl:last:border-e-0 xl:last:pe-0"
           >
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <span className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <Icon aria-hidden className="size-5" />
             </span>
             <div>

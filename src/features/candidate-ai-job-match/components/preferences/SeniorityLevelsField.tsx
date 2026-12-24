@@ -3,34 +3,32 @@
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
-import useGetRoleCategories from '@/shared/hooks/useGetRoleCategories';
 import useGetSeniorityLevels from '@/shared/hooks/useGetSeniorityLevels';
 import { toLookupOptions } from '@/features/candidate-profile/utils/lookup-options';
-import { JOB_FUNCTION_BOTH } from '../../constants';
 import type { TJobPreferencesSchema } from '../../validation/job-preferences-schema';
 import MultiSelectChipsField from '@/shared/components/MultiSelectChipsField';
+import type { Option } from '@/shared/components/SelectInputField';
 
 type SeniorityLevelsFieldProps = {
   control: Control<TJobPreferencesSchema>;
-  jobFunction: string;
+  jobFunctionIds: string[];
   portalContainer: HTMLElement | null;
+  savedOptions: Option[];
 };
 
-// Seniority levels belong to role categories, so they load once a job function is chosen.
+// Seniority levels belong to role categories, so the chosen job functions narrow
+// the list. With none chosen, every level is available.
 export default function SeniorityLevelsField({
   control,
-  jobFunction,
+  jobFunctionIds,
   portalContainer,
+  savedOptions,
 }: SeniorityLevelsFieldProps) {
   const t = useTranslations('candidatePage.aiJobMatch.preferences');
   const [search, setSearch] = useState('');
-  const { roleCategories } = useGetRoleCategories();
   const roleCategoryIds = useMemo(
-    () =>
-      jobFunction === JOB_FUNCTION_BOTH
-        ? roleCategories.map((category: { id: number }) => category.id)
-        : [Number(jobFunction)].filter(Boolean),
-    [jobFunction, roleCategories],
+    () => jobFunctionIds.map(Number),
+    [jobFunctionIds],
   );
   const {
     seniorityLevels,
@@ -38,27 +36,27 @@ export default function SeniorityLevelsField({
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-  } = useGetSeniorityLevels(search, roleCategoryIds);
-  const options = useMemo(
-    () => toLookupOptions(seniorityLevels),
-    [seniorityLevels],
-  );
-  const needsJobFunction = roleCategoryIds.length === 0;
+  } = useGetSeniorityLevels(search, roleCategoryIds, {
+    allWhenNoCategory: true,
+  });
+  const options = useMemo(() => {
+    const levelOptions = toLookupOptions(seniorityLevels);
+    const loadedValues = new Set(levelOptions.map((option) => option.value));
+
+    return [
+      ...levelOptions,
+      ...savedOptions.filter((option) => !loadedValues.has(option.value)),
+    ];
+  }, [seniorityLevels, savedOptions]);
 
   return (
     <MultiSelectChipsField
       control={control}
       name="seniorityLevelIds"
       label={t('seniority-level')}
-      placeholder={
-        needsJobFunction
-          ? t('choose-job-function-first')
-          : isLoading
-            ? t('loading')
-            : t('seniority-placeholder')
-      }
+      placeholder={isLoading ? t('loading') : t('seniority-placeholder')}
       options={options}
-      disabled={needsJobFunction || isLoading}
+      disabled={isLoading}
       portalContainer={portalContainer}
       searchPlaceholder={t('search')}
       onSearchChange={setSearch}

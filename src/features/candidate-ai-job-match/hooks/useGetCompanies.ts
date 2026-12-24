@@ -1,6 +1,6 @@
 'use client';
 
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { useLocale } from 'next-intl';
 import { getCompanyLookupService } from '../services/company-lookup-service';
@@ -21,11 +21,14 @@ export default function useGetCompanies(search = '') {
         search,
       }),
     getNextPageParam: (lastPage) => lastPage.nextPage,
+    // Keep the list open and usable while a new search loads.
+    placeholderData: keepPreviousData,
     enabled: status === 'authenticated' && Boolean(token),
   });
 
   return {
     ...query,
+    hasNextPage: query.hasNextPage && !query.isPlaceholderData,
     companies: query.data?.pages.flatMap((page) => page.companies) ?? [],
   };
 }

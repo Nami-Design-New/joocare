@@ -5,6 +5,7 @@ import type {
   JobPreferences,
   JobPreferencesMode,
 } from '../types/ai-job-match.types';
+import { hasSavedPreferences } from '../utils/job-preferences-mapper';
 import useGetJobPreferences from './useGetJobPreferences';
 import useGetRecommendedJobs from './useGetRecommendedJobs';
 import useSaveJobPreferences from './useSaveJobPreferences';
@@ -15,8 +16,10 @@ export function useAiJobMatch() {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [page, setPage] = useState(1);
   const preferences = preferencesQuery.data ?? null;
-  const recommendedJobsQuery = useGetRecommendedJobs(page, Boolean(preferences));
-  const mode: JobPreferencesMode = preferences ? 'edit' : 'add';
+  const hasPreferences =
+    preferences !== null && hasSavedPreferences(preferences);
+  const recommendedJobsQuery = useGetRecommendedJobs(page, hasPreferences);
+  const mode: JobPreferencesMode = hasPreferences ? 'edit' : 'add';
 
   function savePreferences(values: JobPreferences) {
     savePreferencesMutation.mutate(values, {
@@ -33,7 +36,7 @@ export function useAiJobMatch() {
     isError: preferencesQuery.isError,
     retry: () => void preferencesQuery.refetch(),
     isSaving: savePreferencesMutation.isPending,
-    hasPreferences: Boolean(preferences),
+    hasPreferences,
     mode,
     matches: recommendedJobsQuery.data?.jobs ?? [],
     totalMatches: recommendedJobsQuery.data?.total ?? 0,

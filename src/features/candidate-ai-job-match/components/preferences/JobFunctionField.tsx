@@ -6,7 +6,6 @@ import { type Control, Controller } from 'react-hook-form';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import useGetRoleCategories from '@/shared/hooks/useGetRoleCategories';
 import { toLookupOptions } from '@/features/candidate-profile/utils/lookup-options';
-import { JOB_FUNCTION_BOTH } from '../../constants';
 import type { TJobPreferencesSchema } from '../../validation/job-preferences-schema';
 import ChoiceCard from './ChoiceCard';
 import PreferenceFieldset from './PreferenceFieldset';
@@ -15,16 +14,13 @@ type JobFunctionFieldProps = {
   control: Control<TJobPreferencesSchema>;
 };
 
-// Job function = the role categories (Clinical / Non-Clinical), plus "Both".
+// Job function = the role categories. Leaving it empty means any job function.
 export default function JobFunctionField({ control }: JobFunctionFieldProps) {
   const t = useTranslations('candidatePage.aiJobMatch.preferences');
   const { roleCategories, isLoading } = useGetRoleCategories();
   const options = useMemo(
-    () => [
-      ...toLookupOptions(roleCategories),
-      { value: JOB_FUNCTION_BOTH, label: t('both') },
-    ],
-    [roleCategories, t],
+    () => toLookupOptions(roleCategories),
+    [roleCategories],
   );
 
   return (
@@ -33,23 +29,24 @@ export default function JobFunctionField({ control }: JobFunctionFieldProps) {
         <Skeleton className="h-12 w-full rounded-xl" />
       ) : (
         <Controller
-          name="jobFunction"
+          name="jobFunctionIds"
           control={control}
           render={({ field }) => (
-            <div
-              role="radiogroup"
-              className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
-            >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {options.map((option) => (
                 <ChoiceCard
                   key={option.value}
-                  type="radio"
+                  type="checkbox"
                   name={field.name}
                   value={option.value}
                   label={option.label}
-                  checked={field.value === option.value}
+                  checked={field.value.includes(option.value)}
                   onChange={(checked) =>
-                    checked && field.onChange(option.value)
+                    field.onChange(
+                      checked
+                        ? [...field.value, option.value]
+                        : field.value.filter((id) => id !== option.value),
+                    )
                   }
                 />
               ))}

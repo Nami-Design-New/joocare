@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
+import { cn } from '@/shared/lib/utils';
 
 type AiJobMatchHeaderProps = {
   title: string;
   subtitle: string;
   icon?: ReactNode;
   action: ReactNode;
+  titleClassName?: string;
 };
 
 export default function AiJobMatchHeader({
@@ -12,6 +14,7 @@ export default function AiJobMatchHeader({
   subtitle,
   icon,
   action,
+  titleClassName,
 }: AiJobMatchHeaderProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">
@@ -22,7 +25,12 @@ export default function AiJobMatchHeader({
           </span>
         )}
         <div>
-          <h2 className="text-xl font-semibold text-secondary sm:text-2xl md:text-3xl">
+          <h2
+            className={cn(
+              'text-xl font-semibold text-secondary sm:text-2xl md:text-3xl',
+              titleClassName,
+            )}
+          >
             {title}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground md:text-base">

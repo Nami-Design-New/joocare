@@ -38,16 +38,15 @@ export async function getJobPreferencesService({
     { locale, token, cache: 'no-store' },
   );
 
-  if (result.statusCode === 404 && Array.isArray(result.data?.data)) {
-    return null;
-  }
+  // No preferences saved yet.
+  if (result.statusCode === 404) return null;
 
-  const preference = getPreference(result.data?.data);
-  if (!result.ok || !preference) {
+  if (!result.ok) {
     throw new Error(result.message ?? '');
   }
 
-  return toJobPreferences(preference);
+  const preference = getPreference(result.data?.data);
+  return preference ? toJobPreferences(preference) : null;
 }
 
 export async function saveJobPreferencesService(

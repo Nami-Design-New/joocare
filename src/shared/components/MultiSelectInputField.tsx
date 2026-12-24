@@ -12,6 +12,7 @@ import {
   ComboboxTrigger,
 } from './ui/combobox';
 import { Button } from './ui/button';
+import OptionAvatar from './OptionAvatar';
 import OptionImage from './OptionImage';
 import { Option } from './SelectInputField';
 
@@ -44,6 +45,8 @@ type MultiSelectInputFieldProps = {
   hideSelectedChips?: boolean;
   // Badge shown next to the placeholder when chips are hidden, e.g. "2 selected".
   selectedCountLabel?: string;
+  // Show each option's image, or its first letter, in a small circle.
+  withAvatar?: boolean;
 };
 
 export const MultiSelectInputField = React.forwardRef<
@@ -73,6 +76,7 @@ export const MultiSelectInputField = React.forwardRef<
       preloadOptions = [],
       hideSelectedChips = false,
       selectedCountLabel,
+      withAvatar = false,
       ...props
     },
     ref,
@@ -307,7 +311,11 @@ export const MultiSelectInputField = React.forwardRef<
                           'bg-accent text-accent-foreground',
                       )}
                     >
-                      {item.image && <OptionImage src={item.image} />}
+                      {withAvatar ? (
+                        <OptionAvatar option={item} />
+                      ) : (
+                        item.image && <OptionImage src={item.image} />
+                      )}
                       {item.label}
                     </ComboboxItem>
                   )}

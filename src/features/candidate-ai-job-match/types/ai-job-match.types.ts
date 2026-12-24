@@ -21,8 +21,8 @@ export type JobMatch = {
 
 export type JobPreferences = {
   domainIds: string[];
-  /** A role category id, or `JOB_FUNCTION_BOTH`. */
-  jobFunction: string;
+  /** Role category ids. Empty means any job function. */
+  jobFunctionIds: string[];
   jobTitleIds: string[];
   jobTitleOptions: JobPreferenceOption[];
   companyIds: string[];
@@ -30,15 +30,18 @@ export type JobPreferences = {
   countryId: string;
   countryOption: JobPreferenceOption | null;
   seniorityLevelIds: string[];
+  seniorityLevelOptions: JobPreferenceOption[];
   highMatchOnly: boolean;
 };
 
 export type JobPreferenceOption = {
   value: string;
   label: string;
+  image?: string;
 };
 
 export type ApiJobPreferences = {
+  /** Comma-separated role category ids, e.g. "5,6". */
   job_function?: string | null;
   country_id?: number | string | null;
   is_only_high?: boolean | number | string | null;
@@ -65,6 +68,14 @@ export type ApiPreferenceLookup = {
   id: number | string;
   title?: string;
   name?: string;
+  image?: string | null;
+};
+
+export type CompanyLookup = {
+  id: number | string;
+  title?: string | null;
+  name?: string | null;
+  image?: string | null;
 };
 
 export type ApiJobPreferencesResponse =

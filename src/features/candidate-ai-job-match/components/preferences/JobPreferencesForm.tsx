@@ -31,7 +31,7 @@ export default function JobPreferencesForm({
   isSaving,
 }: JobPreferencesFormProps) {
   const t = useTranslations('candidatePage.aiJobMatch.preferences');
-  const { form, jobFunction, onSubmit } = useJobPreferencesForm({
+  const { form, jobFunctionIds, onSubmit } = useJobPreferencesForm({
     preferences,
     onSave,
   });
@@ -58,8 +58,9 @@ export default function JobPreferencesForm({
       />
       <SeniorityLevelsField
         control={control}
-        jobFunction={jobFunction}
+        jobFunctionIds={jobFunctionIds}
         portalContainer={portalContainer}
+        savedOptions={preferences?.seniorityLevelOptions ?? []}
       />
       <HighMatchToggleField control={control} />
       <Button
