@@ -5,14 +5,14 @@ import { useSession } from 'next-auth/react';
 import { useLocale } from 'next-intl';
 import { getSuggestedCvSkillsService } from '../services/cv-builder-service';
 
-export function useGetSuggestedCvSkills() {
+export function useGetSuggestedCvSkills(enabled = true) {
   const locale = useLocale();
   const { data: session } = useSession();
   const token = session?.accessToken;
 
   return useQuery({
     queryKey: ['cv-suggested-skills', locale, session?.user?.id],
-    enabled: Boolean(token),
+    enabled: enabled && Boolean(token),
     queryFn: () => getSuggestedCvSkillsService({ locale, token: token ?? '' }),
   });
 }
