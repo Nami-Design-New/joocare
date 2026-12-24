@@ -53,7 +53,9 @@ export default function AiTalentMatchTab({ jobId }: AiTalentMatchTabProps) {
           role="alert"
           className="flex flex-col items-center gap-4 rounded-2xl bg-card p-6 text-center sm:p-10"
         >
-          <p className="text-destructive">{t('load-error')}</p>
+          <p className="text-destructive">
+            {aiMatch.errorMessage || t('load-error')}
+          </p>
           <Button variant="outline" onClick={() => aiMatch.refetch()}>
             {t('retry')}
           </Button>

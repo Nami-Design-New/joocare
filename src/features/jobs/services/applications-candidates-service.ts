@@ -50,7 +50,8 @@ export async function getApplicationsCandidates({
     `${getCompanyApiUrl()}/applications/${jobId}?${params.toString()}`,
     { method: 'GET', token, locale },
   );
-  if (!ok || !data) throw new Error(message || 'Failed to load candidates.');
+  // The tab falls back to its translated error when the API sends no message.
+  if (!ok || !data) throw new Error(message ?? '');
 
   const pageData: ApplicationsCandidatesResponse = data;
   return {

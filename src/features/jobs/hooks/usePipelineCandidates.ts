@@ -10,6 +10,7 @@ import type { PipelineCandidate } from '../types/job-candidates.types';
 import { useDownloadCandidateCv } from './useDownloadCandidateCv';
 import { useGetPinnedCandidateIds } from '@/shared/hooks/useGetPinnedCandidateIds';
 import { useToggleCandidatePin } from '@/shared/hooks/useToggleCandidatePin';
+import { getHttpErrorMessage } from '@/shared/lib/http-error';
 import useGetApplicationsCandidates from './useGetApplicationsCandidates';
 import { usePipelineFilters } from './usePipelineFilters';
 
@@ -100,6 +101,7 @@ export function usePipelineCandidates(jobId: number) {
     pageSize: query.data?.perPage,
     isLoading: query.isLoading,
     isError: query.isError,
+    errorMessage: getHttpErrorMessage(query.error),
     refetch: query.refetch,
     selected,
     selectedIds,
