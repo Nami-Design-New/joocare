@@ -29,7 +29,7 @@ export default function CompanyFollowActions({
 
   return (
     <div className={cn('flex items-center gap-4', className)}>
-      <div className="flex flex-col items-end leading-tight">
+      <div className="flex flex-col items-center leading-tight">
         <span className="text-lg font-semibold text-secondary">
           {formatApiValue(followersCount, (count) => format.number(count))}
         </span>

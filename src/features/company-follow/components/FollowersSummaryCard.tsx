@@ -37,7 +37,7 @@ export default function FollowersSummaryCard({
         {followersQuery.isPending ? (
           <Skeleton className="h-5 w-12 sm:h-6 sm:w-14" />
         ) : (
-          <span className="text-lg font-semibold text-secondary sm:text-xl">
+          <span className="text-center text-lg font-semibold text-secondary sm:text-xl">
             {format.number(followersQuery.data.total)}
           </span>
         )}

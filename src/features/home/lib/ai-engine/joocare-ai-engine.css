@@ -15,7 +15,8 @@
   /* surfaces */
   --jce-core: #121a1c; /* inner circle */
   --jce-core-edge: #0d1315; /* inner circle, outer edge of the gradient */
-  --jce-surface: #0f1618; /* fill of the small circles; keep it close to your page background */
+  --jce-surface: #0d3329; /* fill of the small circles (outer ring); keep it close to your page background */
+  --jce-ring-fill: #103d32; /* fill inside the small circles */
 
   /* text and lines */
   --jce-ink: #e9f1ec;
@@ -144,7 +145,7 @@
   stroke: var(--jce-g300);
 }
 .jce-ring {
-  fill: #111a1c;
+  fill: var(--jce-ring-fill);
   stroke: rgba(206, 243, 213, 0.32);
   stroke-width: 1.3;
 }
