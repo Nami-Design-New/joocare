@@ -142,6 +142,8 @@ export function useAssessmentCategories() {
       value: selectedOption ? getCategoryOptionValue(selectedOption) : '',
       onChange: selectOption,
       onSearchChange: setOptionSearch,
+      isSearching:
+        categoryOptions.isLoading || optionSearch !== debouncedSearch,
       hasNextPage: categoryOptions.hasNextPage,
       isFetchingNextPage: categoryOptions.isFetchingNextPage,
       onReachEnd: () => void categoryOptions.fetchNextPage(),
