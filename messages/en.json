@@ -3264,6 +3264,7 @@
         "empty-title": "No questions added yet",
         "empty-description": "Start building this assessment by adding Yes / No, single-choice or multiple-choice questions.",
         "minimum-questions": "You need at least {count} questions before you can review and publish.",
+        "total-score-required": "Question scores must add up to exactly {required}% before you can review. The current total is {current}%.",
         "add-question": "Add New Question",
         "edit-question-title": "Edit Question",
         "view-question-title": "Question Preview",

@@ -85,6 +85,7 @@ export default function AssessmentBuilder(props: AssessmentBuilderProps) {
             pending={builder.isSavingConfiguration}
             success={builder.success}
             questionCount={builder.questionCount}
+            totalScore={builder.totalScore}
             isEditing={isEditing}
             onPrevious={builder.previous}
             onNext={() => void builder.next()}

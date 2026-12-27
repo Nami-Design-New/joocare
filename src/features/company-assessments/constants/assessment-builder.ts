@@ -6,6 +6,8 @@ import type {
 } from '../types/assessment-builder.types';
 
 export const MIN_ASSESSMENT_QUESTIONS = 2;
+// Question scores must add up to exactly this percentage before the review.
+export const REQUIRED_TOTAL_SCORE = 100;
 export const MAX_QUESTION_OPTIONS = 5;
 export const QUESTION_REVIEW_PAGE_SIZE = 10;
 export const ASSESSMENT_QUESTIONS_PAGE_SIZE = 2;
