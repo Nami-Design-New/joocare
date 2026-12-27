@@ -6,8 +6,8 @@ export const useUpdateImageAndCover = ({ token }: { token: string }) => {
   return useMutation({
     mutationFn: (payload: { cover?: string; image?: string }) =>
       updateImageAndCoverService(payload, { token }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['company-profile'] });
-    },
+    // Returned so the mutation ends once the profile shows the new image.
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['company-profile'] }),
   });
 };

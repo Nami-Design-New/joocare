@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: PageProps) {
       key={view}
       initialView={view}
       profileCvPath={toStoragePath(profile?.cv)}
-      profileCvName={getFileNameFromUrl(profile?.cv)}
+      profileCvName={profile?.cvFileName || getFileNameFromUrl(profile?.cv)}
     />
   );
 }
