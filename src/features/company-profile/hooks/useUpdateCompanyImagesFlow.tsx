@@ -1,55 +1,75 @@
-import { useUploadImage } from '@/shared/hooks/useUploadImage';
+import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import type { Area } from 'react-easy-crop';
 import { toast } from 'sonner';
-import { useState } from 'react';
+import { useUploadImage } from '@/shared/hooks/useUploadImage';
+import { cropImageToFile } from '@/shared/lib/crop-image';
+import type { CompanyImageType } from '../types';
 import { useUpdateImageAndCover } from './useUpdateImageAndCover';
 
 type Params = {
   token: string;
 };
 
+type PickedImage = {
+  type: CompanyImageType;
+  file: File;
+  src: string;
+};
+
+// Pick a logo or cover, crop it, then upload it and save it to the profile.
 export function useUpdateCompanyImagesFlow({ token }: Params) {
-  const { mutateAsync: uploadImage, isPending: isUploading } = useUploadImage();
-  const { mutateAsync: updateImages, isPending: isUpdating } =
-    useUpdateImageAndCover({ token });
+  const t = useTranslations('companyPage.profile.images');
+  const { mutateAsync: uploadImage } = useUploadImage();
+  const { mutateAsync: updateImages } = useUpdateImageAndCover({ token });
+  const [picked, setPicked] = useState<PickedImage | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const [loadingField, setLoadingField] = useState<'cover' | 'logo' | null>(
-    null,
-  );
+  useEffect(() => {
+    if (!picked) return;
+    return () => URL.revokeObjectURL(picked.src);
+  }, [picked]);
 
-  const handleChangeImage = async (file: File, type: 'cover' | 'logo') => {
+  async function saveCroppedImage(area: Area) {
+    if (!picked || isSaving) return;
+    const { type, file, src } = picked;
+    setIsSaving(true);
     try {
-      setLoadingField(type === 'cover' ? 'cover' : 'logo');
-
-      // 1- Upload image
-      const uploadRes = await uploadImage(file);
-      const imageUrl = uploadRes?.data?.data?.image as string;
-
-      if (!imageUrl) throw new Error('Upload failed');
-
-      // 2- Send to update API
-      await updateImages({
-        ...(type === 'cover' && { cover: imageUrl }),
-        ...(type === 'logo' && { image: imageUrl }),
-      });
-
-      if (type === 'cover') {
-        toast.success('Cover updated successfully ');
-      } else {
-        toast.success('Logo updated successfully ');
+      const cropped = await cropImageToFile(
+        src,
+        area,
+        file.name,
+        file.type === 'image/png' ? 'image/png' : 'image/jpeg',
+      );
+      const uploadRes = await uploadImage(cropped);
+      const imagePath: unknown = uploadRes.data?.data?.image;
+      if (typeof imagePath !== 'string' || !imagePath) {
+        throw new Error('Upload failed');
       }
-      return true;
-    } catch (error: any) {
-      toast.error(error?.message || 'Something went wrong');
-      return false;
+
+      await updateImages(
+        type === 'cover' ? { cover: imagePath } : { image: imagePath },
+      );
+      toast.success(t(`${type}-updated`));
+      setPicked(null);
+    } catch {
+      // Keep the crop window open so the user can retry.
+      toast.error(t('update-failed'));
     } finally {
-      setLoadingField(null);
+      setIsSaving(false);
     }
-  };
+  }
 
   return {
-    handleChangeImage,
-    loadingField,
-    isUploading,
-    isUpdating,
+    picked,
+    isSaving,
+    pickImage: (file: File, type: CompanyImageType) =>
+      setPicked({ type, file, src: URL.createObjectURL(file) }),
+    closeCropper: () => setPicked(null),
+    handleImageError: () => {
+      setPicked(null);
+      toast.error(t('unreadable-image'));
+    },
+    saveCroppedImage,
   };
 }

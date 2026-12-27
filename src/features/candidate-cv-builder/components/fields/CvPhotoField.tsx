@@ -6,12 +6,12 @@ import { Loader2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Controller } from 'react-hook-form';
 import type { Area } from 'react-easy-crop';
+import ImageCropModal from '@/shared/components/modals/ImageCropModal';
 import { useUploadImage } from '@/shared/hooks/useUploadImage';
 import { cropImageToFile } from '@/shared/lib/crop-image';
 import { resolveStorageUrl } from '@/shared/lib/storage-url';
 import { CV_BUILDER_ICONS } from '../../constants';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
-import CvPhotoCropModal from './CvPhotoCropModal';
 
 type PickedPhoto = { src: string; name: string };
 
@@ -134,8 +134,12 @@ export default function CvPhotoField() {
               <p className="text-sm text-destructive">{uploadError}</p>
             )}
             {picked ? (
-              <CvPhotoCropModal
+              <ImageCropModal
                 imageSrc={picked.src}
+                title={t('crop-title')}
+                description={t('crop-description')}
+                cropShape="round"
+                className="[--primary:var(--cv-builder-primary)]"
                 onConfirm={(area) => void upload(picked, area)}
                 onClose={() => setPicked(null)}
               />

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import ModalHeading from '@/shared/components/modals/ModalHeading';
 import { Button } from '@/shared/components/ui/button';
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
+import { cn } from '@/shared/lib/utils';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 3;
@@ -14,40 +15,54 @@ const ZOOM_STEP = 0.1;
 type ImageCropModalProps = {
   imageSrc: string;
   title: string;
-  description?: string;
-  /** Width / height of the crop area, e.g. 1 for a square logo. */
-  aspect: number;
+  description: string;
+  aspect?: number;
   cropShape?: 'rect' | 'round';
+  /** Keeps the modal open and locked while the cropped image is saved. */
+  isPending?: boolean;
+  className?: string;
   onConfirm: (area: Area) => void;
   onClose: () => void;
+  /** The browser can't read the picked file as an image. */
+  onImageError?: () => void;
 };
 
-// Lets the user drag and zoom a picked image to choose the part that is kept.
-// Mount it only while open so each pick starts centered.
+// Crop and position a picked image; mounted while open so each pick starts centered.
 export default function ImageCropModal({
   imageSrc,
   title,
   description,
-  aspect,
+  aspect = 1,
   cropShape = 'rect',
+  isPending = false,
+  className,
   onConfirm,
   onClose,
+  onImageError,
 }: ImageCropModalProps) {
-  const t = useTranslations('common.image-crop');
+  const t = useTranslations('common');
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(MIN_ZOOM);
   const [area, setArea] = useState<Area | null>(null);
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-160">
+    <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
+      <DialogContent
+        showCloseButton={!isPending}
+        className={cn('max-w-125', className)}
+      >
         <div className="flex flex-col gap-5">
           <ModalHeading
             title={title}
             description={description}
             titleClassName="text-foreground font-bold"
           />
-          <div className="relative h-72 overflow-hidden rounded-2xl bg-muted sm:h-80">
+          <div
+            className={cn(
+              'relative h-72 overflow-hidden rounded-2xl bg-muted sm:h-80',
+              isPending && 'pointer-events-none opacity-60',
+            )}
+          >
             <Cropper
               image={imageSrc}
               crop={crop}
@@ -57,6 +72,7 @@ export default function ImageCropModal({
               aspect={aspect}
               cropShape={cropShape}
               showGrid={false}
+              mediaProps={{ onError: onImageError }}
               onCropChange={setCrop}
               onZoomChange={setZoom}
               onCropComplete={(_, pixels) => setArea(pixels)}
@@ -70,6 +86,7 @@ export default function ImageCropModal({
               max={MAX_ZOOM}
               step={ZOOM_STEP}
               value={zoom}
+              disabled={isPending}
               onChange={(event) => setZoom(Number(event.target.value))}
               className="grow cursor-pointer accent-primary"
             />
@@ -80,6 +97,7 @@ export default function ImageCropModal({
               variant="outline"
               size="pill"
               className="h-12.5 sm:w-40"
+              disabled={isPending}
               onClick={onClose}
             >
               {t('cancel')}
@@ -87,11 +105,11 @@ export default function ImageCropModal({
             <Button
               type="button"
               size="pill"
-              className="h-12.5 font-semibold sm:w-40"
-              disabled={!area}
+              className="h-12.5 font-semibold hover:bg-primary/90 sm:w-40"
+              disabled={!area || isPending}
               onClick={() => area && onConfirm(area)}
             >
-              {t('save')}
+              {t(isPending ? 'saving' : 'save')}
             </Button>
           </div>
         </div>

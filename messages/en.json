@@ -58,6 +58,7 @@
       "star-error": "Couldn't update the starred candidate. Try again."
     },
     "cancel": "Cancel",
+    "zoom": "Zoom",
     "close": "Close",
     "remove-item": "Remove {name}",
     "add": "Add",
@@ -73,12 +74,6 @@
     },
     "image-preview": {
       "open": "View full image of {name}"
-    },
-    "image-crop": {
-      "zoom": "Zoom",
-      "save": "Save",
-      "cancel": "Cancel",
-      "failed": "Couldn't crop the image. Please try another one."
     },
     "job-saved-modal": {
       "title": "Saved Successfully!",
@@ -1156,9 +1151,6 @@
         "remove-photo": "Remove photo",
         "crop-title": "Crop your photo",
         "crop-description": "Drag the photo and zoom to choose the part that appears on your CV.",
-        "zoom": "Zoom",
-        "crop-save": "Save",
-        "crop-cancel": "Cancel",
         "optional": "(Optional)",
         "full-name": "Full Name",
         "full-name-placeholder": "ex: Ahmed Ali",
@@ -2665,11 +2657,17 @@
     "profile": {
       "cover-alt": "Cover image",
       "logo-alt": "Company logo",
-      "crop": {
-        "cover-title": "Adjust your cover image",
-        "cover-description": "Drag the image and zoom to choose the part that appears as your cover.",
-        "logo-title": "Adjust your logo",
-        "logo-description": "Drag the image and zoom to choose the part that appears as your logo."
+      "images": {
+        "change-cover": "Change cover image",
+        "change-logo": "Change company logo",
+        "cover-crop-title": "Crop your cover image",
+        "cover-crop-description": "Drag the image and zoom to choose the part that appears on your company profile.",
+        "logo-crop-title": "Crop your logo",
+        "logo-crop-description": "Drag the logo and zoom to choose the part that appears on your company profile.",
+        "cover-updated": "Cover updated successfully",
+        "logo-updated": "Logo updated successfully",
+        "update-failed": "We couldn't update your image. Please try again.",
+        "unreadable-image": "We couldn't open this image. Please choose another one."
       },
       "about": {
         "title": "About",

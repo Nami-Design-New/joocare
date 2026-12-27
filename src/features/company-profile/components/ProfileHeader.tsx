@@ -1,52 +1,15 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { useForm } from 'react-hook-form';
-import type { Area } from 'react-easy-crop';
+import { type ChangeEvent, useRef } from 'react';
 import { Camera } from 'lucide-react';
-import { toast } from 'sonner';
-import ImageCropModal from '@/shared/components/modals/ImageCropModal';
-import { cropImageToFile, type CropOutputType } from '@/shared/lib/crop-image';
 import { cn } from '@/shared/lib/utils';
+import ImageCropModal from '@/shared/components/modals/ImageCropModal';
 import { useSession } from 'next-auth/react';
-import { TCompanyProfileViewModel } from '../types';
+import { COMPANY_IMAGE_CROP } from '../constants';
+import { CompanyImageType, TCompanyProfileViewModel } from '../types';
 import { useUpdateCompanyImagesFlow } from '../hooks/useUpdateCompanyImagesFlow';
 import { useLocale, useTranslations } from 'next-intl';
-
-type FormValues = {
-  uploadCoverImage?: File | string;
-  uploadLogoImage?: File | string;
-};
-
-type ImageField = 'cover' | 'logo';
-
-type PickedImage = { src: string; name: string; field: ImageField };
-
-// The cover is cropped wide like the header; the logo square and shown round.
-// The logo is saved as PNG to keep a transparent background.
-const CROP_SETTINGS: Record<
-  ImageField,
-  {
-    aspect: number;
-    cropShape: 'rect' | 'round';
-    outputType: CropOutputType;
-    formField: keyof FormValues;
-  }
-> = {
-  cover: {
-    aspect: 3,
-    cropShape: 'rect',
-    outputType: 'image/jpeg',
-    formField: 'uploadCoverImage',
-  },
-  logo: {
-    aspect: 1,
-    cropShape: 'round',
-    outputType: 'image/png',
-    formField: 'uploadLogoImage',
-  },
-};
 
 const ProfileHeader = ({
   companyProfileData,
@@ -61,62 +24,26 @@ const ProfileHeader = ({
   const { data: session } = useSession();
   const token = session?.accessToken || '';
 
-  const { handleChangeImage, loadingField } = useUpdateCompanyImagesFlow({
-    token,
-  });
-
-  const { watch, setValue } = useForm<FormValues>();
-  // The picked image waiting in the crop dialog.
-  const [picked, setPicked] = useState<PickedImage | null>(null);
-
-  useEffect(() => {
-    if (!picked) return;
-    return () => URL.revokeObjectURL(picked.src);
-  }, [picked]);
-
-  const uploadCoverImage = watch('uploadCoverImage');
-  const uploadLogoImage = watch('uploadLogoImage');
-
-  const coverPreview =
-    uploadCoverImage && uploadCoverImage instanceof File
-      ? URL.createObjectURL(uploadCoverImage)
-      : companyProfileData?.cover;
-
-  const logoPreview =
-    uploadLogoImage && uploadLogoImage instanceof File
-      ? URL.createObjectURL(uploadLogoImage)
-      : companyProfileData?.image;
+  const {
+    picked,
+    isSaving,
+    pickImage,
+    closeCropper,
+    handleImageError,
+    saveCroppedImage,
+  } = useUpdateCompanyImagesFlow({ token });
 
   const coverRef = useRef<HTMLInputElement>(null);
   const logoRef = useRef<HTMLInputElement>(null);
 
-  const pickImage = (
+  const handleFileChange = (
     event: ChangeEvent<HTMLInputElement>,
-    field: ImageField,
+    type: CompanyImageType,
   ) => {
     const file = event.currentTarget.files?.[0];
     // Reset so picking the same file again still opens the cropper.
     event.currentTarget.value = '';
-    if (!file) return;
-    setPicked({ src: URL.createObjectURL(file), name: file.name, field });
-  };
-
-  const saveCroppedImage = async (image: PickedImage, area: Area) => {
-    const { outputType, formField } = CROP_SETTINGS[image.field];
-    let file: File;
-    try {
-      // Crop before closing: closing revokes the picked image's object URL.
-      file = await cropImageToFile(image.src, area, image.name, outputType);
-    } catch {
-      toast.error(t('common.image-crop.failed'));
-      setPicked(null);
-      return;
-    }
-    setPicked(null);
-    setValue(formField, file);
-
-    const success = await handleChangeImage(file, image.field);
-    if (!success) setValue(formField, undefined);
+    if (file) pickImage(file, type);
   };
 
   return (
@@ -130,16 +57,11 @@ const ProfileHeader = ({
             </div>
           ) : (
             <Image
-              src={coverPreview || '/image.png'}
+              src={companyProfileData?.cover || '/image.png'}
               alt={t('companyPage.profile.cover-alt')}
               fill
               className="object-cover"
             />
-          )}
-          {loadingField === 'cover' && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-white">
-              {t('common.uploading')}
-            </div>
           )}
 
           <input
@@ -147,10 +69,12 @@ const ProfileHeader = ({
             type="file"
             hidden
             accept="image/*"
-            onChange={(event) => pickImage(event, 'cover')}
+            onChange={(event) => handleFileChange(event, 'cover')}
           />
 
           <button
+            type="button"
+            aria-label={t('companyPage.profile.images.change-cover')}
             onClick={() => coverRef.current?.click()}
             className="absolute top-4 right-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-black/60"
           >
@@ -173,17 +97,11 @@ const ProfileHeader = ({
             </div>
           ) : (
             <Image
-              src={logoPreview || '/image.png'}
+              src={companyProfileData?.image || '/image.png'}
               alt={t('companyPage.profile.logo-alt')}
               fill
               className="rounded-full object-cover"
             />
-          )}
-
-          {loadingField === 'logo' && (
-            <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 text-xs text-white">
-              {t('common.uploading')}
-            </div>
           )}
 
           <input
@@ -191,10 +109,12 @@ const ProfileHeader = ({
             type="file"
             hidden
             accept="image/*"
-            onChange={(event) => pickImage(event, 'logo')}
+            onChange={(event) => handleFileChange(event, 'logo')}
           />
 
           <button
+            type="button"
+            aria-label={t('companyPage.profile.images.change-logo')}
             onClick={() => logoRef.current?.click()}
             className="absolute right-3 bottom-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-secondary transition"
           >
@@ -206,14 +126,16 @@ const ProfileHeader = ({
       {picked ? (
         <ImageCropModal
           imageSrc={picked.src}
-          title={t(`companyPage.profile.crop.${picked.field}-title`)}
+          title={t(`companyPage.profile.images.${picked.type}-crop-title`)}
           description={t(
-            `companyPage.profile.crop.${picked.field}-description`,
+            `companyPage.profile.images.${picked.type}-crop-description`,
           )}
-          aspect={CROP_SETTINGS[picked.field].aspect}
-          cropShape={CROP_SETTINGS[picked.field].cropShape}
-          onConfirm={(area) => void saveCroppedImage(picked, area)}
-          onClose={() => setPicked(null)}
+          {...COMPANY_IMAGE_CROP[picked.type]}
+          isPending={isSaving}
+          className="sm:max-w-175"
+          onConfirm={(area) => void saveCroppedImage(area)}
+          onClose={closeCropper}
+          onImageError={handleImageError}
         />
       ) : null}
     </div>

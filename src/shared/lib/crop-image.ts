@@ -1,12 +1,14 @@
 import type { Area } from 'react-easy-crop';
 
-export type CropOutputType = 'image/jpeg' | 'image/png';
+type CropOutputType = 'image/jpeg' | 'image/png';
 
-const OUTPUT_QUALITY = 0.92;
-const OUTPUT_EXTENSION: Record<CropOutputType, string> = {
+const FILE_EXTENSIONS: Record<CropOutputType, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
 };
+const OUTPUT_QUALITY = 0.92;
+// JPEG has no transparency; without a fill, transparent areas turn black.
+const JPEG_BACKGROUND = 'white';
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -18,12 +20,12 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 // Draws the selected area of the image on a canvas and returns it as a file.
-// Use PNG to keep transparency (e.g. logos); JPEG is smaller for photos.
+// Use a PNG output to keep transparency (e.g. logos).
 export async function cropImageToFile(
   src: string,
   area: Area,
   fileName: string,
-  type: CropOutputType = 'image/jpeg',
+  outputType: CropOutputType = 'image/jpeg',
 ): Promise<File> {
   const image = await loadImage(src);
   const canvas = document.createElement('canvas');
@@ -32,6 +34,11 @@ export async function cropImageToFile(
 
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas is not supported.');
+
+  if (outputType === 'image/jpeg') {
+    context.fillStyle = JPEG_BACKGROUND;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+  }
 
   context.drawImage(
     image,
@@ -46,10 +53,12 @@ export async function cropImageToFile(
   );
 
   const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, type, OUTPUT_QUALITY),
+    canvas.toBlob(resolve, outputType, OUTPUT_QUALITY),
   );
   if (!blob) throw new Error('Failed to crop the image.');
 
   const baseName = fileName.replace(/\.[^.]+$/, '') || 'photo';
-  return new File([blob], `${baseName}.${OUTPUT_EXTENSION[type]}`, { type });
+  return new File([blob], `${baseName}.${FILE_EXTENSIONS[outputType]}`, {
+    type: outputType,
+  });
 }
