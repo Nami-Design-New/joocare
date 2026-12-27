@@ -3,7 +3,7 @@ import type { HomeWhyModel, HomeWhyTone } from '../types/home.types';
 import WhyModelIcon from './WhyModelIcon';
 
 const modelCardVariants = cva(
-  'grid grid-cols-[auto_1fr] items-center gap-3.5 rounded-2xl border p-4',
+  'grid flex-1 grid-cols-[auto_1fr] items-center gap-3.5 rounded-2xl border p-4 xl:gap-3 2xl:gap-3.5',
   {
     variants: {
       tone: {
@@ -33,7 +33,8 @@ export default function WhyModelCard({ tone, item }: WhyModelCardProps) {
     <article className={modelCardVariants({ tone })}>
       <WhyModelIcon tone={tone} />
       <div>
-        <h4 className="mb-0.5 text-base leading-tight font-semibold">
+        {/* Smaller between xl and 2xl, where the three columns leave the cards narrowest. */}
+        <h4 className="mb-0.5 text-base leading-tight font-semibold xl:text-sm 2xl:text-base">
           {item.title}
         </h4>
         <p className={descriptionVariants({ tone })}>{item.description}</p>

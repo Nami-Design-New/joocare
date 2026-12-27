@@ -31,7 +31,8 @@ export default function WhyUs({
           </p>
         </header>
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-7 xl:grid-cols-[minmax(0,399px)_minmax(480px,1fr)_minmax(0,399px)] xl:gap-x-0">
+        {/* The columns share four rows (tag, title, description, cards); the engine spans them on xl. */}
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-x-7 md:gap-y-6 xl:grid-cols-[minmax(0,399px)_minmax(480px,1fr)_minmax(0,399px)] xl:grid-rows-[auto_auto_auto_1fr] xl:gap-x-0">
           <WhyModelColumn
             tone="legacy"
             tag={t('legacy-model')}
@@ -39,7 +40,7 @@ export default function WhyUs({
             description={legacyModelDescription}
             items={legacyModels}
           />
-          <AiEngine className="order-first w-full max-w-[540px] min-w-0 justify-self-center md:col-span-2 md:mb-3 xl:order-none xl:col-span-1 xl:mb-0 xl:max-w-none" />
+          <AiEngine className="order-first w-full max-w-[540px] min-w-0 justify-self-center md:col-span-2 md:mb-3 xl:order-none xl:col-span-1 xl:row-span-4 xl:mb-0 xl:max-w-none" />
           <WhyModelColumn
             tone="model"
             tag={t('joocare-model')}
