@@ -26,6 +26,7 @@ const SOURCE_NAME = 'apply-cv-source';
 type SavedCv = {
   source: Exclude<ApplyCvSource, 'upload'>;
   path: string | null;
+  originalFileName: string | null;
   description: string;
 };
 
@@ -44,11 +45,13 @@ export default function ApplyCvPicker({ cv, layout }: ApplyCvPickerProps) {
     {
       source: 'profile',
       path: cv.profileCv,
+      originalFileName: cv.profileCvFileName,
       description: t('apply.cv.profile-cv'),
     },
     {
       source: 'builder',
       path: cv.builderCv,
+      originalFileName: cv.builderCvFileName,
       description: t('apply.cv.builder-cv'),
     },
   ];
@@ -63,9 +66,12 @@ export default function ApplyCvPicker({ cv, layout }: ApplyCvPickerProps) {
     );
   }
 
-  const savedOptions = savedCvs.map(({ source, path, description }) => {
+  const savedOptions = savedCvs.map((savedCv) => {
+    const { source, path, originalFileName, description } = savedCv;
     const url = resolveStorageUrl(path);
-    const fileName = getFileNameFromUrl(path) || description;
+    // CVs uploaded before the API stored the original name only have the URL one.
+    const fileName =
+      originalFileName || getFileNameFromUrl(path) || description;
     return (
       <ChoiceOptionCard
         key={source}
