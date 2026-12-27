@@ -87,6 +87,7 @@
   const BLOCK_TOP = 125,
     BLOCK_BOTTOM = 875; // the ring with its step circles and labels
   const MIN_LINE = 60; // shortest top and bottom dotted lines
+  const LABEL_MARGIN = 56; // space between the outermost labels and the edge of the box, on both sides
 
   const rad = (d) => (d * Math.PI) / 180;
   const polar = (deg, r) => [
@@ -648,11 +649,19 @@ ${ports}
     const footLine = q('.jce-foot--line'),
       footStack = q('.jce-foot--stack');
     const cell = createCell(canvas, css, W);
-    const state = { compact: null, labelHalf: 0, statusIdx: -1, pillH: 40 };
+    const state = {
+      compact: null,
+      labelLeft: 0,
+      labelRight: 0,
+      statusIdx: -1,
+      pillH: 40,
+    };
 
-    // labels: centred lines, each block a fixed gap beside its circle; the widest one sets the viewBox width
+    // labels: centred lines, each block a fixed gap beside its circle. The widest label on each
+    // side sets how far the viewBox reaches on that side, so both sides keep the same margin.
     function placeLabels() {
-      let half = 0;
+      let left = 0,
+        right = 0;
       nodes.forEach((n) => {
         const w = Math.max(
           ...Array.from(n.texts[0].children, (t) => t.getComputedTextLength()),
@@ -661,9 +670,12 @@ ${ports}
         n.texts.forEach((t) =>
           Array.from(t.children).forEach((sp) => sp.setAttribute('x', off)),
         );
-        half = Math.max(half, Math.abs(n.x - CX) + 50 + w);
+        const reach = Math.abs(n.x - CX) + 50 + w;
+        if (n.side < 0) left = Math.max(left, reach);
+        else right = Math.max(right, reach);
       });
-      state.labelHalf = half + 16;
+      state.labelLeft = left + LABEL_MARGIN;
+      state.labelRight = right + LABEL_MARGIN;
     }
 
     function fitPill() {
@@ -713,9 +725,10 @@ ${ports}
         if (!compact) placeLabels();
         state.statusIdx = -1;
       }
-      const half = compact ? 395 : Math.max(395, state.labelHalf);
-      const vbx = CX - half,
-        vbw = half * 2,
+      const left = compact ? 395 : Math.max(395, state.labelLeft);
+      const right = compact ? 395 : Math.max(395, state.labelRight);
+      const vbx = CX - left,
+        vbw = left + right,
         s = w / vbw;
       const footH = compact ? 118 : 34;
       const minTop = BLOCK_TOP - MIN_LINE - state.pillH - 4;
