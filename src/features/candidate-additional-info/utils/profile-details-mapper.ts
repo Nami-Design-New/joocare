@@ -1,8 +1,12 @@
 import type { Option } from '@/shared/components/SelectInputField';
-import { EMPTY_ADDITIONAL_INFO } from '../constants';
+import {
+  CUSTOM_CERTIFICATION_PREFIX,
+  EMPTY_ADDITIONAL_INFO,
+} from '../constants';
 import type { AdditionalInfoValues } from '../types/additional-info.types';
 import type {
   ProfileDetails,
+  ProfileDetailsCertification,
   ProfileDetailsLookup,
 } from '../types/profile-details.types';
 
@@ -30,6 +34,21 @@ function toOption(value: unknown): Option | null {
 function toOptions(values: unknown): Option[] {
   if (!Array.isArray(values)) return [];
   return values.flatMap((value) => toOption(value) ?? []);
+}
+
+// Custom certifications come back without an id, so their title is the value.
+function toCertificationOptions(
+  items: ProfileDetailsCertification[] | undefined,
+): Option[] {
+  return (items ?? []).flatMap((item) => {
+    const option = toOption(item);
+    if (option) return option;
+
+    const title = item.title?.trim();
+    return title
+      ? { value: `${CUSTOM_CERTIFICATION_PREFIX}${title}`, label: title }
+      : [];
+  });
 }
 
 // Fixed choices come back as a plain value or as `{ value, label }`.
@@ -106,7 +125,9 @@ export function toSavedOptions(details: ProfileDetails): SavedOptions {
     yearsInRole: one(qualifications?.current_role_experience),
     seniorityLevel: one(qualifications?.seniority_level),
     educationLevel: one(qualifications?.education_level),
-    certifications: toOptions(qualifications?.mandatory_certifications),
+    certifications: toCertificationOptions(
+      qualifications?.mandatory_certifications,
+    ),
     professionalLicense: one(qualifications?.license?.primary_license),
     professionalLicenseCountries: one(qualifications?.license?.country),
     preferredCountries: toOptions(mobility?.relocation_countries),
