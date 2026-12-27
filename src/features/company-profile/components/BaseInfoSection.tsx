@@ -12,6 +12,13 @@ const BaseInfoSection = ({
   isPending: boolean;
 }) => {
   const t = useTranslations();
+  const location = [
+    companyProfileData?.city?.name,
+    companyProfileData?.country?.name,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   return (
     <div className="flex flex-col gap-5 rounded-2xl border bg-white p-4">
       <div className="flex items-center justify-between">
@@ -40,8 +47,7 @@ const BaseInfoSection = ({
           <TextSkeleton />
         ) : (
           <span className="text-sm font-semibold wrap-anywhere">
-            {companyProfileData?.city?.name},{' '}
-            {companyProfileData?.country?.name}
+            {location || t('jobsPage.not-specified')}
           </span>
         )}
       </div>

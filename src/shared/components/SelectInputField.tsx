@@ -49,6 +49,14 @@ type SelectInputFieldProps = {
   withSearchInput?: boolean;
   searchPlaceholder?: string;
   onSearchChange?: (value: string) => void;
+  /**
+   * The API does the searching, so its results are shown as they are. Without
+   * it they are filtered again by label, which hides matches found by code or
+   * by the name in another language. Only for lookups that send the search.
+   */
+  serverSearch?: boolean;
+  /** Search results are on the way: show "Loading" instead of "No results". */
+  isSearching?: boolean;
   portalContainer?: HTMLElement | null;
   allowDeselect?: boolean;
   clearOptionLabel?: string;
@@ -83,6 +91,8 @@ export const SelectInputField = React.forwardRef<
       withSearchInput = false,
       searchPlaceholder = '',
       onSearchChange,
+      serverSearch = false,
+      isSearching = false,
       portalContainer,
       allowDeselect = false,
       clearOptionLabel,
@@ -147,6 +157,16 @@ export const SelectInputField = React.forwardRef<
         ? [{ value: CLEAR_OPTION, label: clearOptionLabel }, ...lookupOptions]
         : lookupOptions;
 
+    // Options that didn't come from the search (the kept selected one) still
+    // have to match the typed text.
+    const filterServerResults = React.useCallback(
+      (option: Option, query: string) =>
+        options.some((item) => item.value === option.value) ||
+        option.label.toLowerCase().includes(query.toLowerCase()),
+      [options],
+    );
+    const searchFilter = serverSearch ? filterServerResults : undefined;
+
     return (
       <div className={cn('flex w-full flex-col', containerStyles)}>
         {label && (
@@ -170,7 +190,7 @@ export const SelectInputField = React.forwardRef<
           // like a plain <select>). Base UI otherwise keeps an internal
           // query synced to the selected label, which can go stale after a
           // programmatic value change and silently drop items from the list.
-          filter={withSearchInput ? undefined : null}
+          filter={withSearchInput ? searchFilter : null}
           // Base UI clears the search input on close without firing its onChange,
           // so the caller's search would keep the list limited to the last results.
           // Reset it on open (not on close) so the list doesn't change mid-close animation.
@@ -246,7 +266,9 @@ export const SelectInputField = React.forwardRef<
               />
             )}
 
-            <ComboboxEmpty>{t('common.no-results-found')}</ComboboxEmpty>
+            <ComboboxEmpty>
+              {t(isSearching ? 'common.loading' : 'common.no-results-found')}
+            </ComboboxEmpty>
 
             <ComboboxList ref={listRef} className="max-h-60 overflow-y-auto">
               {(item: Option) => (

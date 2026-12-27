@@ -51,6 +51,7 @@ export default function AssessmentCategoriesPage() {
           value={filter.value}
           onChange={filter.onChange}
           onSearchChange={filter.onSearchChange}
+          isSearching={filter.isSearching}
           onReachEnd={filter.onReachEnd}
           hasNextPage={filter.hasNextPage}
           isFetchingNextPage={filter.isFetchingNextPage}

@@ -4,7 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, SubmitHandler, useForm, useWatch } from 'react-hook-form';
 
 import { InputField } from '@/shared/components/InputField';
-import { SelectInputField } from '@/shared/components/SelectInputField';
+import {
+  SelectInputField,
+  type Option,
+} from '@/shared/components/SelectInputField';
 import { Button } from '@/shared/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -58,6 +61,12 @@ const buildDefaults = (user?: TCompanyProfileViewModel): TBasicInfoSchema => {
     dateOfEstablishment: user?.established_date ?? '',
   };
 };
+
+/** The saved country or city, shown until it is in the loaded options. */
+const toSavedOption = (
+  saved?: { id: number; name: string } | null,
+): Option | undefined =>
+  saved ? { value: String(saved.id), label: saved.name } : undefined;
 
 /** Parse an international or national phone string into code + national number. */
 const parsePhoneData = (phoneNumber: string, phoneCode?: string | null) => {
@@ -162,6 +171,7 @@ const BasicInfoForm = () => {
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<TBasicInfoSchema>({
     resolver: zodResolver(schema),
@@ -392,12 +402,22 @@ const BasicInfoForm = () => {
                   {...field}
                   error={errors.country?.message}
                   options={toCountryOptions(countries)}
+                  fallbackSelectedOption={toSavedOption(userData?.country)}
                   disabled={countriesLoading && !countrySearch}
                   onReachEnd={() => countriesFetchNextPage()}
                   hasNextPage={!!countriesHasNextPage}
                   isFetchingNextPage={countriesIsFetchingNextPage}
                   onSearchChange={setCountrySearch}
-                  onChange={field.onChange}
+                  serverSearch
+                  isSearching={
+                    countriesLoading ||
+                    countrySearch.trim() !== debouncedCountrySearch
+                  }
+                  onChange={(value) => {
+                    // The chosen city belongs to the previous country.
+                    if (value !== field.value) setValue('city', '');
+                    field.onChange(value);
+                  }}
                 />
               )}
             />
@@ -415,6 +435,7 @@ const BasicInfoForm = () => {
                     label: city.name,
                     value: String(city.id),
                   }))}
+                  fallbackSelectedOption={toSavedOption(userData?.city)}
                   disabled={
                     (citiesLoading && !citySearch) || !selectedCountryId
                   }
@@ -422,6 +443,10 @@ const BasicInfoForm = () => {
                   hasNextPage={!!citiesHasNextPage}
                   isFetchingNextPage={citiesIsFetchingNextPage}
                   onSearchChange={setCitySearch}
+                  serverSearch
+                  isSearching={
+                    citiesLoading || citySearch.trim() !== debouncedCitySearch
+                  }
                 />
               )}
             />
