@@ -8,6 +8,8 @@ import { Noto_Sans, Outfit } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import '../globals.css';
 import { getSharedOgImage } from '@/shared/util/metadata';
+import AdSenseScript from '@/shared/components/AdSenseScript';
+import { getAdsenseClientId } from '@/shared/lib/adsense';
 
 function getMetadataBase() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -47,9 +49,13 @@ export async function generateMetadata({
   }
 
   const imageUrl = await getSharedOgImage(locale);
+  const adsenseClientId = getAdsenseClientId();
 
   return {
     metadataBase,
+    ...(adsenseClientId && {
+      other: { 'google-adsense-account': adsenseClientId },
+    }),
     title: 'Joocare - Find the best healthcare jobs',
     description: 'Discover your ideal healthcare job with Joocare...',
     icons: {
@@ -106,6 +112,7 @@ export default async function RootLayout({ children, params }: Props) {
         >
           <main className="min-h-screen max-md:min-h-dvh">{children}</main>
         </MainProviders>
+        <AdSenseScript />
       </body>
     </html>
   );

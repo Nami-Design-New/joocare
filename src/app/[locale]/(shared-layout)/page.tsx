@@ -10,6 +10,7 @@ import {
 import { Testimonials } from '@/features/home/components/Testimonials';
 import TopEmployers from '@/features/home/components/TopEmployers';
 import WhyUs from '@/features/home/components/WhyUs';
+import AdSlot from '@/shared/components/AdSlot';
 import HttpStatusState from '@/shared/components/HttpStatusState';
 import { getHttpStatusCode } from '@/shared/lib/http-error';
 
@@ -84,6 +85,11 @@ export default async function Home({
         title={homeData.recentJobs.title}
         jobs={homeData.recentJobs.jobs}
       />
+      <div className="layout-shell bg-white">
+        <div className="layout-content">
+          <AdSlot slot="homePage" className="pb-10 md:pb-20" />
+        </div>
+      </div>
       <Testimonials
         title={homeData.rates.title}
         reviews={homeData.rates.items}

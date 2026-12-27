@@ -19,6 +19,7 @@ import {
   getSiteOrigin,
   normalizeJobsSearchParams,
 } from '@/features/jobs/utils';
+import AdSlot from '@/shared/components/AdSlot';
 import Breadcrumb from '@/shared/components/Breadcrumb';
 import { getTranslations } from 'next-intl/server';
 import GpuFixClient from '@/shared/components/GpuFixClient';
@@ -324,6 +325,11 @@ export default async function Page({ params, searchParams }: PageProps) {
                   filters={filterState}
                   sections={filterSections}
                   salaryTypeOptions={filtersData.salaryTypes}
+                />
+                <AdSlot
+                  slot="jobsListSidebar"
+                  className="mt-6"
+                  desktopOnly
                 />
               </div>
 
