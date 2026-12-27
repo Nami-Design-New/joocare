@@ -29,7 +29,7 @@ export default async function CreatePasswordContent({
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-4.75rem)] items-center justify-center px-5 py-10 md:px-8 lg:px-20 lg:pt-16 lg:pb-44 rtl:font-sans">
+    <div className="flex min-h-[calc(100dvh-4.75rem)] items-center justify-center px-5 py-10 md:px-8 lg:px-20 lg:pt-16 lg:pb-44">
       <div className="flex w-full max-w-135 flex-col gap-6">
         <div className="flex flex-col gap-3">
           <h1 className="text-2xl leading-tight sm:text-3xl lg:text-[40px]">

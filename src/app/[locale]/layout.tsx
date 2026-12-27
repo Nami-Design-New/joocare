@@ -4,7 +4,7 @@ import MainProviders from '@/shared/providers/MainProviders';
 import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
-import { Noto_Sans, Outfit } from 'next/font/google';
+import { IBM_Plex_Sans_Arabic, Noto_Sans, Outfit } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import '../globals.css';
 import { getSharedOgImage } from '@/shared/util/metadata';
@@ -24,16 +24,31 @@ function getMetadataBase() {
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+// Renders Arabic glyphs only: it sits behind the Latin fonts as their fallback.
+// `adjustFontFallback` stays off on those fonts because the generated fallback
+// is based on Arial, which would render Arabic before this font is reached.
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-ibm-plex-arabic',
+  adjustFontFallback: false,
+  preload: false,
+});
+
 const outfit = Outfit({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-outfit',
+  adjustFontFallback: false,
+  fallback: ['var(--font-ibm-plex-arabic)', 'sans-serif'],
 });
 
 const notoSans = Noto_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-noto-sans',
+  adjustFontFallback: false,
+  fallback: ['var(--font-ibm-plex-arabic)', 'sans-serif'],
 });
 
 export async function generateMetadata({
@@ -102,7 +117,7 @@ export default async function RootLayout({ children, params }: Props) {
     <html
       lang={locale}
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      className={`${outfit.variable} ${notoSans.variable}`}
+      className={`${outfit.variable} ${notoSans.variable} ${ibmPlexSansArabic.variable}`}
     >
       <body className={`antialiased ${outfit.className}`}>
         <MainProviders
