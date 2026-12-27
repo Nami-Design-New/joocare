@@ -53,7 +53,7 @@ export default function JobSkillsField({
                 translateError(errors.skills?.message) ??
                 (query.error instanceof Error ? query.error.message : undefined)
               }
-              options={skills.options}
+              options={skills.dropdownOptions}
               onChange={change}
               disabled={query.isLoading}
               preloadOptions={
@@ -70,10 +70,12 @@ export default function JobSkillsField({
               <RecommendedSkills
                 skills={recommended.visible}
                 canShowMore={recommended.canShowMore}
+                canShowLess={recommended.canShowLess}
                 isLoadingMore={recommended.isLoadingMore}
                 disabled={query.isLoading}
                 onSelect={(skillId) => change([...value, skillId])}
                 onShowMore={recommended.showMore}
+                onShowLess={recommended.showLess}
               />
             ) : null}
             <SelectedSkills

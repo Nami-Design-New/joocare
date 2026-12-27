@@ -4,6 +4,7 @@ import { useRouter } from '@/i18n/navigation';
 import { useSession } from 'next-auth/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { RECOMMENDED_JOBS_QUERY_KEY } from '@/features/candidate-ai-job-match/hooks/useGetRecommendedJobs';
 import { applyToJobService } from '../services/apply-job-service';
 import type { ScreeningAnswer } from '../types/job-apply.types';
 
@@ -35,9 +36,14 @@ export function useApplyToJob(jobId: number, onApplied: () => void) {
       });
     },
     onSuccess: async (response) => {
-      await queryClient.invalidateQueries({
-        queryKey: ['shared-company-profile-jobs'],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['shared-company-profile-jobs'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [RECOMMENDED_JOBS_QUERY_KEY],
+        }),
+      ]);
       toast.success(response.message || t('application-submitted'));
       onApplied();
       // Details and applications are server rendered; refresh their props once.

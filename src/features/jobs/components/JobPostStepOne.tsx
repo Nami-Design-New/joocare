@@ -14,6 +14,7 @@ import useGetAvailabilities from '@/shared/hooks/useGetAvailabilities';
 import useGetCategories from '@/shared/hooks/useGetCategories';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetCurrencies from '@/shared/hooks/useGetCurrencies';
 import useGetEducationLevels from '@/shared/hooks/useGetEducationLevels';
 import useGetExperiences from '@/shared/hooks/useGetExperiences';
@@ -28,6 +29,7 @@ import useGetEmploymentTypes from '@/shared/hooks/useGetEmploymentTypes';
 import type { Option } from '@/shared/components/SelectInputField';
 import { JobDetails } from '../types/jobs.types';
 import { OTHER_OPTION_VALUE } from '../constants';
+import { getJobCertificationId } from '../utils';
 import JobAssessmentFields from './post-job/JobAssessmentFields';
 
 const CUSTOM_CERTIFICATION_PREFIX = '__custom__:';
@@ -54,7 +56,8 @@ type PreviewLabelKey =
   | 'yearsOfExperience'
   | 'educationLevel'
   | 'mandatoryCertifications'
-  | 'availability';
+  | 'availability'
+  | 'skills';
 
 function mergePersistedOption(options: Option[], persisted?: Option) {
   if (!persisted) return options;
@@ -330,10 +333,11 @@ function JobPostStepOneContent({
     () =>
       (existingJob?.mandatory_certifications ?? [])
         .map((item) => {
-          if (item.mandatory_certification_id != null) {
+          const certificationId = getJobCertificationId(item);
+          if (certificationId) {
             return {
               label: item.title ?? item.mandatory_certification?.title ?? '',
-              value: String(item.mandatory_certification_id),
+              value: certificationId,
             };
           }
 
@@ -419,10 +423,7 @@ function JobPostStepOneContent({
     ...toSelectOptions(availabilities),
   ];
   const countryOptions = mergePersistedOption(
-    countries.map((country) => ({
-      label: country.name,
-      value: String(country.id),
-    })),
+    toCountryOptions(countries),
     persistedOptions?.country,
   );
   const cityOptions = mergePersistedOption(
@@ -487,6 +488,11 @@ function JobPostStepOneContent({
                     : undefined)
                 }
                 onChange={(value) => {
+                  // Skills belong to the old title, so a new title starts with none.
+                  if (value !== field.value) {
+                    setValue('skills', []);
+                    onPreviewLabelChange?.('skills', []);
+                  }
                   field.onChange(value);
                   onPreviewLabelChange?.(
                     'title',

@@ -8,11 +8,13 @@ import EducationFormModal, {
 } from '@/shared/components/modals/EducationFormModal';
 import type { Option } from '@/shared/components/SelectInputField';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
 import { emptyEducation } from '../../utils/cv-builder-defaults';
 import { createCvEducationSchema } from '../../validation/cv-builder-schema';
 import CvSelectField from '../fields/CvSelectField';
 import CvTextField from '../fields/CvTextField';
+import CvMonthField from '../fields/CvMonthField';
 import CvAddButton from '../wizard/CvAddButton';
 import CvRepeatableList from '../wizard/CvRepeatableList';
 import CvStepCard from '../wizard/CvStepCard';
@@ -82,13 +84,7 @@ export default function EducationStep() {
   const [countrySearch, setCountrySearch] = useState('');
   const countries = useGetCountries(countrySearch);
   const countryOptions = useMemo(
-    () =>
-      countries.countries
-        .map((country) => ({
-          label: String(country.title ?? country.name ?? ''),
-          value: String(country.id ?? ''),
-        }))
-        .filter((country) => country.label && country.value),
+    () => toCountryOptions(countries.countries),
     [countries.countries],
   );
   const countryField: EducationCountryField = {
@@ -157,14 +153,12 @@ export default function EducationStep() {
               isFetchingNextPage={countries.isFetchingNextPage}
             />
             <div className="grid gap-3 sm:grid-cols-2">
-              <CvTextField
+              <CvMonthField
                 name={`educations.${index}.startDate`}
-                type="month"
                 label={t('start-date')}
               />
-              <CvTextField
+              <CvMonthField
                 name={`educations.${index}.endDate`}
-                type="month"
                 label={t('end-date')}
               />
             </div>

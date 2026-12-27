@@ -148,12 +148,17 @@ export default function ProfileInfoList({
       label: t('driving-license'),
       value: drivingLicense,
     },
-    {
-      key: 'issuing-countries',
-      icon: <Globe strokeWidth={ICON_STROKE} />,
-      label: t('issuing-countries'),
-      value: list(personal.licenseCountries),
-    },
+    // Issuing countries only apply to a candidate who has a driving license.
+    ...(personal.drivingLicense
+      ? [
+          {
+            key: 'issuing-countries',
+            icon: <Globe strokeWidth={ICON_STROKE} />,
+            label: t('issuing-countries'),
+            value: list(personal.licenseCountries),
+          },
+        ]
+      : []),
   ];
 
   return (

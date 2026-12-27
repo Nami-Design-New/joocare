@@ -16,8 +16,12 @@ export default function CvExperience({
       <CvSectionTitle icon={BriefcaseBusiness} title={title} size="lg" />
       <ol className="flex flex-col">
         {experiences.map((experience) => (
-          <li key={experience.id} className="grid grid-cols-[96px_1fr] gap-3">
-            <span className="pt-0.5 text-[13px] font-semibold text-primary">
+          <li
+            data-cv-keep
+            key={experience.id}
+            className="grid grid-cols-[160px_1fr] gap-3"
+          >
+            <span className="pt-0.5 text-[13px] leading-5 font-normal whitespace-nowrap text-cv-builder-period">
               {experience.label}
             </span>
             <div className="relative border-s-2 border-primary/30 ps-5 pb-2">
@@ -29,11 +33,11 @@ export default function CvExperience({
                 {experience.title}
               </h4>
               {experience.description && (
-                <p className="mt-1 text-sm leading-[22px] text-secondary">
+                <p className="mt-1 text-sm leading-[22px] whitespace-pre-line text-secondary">
                   {experience.description}
                 </p>
               )}
-              {experience.strengthsTitle && (
+              {experience.strengthsTitle && experience.strengths.length > 0 && (
                 <h5 className="mt-4 text-sm font-semibold text-foreground">
                   {experience.strengthsTitle}
                 </h5>

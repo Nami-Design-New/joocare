@@ -87,6 +87,7 @@ export type AiJdGenerateApiData = {
 
 export type GenerateJobDescriptionPayload = {
   jobId: number | string;
-  input: string;
+  /** Left out when the builder opens: the API then works from the job alone. */
+  input?: string;
   file?: string;
 };

@@ -9,12 +9,6 @@ import {
 
 // Design-only data until the CV builder API is ready (not translated).
 
-export const SUGGESTED_SUMMARIES = [
-  'Dedicated doctor with 8+ years of experience providing exceptional patient care. Expertise in diagnosing and treating a wide range of medical conditions. Committed to delivering compassionate and effective healthcare solutions.',
-  'Consultant Internal Medicine Physician with over 12 years of clinical experience in tertiary care hospitals. Skilled in managing complex medical conditions, leading multidisciplinary teams, and delivering patient-centered care.',
-  'Patient-focused clinician with strong diagnostic skills and a commitment to evidence-based practice, continuous learning, and improving healthcare quality and patient outcomes.',
-];
-
 export const FRESH_GRADUATE_PROFILE = `Ambitious and highly motivated professional at the beginning of my career, eager to contribute to organizational success through continuous learning, adaptability, collaboration, and a strong commitment to quality and professional excellence.
 
 Professional Strengths:
@@ -38,6 +32,7 @@ export const CV_BUILDER_PREVIEW_VALUES: CvBuilderValues = {
     nationalityLabel: 'Egyptian',
     yearOfBirth: '1986-05-14',
     maritalStatus: 'Married',
+    maritalStatusLabel: 'Married',
     country: '2',
     countryLabel: 'UAE',
     city: '1',
@@ -58,13 +53,16 @@ export const CV_BUILDER_PREVIEW_VALUES: CvBuilderValues = {
     jobTitleLabel: 'Consultant Internal Medicine',
     yearsOfExperience: '4',
     experienceLabel: '10+ years',
-    specialty: '1',
-    specialtyLabel: 'Internal Medicine',
+    specialty: 'Internal Medicine',
     subspecialty: 'Endocrinology',
     hasLicense: true,
+    licenseName: 'DOH - Abu Dhabi',
     availableNow: true,
+    otherJobTitle: '',
   },
-  summary: { text: SUGGESTED_SUMMARIES[1] },
+  summary: {
+    text: 'Consultant Internal Medicine Physician with over 12 years of clinical experience in tertiary care hospitals. Skilled in managing complex medical conditions, leading multidisciplinary teams, and delivering patient-centered care.',
+  },
   educations: [
     {
       degree: 'Master of Internal Medicine',
@@ -164,7 +162,10 @@ export const CV_BUILDER_PREVIEW_VALUES: CvBuilderValues = {
       {
         ...emptyConference(),
         name: 'Arab Health Conference',
-        location: 'Dubai, UAE',
+        country: 'UAE',
+        countryLabel: 'UAE',
+        city: 'Dubai',
+        cityLabel: 'Dubai',
         date: '2024-01-27',
       },
     ],

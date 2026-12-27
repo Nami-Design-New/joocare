@@ -7,10 +7,12 @@ import AtsFeatureAccordion from './AtsFeatureAccordion';
 
 type AtsIntroCardProps = {
   onAnalyze: () => void;
+  /** Why the last analysis could not run (no profile CV, or the request failed). */
+  error?: string | null;
 };
 
 // Intro card: CV illustration, headline, what the analysis checks and the "CV Analysis" button.
-export default function AtsIntroCard({ onAnalyze }: AtsIntroCardProps) {
+export default function AtsIntroCard({ onAnalyze, error }: AtsIntroCardProps) {
   const t = useTranslations('candidatePage.cvMatchAts');
 
   return (
@@ -40,6 +42,11 @@ export default function AtsIntroCard({ onAnalyze }: AtsIntroCardProps) {
         >
           {t('analyze')}
         </Button>
+        {error ? (
+          <p role="alert" className="-mt-3 text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
       </div>
     </section>
   );

@@ -26,22 +26,22 @@ export default function FollowersSummaryCard({
   return (
     <div
       className={cn(
-        'flex items-center gap-4 rounded-2xl border bg-card px-5 py-3',
+        'flex items-center gap-2.5 rounded-2xl border bg-card px-3 py-2.5 sm:gap-4 sm:px-5 sm:py-3',
         className,
       )}
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-primary">
-        <UsersRound aria-hidden className="size-5" />
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-primary sm:size-11">
+        <UsersRound aria-hidden className="size-4 sm:size-5" />
       </span>
-      <div className="flex flex-col leading-tight">
+      <div className="flex min-w-0 flex-col leading-tight">
         {followersQuery.isPending ? (
-          <Skeleton className="h-6 w-14" />
+          <Skeleton className="h-5 w-12 sm:h-6 sm:w-14" />
         ) : (
-          <span className="text-xl font-semibold text-secondary">
+          <span className="text-lg font-semibold text-secondary sm:text-xl">
             {format.number(followersQuery.data.total)}
           </span>
         )}
-        <span className="text-sm text-muted-foreground">
+        <span className="truncate text-xs text-muted-foreground sm:text-sm">
           {t('followers-label', {
             count: followersQuery.data?.total ?? 0,
           })}
@@ -50,7 +50,7 @@ export default function FollowersSummaryCard({
       <Button
         asChild
         variant="outline"
-        className="ms-2 h-10 rounded-full px-5 text-sm font-normal"
+        className="ms-auto h-8 shrink-0 rounded-full px-3 text-xs font-normal sm:h-10 sm:px-5 sm:text-sm"
       >
         <Link href={COMPANY_FOLLOWERS_ROUTE}>{t('view-all')}</Link>
       </Button>

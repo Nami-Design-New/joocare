@@ -51,6 +51,8 @@
   --color-cv-builder-skill-surface: var(--cv-builder-skill-surface);
   --color-cv-builder-skill-text: var(--cv-builder-skill-text);
   --color-cv-builder-skill-border: var(--cv-builder-skill-border);
+  --color-cv-builder-sheet: var(--cv-builder-sheet);
+  --color-cv-builder-period: var(--cv-builder-period);
   --color-question-card-surface: var(--question-card-surface);
   --color-question-card-border: var(--question-card-border);
   --color-question-card-title: var(--question-card-title);
@@ -62,7 +64,6 @@
   --color-question-card-chip: var(--question-card-chip);
   --color-answer-missing: var(--answer-missing);
   --color-profile-accent: var(--profile-accent);
-  --color-profile-online: var(--profile-online);
   --color-profile-verified: var(--profile-verified);
   --color-job-status-open: var(--job-status-open);
   --color-job-status-active: var(--job-status-active);
@@ -162,13 +163,69 @@
   --color-why-bg-glow: var(--why-bg-glow);
   --color-why-bg-mid: var(--why-bg-mid);
   --color-why-ink: var(--why-ink);
-  --color-why-ink-muted: var(--why-ink-muted);
-  --color-why-line: var(--why-line);
-  --color-why-mint: var(--why-mint);
-  --color-why-green: var(--why-green);
-  --color-why-green-light: var(--why-green-light);
-  --color-legacy-accent: var(--legacy-accent);
-  --color-legacy-accent-light: var(--legacy-accent-light);
+  --color-why-ink-soft: var(--why-ink-soft);
+  --color-why-aqua: var(--why-aqua);
+  --color-why-glow: var(--why-glow);
+  --color-why-glow-soft: var(--why-glow-soft);
+  --color-why-label: var(--why-label);
+  --color-why-core: var(--why-core);
+  --color-why-core-edge: var(--why-core-edge);
+  --color-why-danger: var(--why-danger);
+  --color-why-danger-light: var(--why-danger-light);
+  --color-why-cell-green: var(--why-cell-green);
+  --color-why-cell-green-light: var(--why-cell-green-light);
+  --color-why-cell-mint: var(--why-cell-mint);
+  --color-why-cell-ink: var(--why-cell-ink);
+  --color-why-cell-core: var(--why-cell-core);
+  --color-why-cell-core-mid: var(--why-cell-core-mid);
+  --color-why-cell-core-edge: var(--why-cell-core-edge);
+
+  /* AI engine: one meteor turn, and each step lights up as the meteor passes it. */
+  --animate-ai-engine-orbit: spin 18s linear infinite;
+  --animate-ai-engine-step-icon: ai-engine-step-icon 18s ease-in-out infinite;
+  --animate-ai-engine-step-label: ai-engine-step-label 18s ease-in-out infinite;
+
+  @keyframes ai-engine-step-icon {
+    0%,
+    6%,
+    100% {
+      scale: 1.12;
+      border-color: var(--color-why-glow);
+      background-color: color-mix(
+        in oklab,
+        var(--color-why-glow) 22%,
+        var(--color-why-core)
+      );
+      box-shadow: 0 0 18px
+        color-mix(in oklab, var(--color-why-glow) 55%, transparent);
+    }
+    18%,
+    92% {
+      scale: 1;
+      border-color: color-mix(in oklab, var(--color-why-glow) 25%, transparent);
+      background-color: color-mix(
+        in oklab,
+        var(--color-why-core) 70%,
+        transparent
+      );
+      box-shadow: 0 0 0 transparent;
+    }
+  }
+
+  @keyframes ai-engine-step-label {
+    0%,
+    6%,
+    100% {
+      color: var(--color-why-ink);
+      text-shadow: 0 0 12px
+        color-mix(in oklab, var(--color-why-glow) 60%, transparent);
+    }
+    18%,
+    92% {
+      color: var(--color-why-label);
+      text-shadow: 0 0 0 transparent;
+    }
+  }
 }
 
 /* ════════════════════════════════════════
@@ -222,6 +279,10 @@
   --cv-builder-skill-surface: #eaf6ed;
   --cv-builder-skill-text: #075e1b;
   --cv-builder-skill-border: #087b22;
+  /* Background of the CV page in the "View CV" preview. */
+  --cv-builder-sheet: #f7faf7;
+  /* Date range next to each entry on the CV document timeline. */
+  --cv-builder-period: #55645f;
   /* Yes / no question card (mobility: relocation, driving license) */
   --question-card-surface: #fdfefe;
   --question-card-border: #edf0f5;
@@ -234,9 +295,8 @@
   --question-card-chip: #e4f2ec;
   /* Screening answers review: unanswered (missing) question */
   --answer-missing: #d97706;
-  /* Candidate profile side panel (avatar ring, online dot, verified badge) */
+  /* Candidate profile side panel (avatar ring, verified badge) */
   --profile-accent: #29b89e;
-  --profile-online: #17993d;
   --profile-verified: #e5f2e8;
   /* Candidate job search status badge dots */
   --job-status-open: #047857;
@@ -310,18 +370,28 @@
   --avatar-green-bg: #d8fae0;
 
   /* Home "Why Joocare" — dark AI engine section */
-  --why-bg: #0b1012;
-  --why-bg-glow: #17211f;
-  --why-bg-mid: #111819;
-  --why-ink: #e9f1ec;
-  --why-ink-muted: rgba(233, 241, 236, 0.68);
-  --why-line: rgba(206, 243, 213, 0.12);
-  --why-grid: rgba(206, 243, 213, 0.045);
-  --why-mint: #cef3d5;
-  --why-green: #1fad36;
-  --why-green-light: #61d174;
-  --legacy-accent: #c9806f;
-  --legacy-accent-light: #de9886;
+  --why-bg: #09211a;
+  --why-bg-glow: #052a22;
+  --why-bg-mid: #0b362b;
+  --why-ink: #f4fffb;
+  --why-ink-soft: #d6ebe2;
+  --why-aqua: #65fbd2;
+  --why-glow: #3cffb4;
+  --why-glow-soft: #7dffe3;
+  --why-label: #d8fff6;
+  --why-core: #0e3a2f;
+  --why-core-edge: #061f19;
+  --why-danger: #ff5353;
+  --why-danger-light: #ff7b7b;
+
+  /* AI engine centre: the animated dot cell inside its charcoal circle */
+  --why-cell-green: #1fad36;
+  --why-cell-green-light: #61d174;
+  --why-cell-mint: #cef3d5;
+  --why-cell-ink: #e9f1ec;
+  --why-cell-core: #1d2729;
+  --why-cell-core-mid: #121a1c;
+  --why-cell-core-edge: #0d1315;
 
   /* Accent — lighter green tint for hover/active states */
   --accent: oklch(0.468 0.148 145 / 8%); /* second-color08 */
@@ -542,18 +612,6 @@
 @layer utilities {
   .bg-primary-gradient {
     background: var(--bg-primary-gradient);
-  }
-  .bg-why-grid {
-    background-image:
-      linear-gradient(var(--why-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--why-grid) 1px, transparent 1px);
-    background-size: 44px 44px;
-    background-position: center;
-    mask-image: radial-gradient(
-      ellipse 80% 75% at 50% 55%,
-      black 35%,
-      rgb(0 0 0 / 50%) 100%
-    );
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;

@@ -2,8 +2,10 @@ import { z } from 'zod';
 
 type CreateContactSchemaOptions = {
   nameRequired?: string;
+  emailRequired?: string;
   emailInvalid?: string;
   inquiryTypeRequired?: string;
+  messageRequired?: string;
   messageMin?: string;
   otherInquiryTypeRequired?: string;
   phoneRequired?: string;
@@ -13,8 +15,10 @@ type CreateContactSchemaOptions = {
 
 export const createContactSchema = ({
   nameRequired = 'Name is required',
+  emailRequired = 'Email is required',
   emailInvalid = 'Email is invalid',
   inquiryTypeRequired = 'Inquiry type is required',
+  messageRequired = 'Message is required',
   messageMin = 'Message must be at least 10 characters',
   otherInquiryTypeRequired = 'Other inquiry type is required',
   phoneRequired = 'Phone number is required',
@@ -25,13 +29,13 @@ export const createContactSchema = ({
     .object({
       role: z.enum(['candidate', 'employer']),
       name: z.string().trim().min(2, nameRequired),
-      email: z.email(emailInvalid),
+      email: z.string().min(1, emailRequired).pipe(z.email(emailInvalid)),
       phone: z.string(),
       countryId: z.string(),
       cityId: z.string(),
       inquiryTypeId: z.string().min(1, inquiryTypeRequired),
       inquiryTypeTitle: z.string(),
-      message: z.string().trim().min(10, messageMin),
+      message: z.string().trim().min(1, messageRequired).min(10, messageMin),
     })
     .superRefine((data, context) => {
       if (

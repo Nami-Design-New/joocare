@@ -23,7 +23,7 @@ const MyProfilePage = () => {
         companyProfileData={companyProfileData as TCompanyProfileViewModel}
         isPending={isPending}
       />
-      <FollowersSummaryCard className="relative z-10 ms-auto w-fit sm:-mt-18" />
+      <FollowersSummaryCard className="relative z-10 ms-auto w-full sm:-mt-18 sm:w-fit" />
       <AboutSection
         companyProfileData={companyProfileData as TCompanyProfileViewModel}
         isPending={isPending}

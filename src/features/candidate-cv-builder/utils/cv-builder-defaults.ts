@@ -6,6 +6,7 @@ type Values<K extends keyof CvBuilderValues> = CvBuilderValues[K];
 export const emptyLanguage = (): Values<'personal'>['languages'][number] => ({
   language: '',
   proficiency: '',
+  proficiencyLabel: '',
 });
 
 export const emptyEducation = (): Values<'educations'>[number] => ({
@@ -48,7 +49,10 @@ export const emptyPublication = (): Values<'research'>['items'][number] => ({
 
 export const emptyConference = (): Values<'conferences'>['items'][number] => ({
   name: '',
-  location: '',
+  country: '',
+  countryLabel: '',
+  city: '',
+  cityLabel: '',
   date: '',
 });
 
@@ -62,6 +66,7 @@ export function getEmptyCvValues(): CvBuilderValues {
       nationalityLabel: '',
       yearOfBirth: '',
       maritalStatus: '',
+      maritalStatusLabel: '',
       country: '',
       countryLabel: '',
       city: '',
@@ -75,10 +80,11 @@ export function getEmptyCvValues(): CvBuilderValues {
       yearsOfExperience: '',
       experienceLabel: '',
       specialty: '',
-      specialtyLabel: '',
       subspecialty: '',
       hasLicense: false,
+      licenseName: '',
       availableNow: false,
+      otherJobTitle: '',
     },
     summary: { text: '' },
     educations: [emptyEducation()],

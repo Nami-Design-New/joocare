@@ -20,12 +20,12 @@ export default function CvPdfUploader({
   onUploaded,
   onFailed,
 }: CvPdfUploaderProps) {
-  const cv = useCvDocument(values);
+  const { cv, isReady } = useCvDocument(values);
   const uploadCv = useUploadCvBuilderCv();
   const uploadStarted = useRef(false);
 
   const attachDocument = (element: HTMLDivElement | null) => {
-    if (!element || uploadStarted.current) return;
+    if (!element || !isReady || uploadStarted.current) return;
     uploadStarted.current = true;
     uploadCv
       .mutateAsync({ element, fileName: `${cv.name || 'cv'}.pdf` })

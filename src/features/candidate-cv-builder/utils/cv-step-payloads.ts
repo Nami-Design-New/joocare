@@ -1,5 +1,8 @@
+import { isMonthValue } from '@/shared/lib/month-value';
 import { parsePhoneNumber } from 'react-phone-number-input';
+import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import type { CvBuilderValues } from '../types/cv-builder.types';
+import { formatConferenceLocation } from './conference-location';
 
 export class CvStepPayloadError extends Error {
   constructor() {
@@ -14,15 +17,26 @@ function toId(value: string) {
   return id;
 }
 
+// Only a well-formed `YYYY-MM` month is sent, as the first day of that month.
 function date(value: string) {
-  return value ? `${value}-01` : undefined;
+  return isMonthValue(value) ? `${value}-01` : undefined;
 }
 
 function text(value: string) {
   return value.trim();
 }
 
-export function buildCvStepPayload(step: number, values: CvBuilderValues) {
+// An optional text field: its value, or `null` when the candidate emptied a
+// value the server has (a missing key keeps the old value there).
+export function optionalText(value: string, savedValue?: string) {
+  return text(value) || (savedValue?.trim() ? null : undefined);
+}
+
+export function buildCvStepPayload(
+  step: number,
+  values: CvBuilderValues,
+  saved: Partial<CvBuilderValues> = {},
+) {
   switch (step) {
     case 1:
       return {
@@ -56,31 +70,37 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
         ...(phone?.countryCallingCode
           ? { phone_code: `+${phone.countryCallingCode}` }
           : {}),
-        ...(text(values.contact.linkedin)
-          ? { linkedin: text(values.contact.linkedin) }
-          : {}),
+        linkedin: optionalText(
+          values.contact.linkedin,
+          saved.contact?.linkedin,
+        ),
       };
     }
     case 3:
       return {
-        job_title_id: toId(values.jobProfile.jobTitle),
+        // "Other" sends the typed title instead of a lookup id.
+        ...(values.jobProfile.jobTitle === OTHER_JOB_TITLE
+          ? { job_title: text(values.jobProfile.otherJobTitle) }
+          : { job_title_id: toId(values.jobProfile.jobTitle) }),
         ...(values.jobProfile.yearsOfExperience
           ? { experience_id: toId(values.jobProfile.yearsOfExperience) }
           : {}),
-        ...(values.jobProfile.specialty
-          ? { specialty_id: toId(values.jobProfile.specialty) }
+        ...(text(values.jobProfile.specialty)
+          ? { specialty_title: text(values.jobProfile.specialty) }
           : {}),
-        ...(text(values.jobProfile.subspecialty)
+        sub_specialty_title: optionalText(
+          values.jobProfile.subspecialty,
+          saved.jobProfile?.subspecialty,
+        ),
+        has_professional_license: values.jobProfile.hasLicense,
+        ...(values.jobProfile.hasLicense
           ? {
-              sub_specialty_title: text(values.jobProfile.subspecialty),
+              professional_license_name: text(values.jobProfile.licenseName),
             }
           : {}),
-        has_professional_license: values.jobProfile.hasLicense,
         is_available_now: values.jobProfile.availableNow,
       };
     case 4:
-      return { professional_summary: text(values.summary.text) };
-    case 5:
       return {
         education: values.educations
           .filter((item) => text(item.degree) || text(item.university))
@@ -95,7 +115,7 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
             ...(date(item.endDate) ? { end_date: date(item.endDate) } : {}),
           })),
       };
-    case 6:
+    case 5:
       return {
         certificates: values.certificates
           .filter((item) => text(item.name))
@@ -110,7 +130,7 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
             ...(date(item.endDate) ? { end_date: date(item.endDate) } : {}),
           })),
       };
-    case 7:
+    case 6:
       return values.experience.freshGraduate
         ? { is_fresher: true, fresher_bio: text(values.experience.profile) }
         : {
@@ -118,11 +138,19 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
             experiences: values.experience.items
               .filter((item) => text(item.organization))
               .map((item) => ({
-                // Job title and employment type are optional in the backend.
-                ...(text(item.otherJobTitle) || item.jobTitle
-                  ? { title: text(item.otherJobTitle) || item.jobTitle }
-                  : {}),
-                ...(item.jobTitle ? { job_title_id: toId(item.jobTitle) } : {}),
+                // "Other" sends only the typed title; a listed one its id + name.
+                ...(item.jobTitle === OTHER_JOB_TITLE
+                  ? text(item.otherJobTitle)
+                    ? { title: text(item.otherJobTitle) }
+                    : {}
+                  : item.jobTitle
+                    ? {
+                        job_title_id: toId(item.jobTitle),
+                        ...(item.jobTitleLabel
+                          ? { title: item.jobTitleLabel }
+                          : {}),
+                      }
+                    : {}),
                 company: text(item.organization),
                 ...(date(item.startDate)
                   ? { start_date: date(item.startDate) }
@@ -141,14 +169,13 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
                   .map((entry) => ({ responsibility: text(entry.value) })),
               })),
           };
-    case 8:
+    case 7:
       return {
         skills: values.skills
           .filter((skill) => text(skill.label))
           .map((skill) => {
             const id = Number(skill.id);
-            const isChosen =
-              !skill.isCustom && Number.isInteger(id) && id > 0;
+            const isChosen = !skill.isCustom && Number.isInteger(id) && id > 0;
 
             // Chosen suggestions send their lookup id; "add another" sends a title.
             return isChosen
@@ -156,7 +183,7 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
               : { skill_title: text(skill.label) };
           }),
       };
-    case 9:
+    case 8:
       return values.research.enabled
         ? {
             has_researches: true,
@@ -170,7 +197,7 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
               })),
           }
         : { has_researches: false };
-    case 10:
+    case 9:
       return values.conferences.enabled
         ? {
             has_conferences: true,
@@ -178,13 +205,13 @@ export function buildCvStepPayload(step: number, values: CvBuilderValues) {
               .filter((item) => text(item.name))
               .map((item) => ({
                 title: text(item.name),
-                ...(text(item.location)
-                  ? { location: text(item.location) }
-                  : {}),
+                location: formatConferenceLocation(item),
                 ...(item.date ? { date: item.date } : {}),
               })),
           }
         : { has_conferences: false };
+    case 10:
+      return { professional_summary: text(values.summary.text) };
     default:
       throw new CvStepPayloadError();
   }

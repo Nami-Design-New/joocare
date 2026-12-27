@@ -3,13 +3,8 @@ import type { AtsMatchMode, AtsMatchView } from '../types/cv-match-ats.types';
 // Switch to 'coming-soon' to gate the feature: "CV Analysis" then opens the Coming Soon modal.
 export const CV_MATCH_ATS_MODE: AtsMatchMode = 'live';
 
-// Design only: how long the mock analysis runs before the results show.
-export const ATS_ANALYZING_DURATION_MS = 2500;
-
 export const ATS_MATCH_VIEWS: readonly AtsMatchView[] = [
   'intro',
-  'analyzing',
-  'results',
   'coming-soon',
 ];
 

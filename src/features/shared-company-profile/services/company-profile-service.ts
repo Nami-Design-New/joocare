@@ -10,33 +10,25 @@ import {
   buildCompanyJobsSearchParams,
   FetchCompanyJobsPageOptions,
 } from '../utils/company-jobs-utils';
-import { getTimeZone } from '@/shared/lib/fetch-manager';
+import { apiFetch, getTimeZone } from '@/shared/lib/fetch-manager';
 
 export async function getCompanyProfile(
   slug: string,
 ): Promise<CompanyProfileApiResponse['data']> {
   const locale = await getLocale();
   const authSession = await getNextAuthToken();
-  const response = await fetch(`${getUserApiUrl()}/companies/${slug}`, {
-    headers: {
-      Accept: 'application/json',
-      'Accept-Language': locale,
-      'X-Timezone': getTimeZone(),
-      ...(authSession?.accessToken
-        ? { Authorization: `Bearer ${authSession.accessToken}` }
-        : {}),
-    },
-    cache: 'no-store',
+  const { ok, data, statusCode } = await apiFetch<
+    CompanyProfileApiResponse['data']
+  >(`${getUserApiUrl()}/companies/${slug}`, {
+    method: 'GET',
+    locale,
+    token: authSession?.accessToken,
   });
 
-  if (!response.ok) {
-    throw createHttpStatusError(
-      response.status,
-      'Can not fetch Company profile',
-    );
+  if (!ok) {
+    throw createHttpStatusError(statusCode, 'Can not fetch Company profile');
   }
-  const payload = (await response.json()) as CompanyProfileApiResponse;
-  const companyProfile = payload.data;
+  const companyProfile = data?.data;
 
   if (!companyProfile) {
     throw new Error('company profile  payload is missing');

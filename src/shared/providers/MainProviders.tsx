@@ -9,6 +9,7 @@ import { Provider } from 'react-redux';
 import { Toaster } from 'sonner';
 import NextTopLoader from 'nextjs-toploader';
 import UnauthorizedSessionHandler from '@/features/auth/components/UnauthorizedSessionHandler';
+import PendingLogoutToast from '@/features/auth/components/PendingLogoutToast';
 import { makeStore, type AppStore } from './redux/store';
 import TanstackQueryProvider from './tanstack-query/TanstackQueryProvider';
 
@@ -47,6 +48,7 @@ export default function MainProviders({
             <NextTopLoader showSpinner={false} color={`var(--secondary)`} />
             {children}
             <Toaster position="top-right" richColors closeButton />
+            <PendingLogoutToast />
           </Provider>
         </NextAuthProvider>
       </TanstackQueryProvider>

@@ -5,8 +5,10 @@ import { useSession } from 'next-auth/react';
 import { useLocale } from 'next-intl';
 import { getRecommendedJobsService } from '../services/recommended-jobs-service';
 
+export const RECOMMENDED_JOBS_QUERY_KEY = 'candidate-recommended-jobs';
+
 export const recommendedJobsQueryKey = (locale: string, page: number) => [
-  'candidate-recommended-jobs',
+  RECOMMENDED_JOBS_QUERY_KEY,
   locale,
   page,
 ];
@@ -20,5 +22,7 @@ export default function useGetRecommendedJobs(page: number, enabled: boolean) {
     queryKey: recommendedJobsQueryKey(locale, page),
     queryFn: () => getRecommendedJobsService({ locale, token, page }),
     enabled: enabled && status === 'authenticated' && Boolean(token),
+    // Applying happens on the job details page; refetch stale jobs on return.
+    refetchOnMount: true,
   });
 }

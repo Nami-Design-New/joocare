@@ -47,7 +47,7 @@ export default function AiChatInput({ chat }: AiChatInputProps) {
           </ul>
         ) : null}
         <textarea
-          rows={1}
+          rows={3}
           value={chat.draft}
           onChange={(event) => chat.setDraft(event.target.value)}
           onKeyDown={(event) => {
@@ -58,7 +58,7 @@ export default function AiChatInput({ chat }: AiChatInputProps) {
           }}
           aria-label={t('ask-placeholder')}
           placeholder={t('ask-placeholder')}
-          className="max-h-40 resize-none bg-transparent px-2 py-1 text-sm outline-none placeholder:text-foreground/45"
+          className="field-sizing-content max-h-40 min-h-20 resize-none bg-transparent px-2 py-1 text-sm outline-none placeholder:text-foreground/45"
         />
         <div className="flex items-center justify-between gap-2">
           <button

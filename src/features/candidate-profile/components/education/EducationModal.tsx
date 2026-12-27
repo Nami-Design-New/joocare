@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import EducationFormModal, {
   EMPTY_EDUCATION_FORM,
   type EducationFormValues,
@@ -76,13 +77,7 @@ export function EducationModal({
     fetchNextPage,
   } = useGetCountries(countrySearch);
   const countryOptions = useMemo(
-    () =>
-      countries
-        .map((country) => ({
-          label: String(country.title ?? country.name ?? ''),
-          value: String(country.id),
-        }))
-        .filter((country) => country.label),
+    () => toCountryOptions(countries),
     [countries],
   );
 

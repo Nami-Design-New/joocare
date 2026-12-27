@@ -11,7 +11,7 @@ import type {
   QualificationViewModel,
 } from '@/features/candidate-credentials/types/qualification.types';
 import type { CandidateProfileViewModel } from '@/features/candidate-profile/types/profile.types';
-import type { CANDIDATE_JOB_SEARCH_STATUSES } from '../constants/candidate-job-search-status';
+import type { JobSearchStatus } from '@/shared/lib/job-search-status';
 
 export type CandidateProfileDetailKey =
   | 'email'
@@ -20,6 +20,8 @@ export type CandidateProfileDetailKey =
   | 'experience'
   | 'specialty'
   | 'subspecialty'
+  | 'domain'
+  | 'category'
   | 'age'
   | 'gender'
   | 'religion'
@@ -30,45 +32,31 @@ export type CandidateProfileDetail = {
   value: string;
 };
 
-export type CandidateProfilePlaceholder = '-' | '#';
-
-export type CandidateProfileList = string[] | CandidateProfilePlaceholder;
-
 export type CandidateCareerPreferences = {
-  desiredDesignations: CandidateProfileList;
-  preferredWorkLocations: CandidateProfileList;
-  desiredIndustries: CandidateProfileList;
-  noticePeriod: string;
-  willingToRelocate: string;
+  desiredDesignations: string[];
+  preferredWorkLocations: string[];
+  desiredIndustries: string[];
+  noticePeriod: string | null;
+  willingToRelocate: string | null;
 };
 
-export type CandidateJobSearchStatus =
-  (typeof CANDIDATE_JOB_SEARCH_STATUSES)[number]['value'];
-
 export type CandidateProfileSummary = {
-  jobSearchStatus?: CandidateJobSearchStatus;
-  jobSearchStatusPlaceholder?: CandidateProfilePlaceholder;
+  jobSearchStatus?: JobSearchStatus;
   lastActive: string | null;
   details: CandidateProfileDetail[];
-  languages: CandidateProfileList;
-  drivingLicense: string;
-  licenseCountries: CandidateProfileList;
+  languages: string[];
+  drivingLicense: string | null;
+  licenseCountries: string[];
 };
 
 export type ProjectCandidateProfile = {
   profile: CandidateProfileViewModel;
   summary: CandidateProfileSummary;
   careerPreferences: CandidateCareerPreferences;
-  clinicalPrivileges: CandidateProfileList;
+  clinicalPrivileges: string[];
   qualifications: QualificationViewModel[];
   certificates: CertificateViewModel[];
   licenses: LicenseViewModel[];
-  sectionPlaceholders?: Partial<
-    Record<
-      'educations' | 'skills' | 'experiences' | CandidateCredentialTab,
-      CandidateProfilePlaceholder
-    >
-  >;
 };
 
 export type CandidateCredentialTab =
@@ -105,9 +93,14 @@ export type CandidateProfileApiItem = {
   title: string | null;
   specialty: ProfileLookupApiItem | null;
   subspecialty: ProfileLookupApiItem | null;
+  // Free text saved by the candidate; the API does not return these two yet.
+  specialty_title?: string | null;
+  subspecialty_title?: string | null;
+  domain?: ProfileLookupApiItem | null;
+  category?: ProfileLookupApiItem | null;
   experience: ProfileLookupApiItem | null;
   religion: ProfileLookupApiItem | null;
-  domain?: ProfileLookupApiItem | null;
+  /** Localized relative time, ready to display ("2 days ago"). */
   last_active_at?: string | null;
   has_driving_license?: boolean | null;
   willing_to_relocate?: boolean | null;
@@ -116,6 +109,7 @@ export type CandidateProfileApiItem = {
     job_titles?:
       | { id: number; job_title?: ProfileLookupApiItem | null }[]
       | null;
+    domains?: { id: number; domain?: ProfileLookupApiItem | null }[] | null;
     availability?: ProfileLookupApiItem | null;
   } | null;
   experiences?:

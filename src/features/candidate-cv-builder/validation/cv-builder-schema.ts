@@ -1,10 +1,35 @@
 import { z } from 'zod';
+import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
+import { RESPONSIBILITY_MAX_LENGTH } from '../constants';
+import { getTodayIsoDate } from '../utils/today';
 import { isValidGpa } from '@/shared/lib/gpa';
+import { isMonthValue } from '@/shared/lib/month-value';
+import { hasValidNationalPhoneLength } from '@/shared/lib/phone';
 
 const URL_PATTERN = /^https?:\/\/\S+\.\S+$/;
+const MIN_AGE = 17;
+
+// True when the birth date (`YYYY-MM-DD`) is at least MIN_AGE years before today.
+function isOldEnough(value: string) {
+  const birthDate = new Date(value);
+  if (Number.isNaN(birthDate.getTime())) return false;
+
+  const latestAllowed = new Date();
+  latestAllowed.setFullYear(latestAllowed.getFullYear() - MIN_AGE);
+  return birthDate <= latestAllowed;
+}
+
+// True for an empty date or a `YYYY-MM-DD` date up to today.
+function isNotInFuture(value: string) {
+  return !value || value <= getTodayIsoDate();
+}
 
 type CvBuilderSchemaMessages = {
   required: string;
+  responsibilityMax: string;
+  minAge: string;
+  futureDate: string;
+  invalidPhone: string;
   invalidEmail: string;
   invalidUrl: string;
   invalidGpa: string;
@@ -18,19 +43,21 @@ export function createCvEducationSchema(
   messages: Pick<CvBuilderSchemaMessages, 'required' | 'invalidGpa'>,
 ) {
   const required = z.string().trim().min(1, messages.required);
+  // A malformed month counts as missing (the picker shows it as empty).
+  const requiredMonth = required.refine(isMonthValue, messages.required);
 
   return z.object({
     degree: required,
     university: required,
     country: required,
     countryLabel: z.string().optional(),
-    startDate: required,
+    startDate: requiredMonth,
     endDate: z.string(),
     gpa: required.refine(isValidGpa, messages.invalidGpa),
   });
 }
 
-// One work-experience entry. In the wizard, organization is only required when not a fresh graduate (see below).
+// One work-experience entry. In the wizard, its fields are only required when not a fresh graduate (see below).
 export function createCvExperienceItemSchema() {
   return z.object({
     jobTitle: z.string(),
@@ -46,21 +73,43 @@ export function createCvExperienceItemSchema() {
   });
 }
 
-// Experience added from the shared Add Experience modal: organization and start date are required.
+// Experience added from the shared Add Experience modal: job title, organization and start date are required.
 export function createCvExperienceModalSchema(
-  messages: Pick<CvBuilderSchemaMessages, 'required'>,
+  messages: Pick<CvBuilderSchemaMessages, 'required' | 'responsibilityMax'>,
 ) {
   const required = z.string().trim().min(1, messages.required);
+  // A malformed month counts as missing (the picker shows it as empty).
+  const requiredMonth = required.refine(isMonthValue, messages.required);
 
-  return createCvExperienceItemSchema().extend({
-    organization: required,
-    startDate: required,
-  });
+  return createCvExperienceItemSchema()
+    .extend({
+      jobTitle: required,
+      organization: required,
+      startDate: requiredMonth,
+      responsibilities: z.array(
+        z.object({
+          value: z
+            .string()
+            .max(RESPONSIBILITY_MAX_LENGTH, messages.responsibilityMax),
+        }),
+      ),
+    })
+    .superRefine((value, context) => {
+      if (value.jobTitle === OTHER_JOB_TITLE && !value.otherJobTitle.trim()) {
+        context.addIssue({
+          code: 'custom',
+          path: ['otherJobTitle'],
+          message: messages.required,
+        });
+      }
+    });
 }
 
 // One schema for the whole wizard; each step validates its own key (see CV_BUILDER_STEPS).
 export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
   const required = z.string().trim().min(1, messages.required);
+  // A malformed month counts as missing (the picker shows it as empty).
+  const requiredMonth = required.refine(isMonthValue, messages.required);
   const optional = z.string();
   const optionalUrl = z
     .string()
@@ -91,12 +140,16 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
     });
   };
 
-  const language = z.object({ language: required, proficiency: required });
+  const language = z.object({
+    language: required,
+    proficiency: required,
+    proficiencyLabel: z.string().optional(),
+  });
   const education = createCvEducationSchema(messages);
   const certificate = z.object({
     name: required,
     organization: required,
-    startDate: required,
+    startDate: requiredMonth,
     endDate: optional,
   });
   const experienceItem = createCvExperienceItemSchema();
@@ -109,8 +162,11 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
   });
   const conference = z.object({
     name: optional,
-    location: optional,
-    date: optional,
+    country: optional,
+    countryLabel: z.string().optional(),
+    city: optional,
+    cityLabel: z.string().optional(),
+    date: optional.refine(isNotInFuture, messages.futureDate),
   });
 
   return z.object({
@@ -119,8 +175,9 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
       fullName: required,
       nationality: required,
       nationalityLabel: z.string().optional(),
-      yearOfBirth: required,
+      yearOfBirth: required.refine(isOldEnough, messages.minAge),
       maritalStatus: optional,
+      maritalStatusLabel: z.string().optional(),
       country: required,
       countryLabel: z.string().optional(),
       city: required,
@@ -129,20 +186,33 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
     }),
     contact: z.object({
       email: required.pipe(z.email(messages.invalidEmail)),
-      phone: required,
+      phone: required.refine(
+        hasValidNationalPhoneLength,
+        messages.invalidPhone,
+      ),
       linkedin: optionalUrl,
     }),
-    jobProfile: z.object({
-      jobTitle: required,
-      jobTitleLabel: z.string().optional(),
-      yearsOfExperience: required,
-      experienceLabel: z.string().optional(),
-      specialty: required,
-      specialtyLabel: z.string().optional(),
-      subspecialty: optional,
-      hasLicense: z.boolean(),
-      availableNow: z.boolean(),
-    }),
+    jobProfile: z
+      .object({
+        jobTitle: required,
+        jobTitleLabel: z.string().optional(),
+        yearsOfExperience: required,
+        experienceLabel: z.string().optional(),
+        specialty: required,
+        subspecialty: optional,
+        hasLicense: z.boolean(),
+        licenseName: z.string(),
+        availableNow: z.boolean(),
+        otherJobTitle: z.string(),
+      })
+      .superRefine((value, context) => {
+        if (value.jobTitle === OTHER_JOB_TITLE) {
+          requireFields(value, ['otherJobTitle'], [], context);
+        }
+        if (value.hasLicense) {
+          requireFields(value, ['licenseName'], [], context);
+        }
+      }),
     summary: z.object({ text: required }),
     educations: z.array(education),
     certificates: z.array(certificate),
@@ -161,10 +231,20 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
         value.items.forEach((item, index) => {
           requireFields(
             item,
-            ['organization', 'startDate'],
+            item.jobTitle === OTHER_JOB_TITLE
+              ? ['jobTitle', 'organization', 'startDate', 'otherJobTitle']
+              : ['jobTitle', 'organization', 'startDate'],
             ['items', index],
             context,
           );
+          item.responsibilities.forEach((entry, entryIndex) => {
+            if (entry.value.length <= RESPONSIBILITY_MAX_LENGTH) return;
+            context.addIssue({
+              code: 'custom',
+              path: ['items', index, 'responsibilities', entryIndex, 'value'],
+              message: messages.responsibilityMax,
+            });
+          });
           if (!item.responsibilities.some((entry) => entry.value.trim())) {
             context.addIssue({
               code: 'custom',
@@ -213,7 +293,7 @@ export function createCvBuilderSchema(messages: CvBuilderSchemaMessages) {
         value.items.forEach((item, index) => {
           requireFields(
             item,
-            ['name', 'location', 'date'],
+            ['name', 'country', 'city', 'date'],
             ['items', index],
             context,
           );

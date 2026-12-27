@@ -1,7 +1,6 @@
 'use client';
 
 import { Edit, Trash2 } from 'lucide-react';
-import Image from 'next/image';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -12,6 +11,7 @@ import { deleteLicenseAction } from '../../actions/license-actions';
 import { licensesQueryKeyPrefix } from '../../hooks/useGetLicenses';
 import { removeInfiniteItem } from '../../services/infinite-query-cache';
 import type { LicenseViewModel } from '../../types/license.types';
+import CredentialImage from '../shared/CredentialImage';
 import { LicenseModal } from './LicenseModal';
 
 export default function LicenseCard({
@@ -75,12 +75,12 @@ export default function LicenseCard({
     <>
       <section className="flex flex-col items-center justify-start gap-2 rounded-2xl border bg-white p-2 shadow">
         <div className="h-66 w-full grow">
-          <Image
+          <CredentialImage
             className="h-full w-full rounded-sm object-cover"
             width={400}
             height={264}
-            src={license.image ?? '/assets/credentials.svg'}
-            alt="credentials"
+            src={license.image}
+            title={license.title}
           />
         </div>
         <div className="flex w-full flex-col items-start justify-start gap-2 p-2">

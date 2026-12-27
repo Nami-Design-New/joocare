@@ -1,4 +1,3 @@
-
 export const ALL_RECRUITERS_VALUE = 'all';
 export const ALL_STATUSES_VALUE = 'all';
 export const DEFAULT_JOB_STATUS = 'open';

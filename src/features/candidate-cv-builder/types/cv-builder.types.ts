@@ -15,6 +15,8 @@ export type CvBuilderSummary = {
 };
 
 export type CvBuilderRemoteData = {
+  /** Server id of the CV (`null` before step one creates it). */
+  cvId: number | null;
   state: CvBuilderState;
   summary: CvBuilderSummary;
   /** One-based active step returned by `GET /cv/progress`. */
@@ -29,9 +31,12 @@ export type CvSuggestedSkill = { id: string; label: string };
 export type CvStepOnePayload = {
   name: string;
   image?: string;
+  /** Sent when the candidate removed the photo the server already has. */
+  delete_image?: true;
   nationality_id: number;
   birth_date?: string;
-  marital_status?: string;
+  /** `null` clears the saved status. */
+  marital_status?: string | null;
   country_id: number;
   city_id: number;
   languages: Array<{

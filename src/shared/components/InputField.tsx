@@ -3,6 +3,7 @@ import * as React from 'react';
 
 import { Input } from './ui/input';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
+import RequiredMark from './RequiredMark';
 import { cn } from '../lib/utils';
 import { useTranslations } from 'next-intl';
 
@@ -74,7 +75,8 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
       <div className={cn('flex w-full flex-col', containerStyles)}>
         {label && (
           <label htmlFor={id} className="mx-1 mb-1 font-semibold">
-            {label}{' '}
+            {label}
+            {props.required && <RequiredMark />}{' '}
             {hint && (
               <span className="text-sm font-normal text-muted-foreground">
                 {' '}

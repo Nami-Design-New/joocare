@@ -31,7 +31,8 @@ export default function AssessmentDetailsHeader({
         assessmentTitle={assessment.configuration.title}
         categoryId={assessment.categoryId}
         isPaused={assessment.isPaused}
-        canManage={assessment.source === 'company'}
+        canUpdate={assessment.canUpdate}
+        canDelete={assessment.canDelete}
       />
     </header>
   );

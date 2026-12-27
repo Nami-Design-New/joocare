@@ -42,6 +42,7 @@ export default function CompanyFollowActions({
           isFollowing={isFollowing}
           isPending={isPending}
           onToggle={onToggle}
+          className="h-12 px-6 text-base [&_svg:not([class*='size-'])]:size-5"
         />
       ) : null}
     </div>

@@ -125,7 +125,7 @@ export default function CandidateJobCard({
               {specialty}
             </li>
           </ul>
-          <div className="prose prose-sm mt-3 max-w-none text-sm md:text-base">
+          <div className="prose prose-sm mt-3 max-w-none text-sm wrap-break-word md:text-base">
             {excerpt || t('jobsPage.card-description-fallback')}
           </div>
         </div>

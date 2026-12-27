@@ -2,6 +2,7 @@
 
 import useGetAvailabilities from '@/shared/hooks/useGetAvailabilities';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetCurrencies from '@/shared/hooks/useGetCurrencies';
 import useGetDomains from '@/shared/hooks/useGetDomains';
 import useGetEducationLevels from '@/shared/hooks/useGetEducationLevels';
@@ -45,7 +46,7 @@ export const useVisaStatusLookup: LookupHook = () =>
 
 export const useCountryLookup: LookupHook = (search) => {
   const query = useGetCountries(search);
-  return toLookupField(query, query.countries);
+  return toLookupField(query, query.countries, toCountryOptions);
 };
 
 export const useDomainLookup: LookupHook = (search) => {

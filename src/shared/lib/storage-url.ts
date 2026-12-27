@@ -14,3 +14,18 @@ export function resolveStorageUrl(path: string | null | undefined) {
 
   return `${new URL(getBaseApiUrl()).origin}/${STORAGE_PREFIX}${relativePath}`;
 }
+
+// Stored path the API expects back ("https://host/storage/images/a.pdf" → "images/a.pdf").
+export function toStoragePath(url: string | null | undefined) {
+  const trimmedUrl = url?.trim();
+  if (!trimmedUrl) return null;
+
+  const path = /^https?:\/\//i.test(trimmedUrl)
+    ? new URL(trimmedUrl).pathname
+    : trimmedUrl;
+  const relativePath = path.replace(/^\/+/, '');
+
+  return relativePath.startsWith(STORAGE_PREFIX)
+    ? relativePath.slice(STORAGE_PREFIX.length)
+    : relativePath;
+}

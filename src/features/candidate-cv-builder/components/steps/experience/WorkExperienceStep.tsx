@@ -8,6 +8,7 @@ import ExperienceFormModal, {
 } from '@/shared/components/modals/ExperienceFormModal';
 import useGetEmploymentTypes from '@/shared/hooks/useGetEmploymentTypes';
 import useGetJobTitles from '@/shared/hooks/useGetJobTitles';
+import { RESPONSIBILITY_MAX_LENGTH } from '../../../constants';
 import { OTHER_JOB_TITLE } from '../../../constants/cv-builder-options';
 import { FRESH_GRADUATE_PROFILE } from '../../../constants/cv-builder-preview-data';
 import type { CvBuilderValues } from '../../../types/cv-builder.types';
@@ -40,7 +41,13 @@ function CvExperienceModal({
   const tWizard = useTranslations('candidatePage.buildCv.wizard');
   const tErrors = useTranslations('candidatePage.buildCv.errors');
   const schema = useMemo(
-    () => createCvExperienceModalSchema({ required: tErrors('required') }),
+    () =>
+      createCvExperienceModalSchema({
+        required: tErrors('required'),
+        responsibilityMax: tErrors('max-length', {
+          max: RESPONSIBILITY_MAX_LENGTH,
+        }),
+      }),
     [tErrors],
   );
 
@@ -52,11 +59,26 @@ function CvExperienceModal({
       submitLabel={tWizard('add')}
       schema={schema}
       dateType="month"
+      responsibilityMaxLength={RESPONSIBILITY_MAX_LENGTH}
       otherJobTitleValue={OTHER_JOB_TITLE}
       jobTitleField={jobTitleField}
       employmentTypeField={employmentTypeField}
       onSubmit={(values) => {
-        onAdd(values);
+        // The CV shows the job title's name, so it is kept with the id.
+        const isOther = values.jobTitle === OTHER_JOB_TITLE;
+        onAdd({
+          ...values,
+          otherJobTitle: isOther ? values.otherJobTitle : '',
+          jobTitleLabel: isOther
+            ? ''
+            : (jobTitleField.options.find(
+                (option) => option.value === values.jobTitle,
+              )?.label ?? ''),
+          employmentTypeLabel:
+            employmentTypeField.options.find(
+              (option) => option.value === values.employmentType,
+            )?.label ?? '',
+        });
         onClose();
       }}
     />
@@ -76,14 +98,17 @@ export default function WorkExperienceStep() {
     name: 'experience.freshGraduate',
   });
   const jobTitleOptions = useMemo(
-    () =>
-      jobTitles.jobTitles
+    () => [
+      // Always first, so a title that isn't listed can be typed.
+      { label: t('other-option'), value: OTHER_JOB_TITLE },
+      ...jobTitles.jobTitles
         .map((item) => ({
           label: String(item.title ?? item.name ?? ''),
           value: String(item.id ?? ''),
         }))
         .filter((item) => item.label && item.value),
-    [jobTitles.jobTitles],
+    ],
+    [jobTitles.jobTitles, t],
   );
   const employmentTypeOptions = useMemo(
     () =>

@@ -3,8 +3,8 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { CandidateProfileViewModel } from '@/features/candidate-profile/types/profile.types';
+import { findJobSearchStatus } from '@/shared/lib/job-search-status';
 import { cn } from '@/shared/lib/utils';
-import { CANDIDATE_JOB_SEARCH_STATUSES } from '../../constants/candidate-job-search-status';
 import type {
   CandidateProfileDetailKey,
   CandidateProfileSummary,
@@ -24,9 +24,7 @@ export default function CandidateProfileSidebar({
   summary,
 }: CandidateProfileSidebarProps) {
   const t = useTranslations('companyPage.projects.candidate-profile');
-  const status = CANDIDATE_JOB_SEARCH_STATUSES.find(
-    ({ value }) => value === summary.jobSearchStatus,
-  );
+  const status = findJobSearchStatus(summary.jobSearchStatus);
 
   return (
     <aside className="flex flex-col gap-7 rounded-2xl border bg-card p-4">
@@ -50,17 +48,11 @@ export default function CandidateProfileSidebar({
             <span
               className={cn(
                 '-mt-3.5 max-w-full rounded-full border-2 border-card px-3 py-0.5 text-[13px] font-semibold text-primary-foreground',
-                status.badgeClassName,
+                status.backgroundClassName,
               )}
             >
               {t(status.label)}
             </span>
-          )}
-          {summary.jobSearchStatusPlaceholder && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t('job-search-status')}{' '}
-              <bdi>{summary.jobSearchStatusPlaceholder}</bdi>
-            </p>
           )}
         </div>
         <div className="flex flex-col items-center gap-2">
@@ -88,39 +80,45 @@ export default function CandidateProfileSidebar({
         {summary.details.map((detail) => (
           <div
             key={detail.key}
-            className="flex items-center justify-between gap-4 p-2"
+            className="flex items-start justify-between gap-4 p-2"
           >
             <dt className="shrink-0 text-muted-foreground">{t(detail.key)}</dt>
+            {/* Long values wrap so the full text stays visible. */}
             <dd
-              title={detail.value}
               dir={LTR_DETAIL_KEYS.has(detail.key) ? 'ltr' : 'auto'}
-              className="min-w-0 truncate text-foreground"
+              className="min-w-0 text-end wrap-break-word text-foreground"
             >
               {detail.value}
             </dd>
           </div>
         ))}
 
-        <div className="flex flex-col gap-2 p-2">
-          <dt className="text-muted-foreground">{t('languages-known')}</dt>
-          <dd>
-            <CandidateProfileChips items={summary.languages} />
-          </dd>
-        </div>
+        {summary.languages.length > 0 && (
+          <div className="flex flex-col gap-2 p-2">
+            <dt className="text-muted-foreground">{t('languages-known')}</dt>
+            <dd>
+              <CandidateProfileChips items={summary.languages} />
+            </dd>
+          </div>
+        )}
 
-        <div className="flex items-center justify-between gap-4 p-2">
-          <dt className="text-muted-foreground">{t('driving-license')}</dt>
-          <dd className="text-foreground">{summary.drivingLicense}</dd>
-        </div>
+        {summary.drivingLicense && (
+          <div className="flex items-center justify-between gap-4 p-2">
+            <dt className="text-muted-foreground">{t('driving-license')}</dt>
+            <dd className="text-foreground">{summary.drivingLicense}</dd>
+          </div>
+        )}
 
-        <div className="ms-2 flex flex-col gap-2 border-s-2 border-border py-2 ps-4">
-          <dt className="text-[13px] text-muted-foreground">
-            {t('issuing-countries')}
-          </dt>
-          <dd>
-            <CandidateProfileChips items={summary.licenseCountries} />
-          </dd>
-        </div>
+        {summary.licenseCountries.length > 0 && (
+          <div className="ms-2 flex flex-col gap-2 border-s-2 border-border py-2 ps-4">
+            <dt className="text-[13px] text-muted-foreground">
+              {t('issuing-countries')}
+            </dt>
+            <dd>
+              <CandidateProfileChips items={summary.licenseCountries} />
+            </dd>
+          </div>
+        )}
       </dl>
     </aside>
   );

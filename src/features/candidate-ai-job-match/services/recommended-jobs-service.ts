@@ -45,7 +45,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function getPaginationMetadata(value: unknown): ApiRecommendedJobsPage | undefined {
+function getPaginationMetadata(
+  value: unknown,
+): ApiRecommendedJobsPage | undefined {
   if (!isRecord(value)) return undefined;
 
   const metadata = isRecord(value.meta) ? value.meta : value;
@@ -72,33 +74,48 @@ function getPaginationMetadata(value: unknown): ApiRecommendedJobsPage | undefin
   };
 }
 
-function hasPaginationMetadata(
-  page: ApiRecommendedJobsPage | undefined,
-) {
+function hasPaginationMetadata(page: ApiRecommendedJobsPage | undefined) {
   return Boolean(
     page &&
-      (page.current_page !== undefined ||
-        page.per_page !== undefined ||
-        page.total !== undefined ||
-        page.last_page !== undefined),
+    (page.current_page !== undefined ||
+      page.per_page !== undefined ||
+      page.total !== undefined ||
+      page.last_page !== undefined),
   );
 }
 
-function getSalary(job: ApiRecommendedJob) {
-  const amounts = [job.min_salary, job.max_salary]
-    .filter((value) => value !== null && value !== undefined && value !== '')
-    .map(String);
-
-  if (!job.has_salary && amounts.length === 0) return '';
-
-  const currency =
-    job.currency?.symbol ?? job.currency?.code ?? job.currency?.title ?? '';
-  return [currency, amounts.join('–')].filter(Boolean).join(' ');
+// The API sends "0" when a job has no salary, and formats the rest ("15,000").
+function toSalaryAmount(value: string | number | null | undefined) {
+  return toNumber(String(value ?? '').replaceAll(',', ''));
 }
 
-function toJobMatch(job: ApiRecommendedJob): JobMatch {
+// Short form used on the card, e.g. "$2K-$4K".
+function getSalary(job: ApiRecommendedJob, locale: string) {
+  const amounts = [job.min_salary, job.max_salary]
+    .map(toSalaryAmount)
+    .filter((amount) => amount > 0);
+
+  if (amounts.length === 0) return '';
+
+  const currency = job.currency?.code;
+  const formatter = new Intl.NumberFormat(locale, {
+    notation: 'compact',
+    maximumFractionDigits: 2,
+    ...(currency && {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'narrowSymbol',
+    }),
+  });
+
+  return [...new Set(amounts)]
+    .map((amount) => formatter.format(amount))
+    .join('-');
+}
+
+function toJobMatch(job: ApiRecommendedJob, locale: string): JobMatch {
   const score = toNumber(job.match_score ?? job.score);
-  const highlights = [job.experience?.title, job.specialty?.title].filter(
+  const highlights = [job.experience?.title, job.domain?.title?.trim()].filter(
     (value): value is string => Boolean(value),
   );
 
@@ -107,22 +124,24 @@ function toJobMatch(job: ApiRecommendedJob): JobMatch {
     title: job.title ?? job.job_title?.title ?? '',
     companyName: job.company?.name ?? '',
     companyLogo: job.company?.image ?? '',
-    location: [job.city?.title, job.country?.title].filter(Boolean).join(', '),
-    salary: getSalary(job),
+    location: [job.city?.name, job.country?.name].filter(Boolean).join(', '),
+    salary: getSalary(job, locale),
     employmentType: job.employment_type?.title ?? '',
     score,
     highlights,
+    isApplied: Boolean(job.is_applied),
   };
 }
 
 function toRecommendedJobsPage(
   payload: ApiRecommendedJobsResponse,
   requestedPage: number,
+  locale: string,
   outerResponse?: unknown,
 ): RecommendedJobsPage {
   const apiJobs = Array.isArray(payload)
     ? payload
-    : payload.data ?? payload.jobs ?? [];
+    : (payload.data ?? payload.jobs ?? []);
   const innerMetadata = Array.isArray(payload)
     ? undefined
     : getPaginationMetadata(payload);
@@ -136,7 +155,7 @@ function toRecommendedJobsPage(
     (toPositiveNumber(page?.last_page) ?? 1) * perPage;
 
   return {
-    jobs: apiJobs.map(toJobMatch),
+    jobs: apiJobs.map((job) => toJobMatch(job, locale)),
     currentPage: toPositiveNumber(page?.current_page) ?? requestedPage,
     perPage,
     total,
@@ -167,5 +186,5 @@ export async function getRecommendedJobsService({
     throw new Error(result.message ?? '');
   }
 
-  return toRecommendedJobsPage(payload, page, result.data);
+  return toRecommendedJobsPage(payload, page, locale, result.data);
 }

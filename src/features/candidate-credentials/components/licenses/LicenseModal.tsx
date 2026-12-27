@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import { storeUploadedFileAction } from '@/features/candidate-settings/actions/basic-info-actions';
 import {
   createLicenseAction,
@@ -144,12 +145,7 @@ export function LicenseModal({
     isFetchingNextPage,
   } = useGetCountries(countrySearch);
 
-  const countryOptions = countries
-    .map((country) => ({
-      label: String(country.title ?? country.name ?? ''),
-      value: String(country.id),
-    }))
-    .filter((country) => country.label);
+  const countryOptions = toCountryOptions(countries);
 
   const handleDialogContentRef = useCallback((node: HTMLDivElement | null) => {
     setDialogContentElement(node);

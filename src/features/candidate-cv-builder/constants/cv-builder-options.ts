@@ -23,14 +23,6 @@ export const COUNTRY_OPTIONS = toOptions([
   'Austria',
 ]);
 
-export const CONFERENCE_LOCATION_OPTIONS = toOptions([
-  'Dubai, UAE',
-  'Abu Dhabi, UAE',
-  'Riyadh, Saudi Arabia',
-  'Cairo, Egypt',
-  'Vienna, Austria',
-]);
-
 export const LANGUAGE_OPTIONS = toOptions([
   'Arabic',
   'English',

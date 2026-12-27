@@ -1,14 +1,10 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
-import {
-  notificationsQueryKey,
-  useNotificationsInfinite,
-} from '@/features/notifications/hooks/useGetAllNotifications';
+import { Suspense, useCallback, useEffect, useState } from 'react';
+import NotificationsPushListener from '@/features/notifications/components/NotificationsPushListener';
+import { useNotificationsInfinite } from '@/features/notifications/hooks/useGetAllNotifications';
+import { useRegisterFcmToken } from '@/features/notifications/hooks/useRegisterFcmToken';
 import { Link } from '@/i18n/navigation';
-import { requestNotificationPermission } from '@/shared/hooks/requestNotificationPermission';
-import { listenForMessages } from '@/shared/util/firebase-notifications';
-import { useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -21,8 +17,6 @@ import HeaderChatLink from './HeaderChatLink';
 import { useLocale, useTranslations } from 'next-intl';
 import useGetCompanyProfile from '@/features/company-profile/hooks/useGetCompanyProfile';
 import useGetCandidateProfile from '@/features/candidate-profile/hooks/useGetCandidateProfile';
-
-let hasRequestedNotificationPermissionAfterAuth = false;
 
 const CHAT_HREF = {
   company: '/company/chat',
@@ -43,8 +37,8 @@ function HeaderActionsButtons({ companyHeader }: { companyHeader: boolean }) {
   const locale = useLocale();
 
   const router = useRouter();
-  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const openNotifications = useCallback(() => setOpen(true), []);
 
   const { data: session, status } = useSession();
   const role = session?.authRole;
@@ -77,34 +71,16 @@ function HeaderActionsButtons({ companyHeader }: { companyHeader: boolean }) {
     enabled: isAuthed,
   });
 
-  useEffect(() => {
-    if (!isAuthed || !role) {
-      return;
-    }
+  const registerFcmToken = useRegisterFcmToken();
 
-    return listenForMessages(() => {
-      void queryClient.invalidateQueries({
-        queryKey: notificationsQueryKey(role),
-      });
-    });
-  }, [isAuthed, queryClient, role]);
-
-  useEffect(() => {
-    if (!isAuthed || hasRequestedNotificationPermissionAfterAuth) {
-      return;
-    }
-
-    hasRequestedNotificationPermissionAfterAuth = true;
-    void requestNotificationPermission();
-  }, [isAuthed]);
-
+  // Opening the drawer asks for permission again if it was not granted yet.
   useEffect(() => {
     if (!isAuthed || !open) {
       return;
     }
 
-    void requestNotificationPermission();
-  }, [isAuthed, open]);
+    registerFcmToken();
+  }, [isAuthed, open, registerFcmToken]);
 
   return (
     <>
@@ -226,6 +202,13 @@ function HeaderActionsButtons({ companyHeader }: { companyHeader: boolean }) {
           </Link>
         )}
       </div>
+
+      {isAuthed && role && (
+        <NotificationsPushListener
+          role={role}
+          onOpenNotifications={openNotifications}
+        />
+      )}
 
       {/*  Drawer */}
       {open && (

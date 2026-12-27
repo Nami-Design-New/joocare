@@ -19,6 +19,7 @@ import {
   TBusinessVerificationSchema,
 } from '../../validation/business-verification-schema';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetSpecialties from '@/shared/hooks/useGetSpecialties';
 import useGetOrganizationSizes from '@/shared/hooks/useGetOrganizationSizes';
 import useGetEmployerTypes from '@/shared/hooks/useGetEmployerTypes';
@@ -290,10 +291,7 @@ export default function BusinessVerificationForm() {
                     ? countriesError.message
                     : undefined)
                 }
-                options={countries.map((country) => ({
-                  label: country.name,
-                  value: String(country.id),
-                }))}
+                options={toCountryOptions(countries)}
                 disabled={isCountriesLoading}
                 onReachEnd={() => fetchMoreCountries()}
                 hasNextPage={Boolean(hasMoreCountries)}

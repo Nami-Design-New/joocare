@@ -7,6 +7,7 @@ import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import type { Option } from '@/shared/components/SelectInputField';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import {
   useLanguageLookup,
   useMaritalStatusLookup,
@@ -25,6 +26,18 @@ function withSelectedOption(options: Option[], value: string, label?: string) {
   return value && label && !options.some((option) => option.value === value)
     ? [{ value, label }, ...options]
     : options;
+}
+
+function withoutLanguagesChosenElsewhere(
+  options: Option[],
+  chosen: string[],
+  index: number,
+) {
+  const taken = new Set(
+    chosen.filter((value, position) => value && position !== index),
+  );
+
+  return options.filter((option) => !taken.has(String(option.value)));
 }
 
 export default function PersonalDetailsStep() {
@@ -46,24 +59,15 @@ export default function PersonalDetailsStep() {
     name: 'personal.languages',
   });
   const nationalityOptions = useMemo(
-    () =>
-      nationalities.countries
-        .map((country) => ({
-          label: String(country.title ?? country.name ?? ''),
-          value: String(country.id ?? ''),
-        }))
-        .filter((country) => country.label && country.value),
+    () => toCountryOptions(nationalities.countries),
     [nationalities.countries],
   );
   const countryOptions = useMemo(
-    () =>
-      countries.countries
-        .map((country) => ({
-          label: String(country.title ?? country.name ?? ''),
-          value: String(country.id ?? ''),
-        }))
-        .filter((country) => country.label && country.value),
+    () => toCountryOptions(countries.countries),
     [countries.countries],
+  );
+  const chosenLanguages = (personal.languages ?? []).map(
+    (item) => item.language,
   );
   const cityOptions = useMemo(
     () =>
@@ -81,6 +85,7 @@ export default function PersonalDetailsStep() {
 
     previousCountryId.current = countryId;
     setValue('personal.city', '');
+    setValue('personal.cityLabel', '');
   }, [countryId, setValue]);
 
   return (
@@ -109,6 +114,10 @@ export default function PersonalDetailsStep() {
             disabled={nationalities.isLoading}
             withSearchInput
             onSearchChange={setNationalitySearch}
+            // The CV shows the names, so each one is kept with its id.
+            onSelectionChange={(option) =>
+              setValue('personal.nationalityLabel', option?.label ?? '')
+            }
             onReachEnd={() => void nationalities.fetchNextPage()}
             hasNextPage={nationalities.hasNextPage}
             isFetchingNextPage={nationalities.isFetchingNextPage}
@@ -129,6 +138,9 @@ export default function PersonalDetailsStep() {
             disabled={maritalStatuses.disabled}
             withSearchInput
             clearable
+            onSelectionChange={(option) =>
+              setValue('personal.maritalStatusLabel', option?.label ?? '')
+            }
           />
           <CvSelectField
             name="personal.country"
@@ -142,6 +154,9 @@ export default function PersonalDetailsStep() {
             disabled={countries.isLoading}
             withSearchInput
             onSearchChange={setCountrySearch}
+            onSelectionChange={(option) =>
+              setValue('personal.countryLabel', option?.label ?? '')
+            }
             onReachEnd={() => void countries.fetchNextPage()}
             hasNextPage={countries.hasNextPage}
             isFetchingNextPage={countries.isFetchingNextPage}
@@ -158,6 +173,9 @@ export default function PersonalDetailsStep() {
             disabled={!countryId || cities.isLoading}
             withSearchInput
             onSearchChange={setCitySearch}
+            onSelectionChange={(option) =>
+              setValue('personal.cityLabel', option?.label ?? '')
+            }
             onReachEnd={() => void cities.fetchNextPage()}
             hasNextPage={cities.hasNextPage}
             isFetchingNextPage={cities.isFetchingNextPage}
@@ -176,7 +194,11 @@ export default function PersonalDetailsStep() {
                 name={`personal.languages.${index}.language`}
                 label={t('languages.language')}
                 placeholder={t('common.choose')}
-                options={languageOptions.options}
+                options={withoutLanguagesChosenElsewhere(
+                  languageOptions.options,
+                  chosenLanguages,
+                  index,
+                )}
                 disabled={languageOptions.disabled}
                 withSearchInput
                 clearable
@@ -189,6 +211,12 @@ export default function PersonalDetailsStep() {
                 disabled={proficiencyOptions.disabled}
                 withSearchInput
                 clearable
+                onSelectionChange={(option) =>
+                  setValue(
+                    `personal.languages.${index}.proficiencyLabel`,
+                    option?.label ?? '',
+                  )
+                }
               />
             </div>
             {languages.fields.length > 1 && (

@@ -8,9 +8,11 @@ import type {
 } from '@/features/candidate-additional-info/types/profile-details.types';
 import { getUserApiUrl } from '@/shared/lib/api-endpoints';
 import { apiFetch } from '@/shared/lib/fetch-manager';
+import { findJobSearchStatus } from '@/shared/lib/job-search-status';
 import type { CandidatePersonalDetails } from '../types/profile.types';
 
 const EMPTY_DETAILS: CandidatePersonalDetails = {
+  jobSearchStatus: null,
   domain: null,
   gender: null,
   maritalStatus: null,
@@ -67,6 +69,9 @@ export async function getCandidatePersonalDetails(): Promise<CandidatePersonalDe
   const religion = details.personal_details?.religion;
 
   return {
+    jobSearchStatus:
+      findJobSearchStatus(details.career_preferences?.job_search_status)
+        ?.value ?? null,
     domain: domain?.title ?? domain?.name ?? null,
     gender: toLabel(details.personal_details?.gender),
     maritalStatus: toLabel(details.personal_details?.marital_status),

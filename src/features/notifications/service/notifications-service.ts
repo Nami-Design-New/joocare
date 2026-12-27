@@ -1,6 +1,7 @@
 import { AuthApiRole, getAuthApiUrl } from '@/shared/lib/api-endpoints';
-import { apiFetch, getTimeZone } from '@/shared/lib/fetch-manager';
+import { apiFetch } from '@/shared/lib/fetch-manager';
 import {
+  Notification,
   NotificationMutationResponse,
   NotificationsPage,
 } from '../notifications.types';
@@ -60,22 +61,19 @@ export async function getNotifications({
 
   const url = `${baseUrl}/notifications?pagination=on&limit_per_page=${limit}&page=${page}`;
 
-  const res = await fetch(url, {
+  const { ok, data, message } = await apiFetch<Notification[]>(url, {
     method: 'GET',
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
-      'X-Timezone': getTimeZone(),
-      'Accept-Language': locale,
-    },
-    cache: 'no-store',
+    locale,
+    token,
   });
 
-  if (!res.ok) {
-    throw new Error('Failed to load notifications.');
+  if (!ok || !data) {
+    throw new Error(message || 'Failed to load notifications.');
   }
 
-  return (await res.json()) as NotificationsPage;
+  // `apiFetch` types only `code`, `message` and `data`; the paginator fields
+  // (`current_page`, `next_page_url`, ...) sit next to `data` in the same body.
+  return data as NotificationsPage;
 }
 
 export async function markNotificationAsRead({

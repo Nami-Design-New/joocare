@@ -14,6 +14,8 @@ import {
   ComboboxTrigger,
 } from './ui/combobox';
 import { Button } from './ui/button';
+import OptionImage from './OptionImage';
+import RequiredMark from './RequiredMark';
 
 export type Option = {
   label: string;
@@ -36,6 +38,8 @@ type SelectInputFieldProps = {
   className?: string;
   showPlaceholderImage?: string;
   disabled?: boolean;
+  /** Marks the label as required. */
+  required?: boolean;
 
   // pagination
   onReachEnd?: () => void;
@@ -48,6 +52,8 @@ type SelectInputFieldProps = {
   portalContainer?: HTMLElement | null;
   allowDeselect?: boolean;
   clearOptionLabel?: string;
+  // Label for a value that isn't in the loaded options (e.g. a value read from the URL).
+  fallbackSelectedOption?: Option;
 };
 
 const CLEAR_OPTION = '__clear__';
@@ -70,6 +76,7 @@ export const SelectInputField = React.forwardRef<
       showPlaceholderImage,
       containerStyles,
       disabled = false,
+      required = false,
       onReachEnd,
       hasNextPage,
       isFetchingNextPage,
@@ -79,6 +86,7 @@ export const SelectInputField = React.forwardRef<
       portalContainer,
       allowDeselect = false,
       clearOptionLabel,
+      fallbackSelectedOption,
       ...props
     },
     ref,
@@ -126,7 +134,10 @@ export const SelectInputField = React.forwardRef<
     }, [loadedSelectedOption]);
     const selectedOption =
       loadedSelectedOption ??
-      (rememberedOption?.value === value ? rememberedOption : undefined);
+      (rememberedOption?.value === value ? rememberedOption : undefined) ??
+      (fallbackSelectedOption?.value === value
+        ? fallbackSelectedOption
+        : undefined);
     const lookupOptions =
       selectedOption && !loadedSelectedOption
         ? [selectedOption, ...options]
@@ -142,6 +153,7 @@ export const SelectInputField = React.forwardRef<
           <div className="mx-1 mb-1 flex items-baseline gap-2">
             <label htmlFor={id} className="font-semibold">
               {label}
+              {required && <RequiredMark />}
             </label>
             {hint ? (
               <span className="text-xs text-muted-foreground">{hint}</span>
@@ -159,6 +171,12 @@ export const SelectInputField = React.forwardRef<
           // query synced to the selected label, which can go stale after a
           // programmatic value change and silently drop items from the list.
           filter={withSearchInput ? undefined : null}
+          // Base UI clears the search input on close without firing its onChange,
+          // so the caller's search would keep the list limited to the last results.
+          // Reset it on open (not on close) so the list doesn't change mid-close animation.
+          onOpenChange={(open) => {
+            if (open && withSearchInput) onSearchChange?.('');
+          }}
           onValueChange={(option) => {
             const nextValue = (option as Option | null)?.value ?? '';
 
@@ -172,6 +190,9 @@ export const SelectInputField = React.forwardRef<
               return;
             }
 
+            // Keep the picked option: closing resets the search, so it may not
+            // be in the loaded options any more.
+            if (option) setRememberedOption(option as Option);
             onChange?.(nextValue);
           }}
           disabled={disabled}
@@ -193,17 +214,12 @@ export const SelectInputField = React.forwardRef<
             }
           >
             {selectedOption ? (
-              <>
-                {showPlaceholderImage && selectedOption.image && (
-                  <Image
-                    src={selectedOption.image}
-                    alt={selectedOption.label}
-                    width={30}
-                    height={15}
-                  />
+              <span className="flex min-w-0 items-center gap-2">
+                {selectedOption.image && (
+                  <OptionImage src={selectedOption.image} />
                 )}
-                <span>{selectedOption.label}</span>
-              </>
+                <span className="truncate">{selectedOption.label}</span>
+              </span>
             ) : (
               <span className="flex gap-1 text-xs text-muted-foreground md:text-sm">
                 {showPlaceholderImage && (
@@ -243,14 +259,7 @@ export const SelectInputField = React.forwardRef<
                         'bg-accent text-accent-foreground',
                     )}
                   >
-                    {item.image && (
-                      <Image
-                        src={item.image}
-                        alt={item.label}
-                        width={30}
-                        height={15}
-                      />
-                    )}
+                    {item.image && <OptionImage src={item.image} />}
                     {item.label}
                   </ComboboxItem>
 

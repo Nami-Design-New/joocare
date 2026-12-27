@@ -8,5 +8,10 @@ export default function NextAuthProvider({
 }: {
   children: React.ReactNode;
 }) {
-  return <SessionProvider>{children}</SessionProvider>;
+  // No refetch on focus: one failed `/api/auth/session` request sets the client
+  // session to null while the cookie is still valid, so a signed-in user is told
+  // the session expired. A revoked token is still caught by the 401 handler.
+  return (
+    <SessionProvider refetchOnWindowFocus={false}>{children}</SessionProvider>
+  );
 }

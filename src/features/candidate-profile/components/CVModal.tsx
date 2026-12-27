@@ -27,6 +27,7 @@ type ConfirmDialogProps = {
   handleDownload: () => void;
   handleUploadClick: () => void;
   handleDelete: () => void;
+  isDownloading?: boolean;
   isDeleting?: boolean;
   isUploading?: boolean;
 };
@@ -38,6 +39,7 @@ export default function CVModal({
   fileName,
   handleDownload,
   handleUploadClick,
+  isDownloading = false,
   isDeleting = false,
   isUploading = false,
 }: ConfirmDialogProps) {
@@ -46,7 +48,7 @@ export default function CVModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="mb-25 w-[calc(100vw-1rem)] max-w-175 rounded-2xl p-5 text-center sm:max-w-175 sm:p-8">
+      <DialogContent className="max-h-[92dvh] w-[calc(100%-2rem)] max-w-5xl rounded-3xl p-5 text-center sm:p-8">
         <DialogHeader className="-mt-5 flex flex-row items-center justify-between pe-2">
           <DialogTitle className="text-xl font-bold text-foreground">
             {title}
@@ -56,6 +58,7 @@ export default function CVModal({
             variant="secondary"
             className="flex items-center gap-1.5 rounded-full px-4"
             onClick={() => handleDownload()}
+            disabled={isDownloading}
           >
             <Image
               src="/assets/icons/pdf-icon.svg"
@@ -68,7 +71,14 @@ export default function CVModal({
         </DialogHeader>
 
         {canPreview && url ? (
-          <PdfViewer url={url} fileName={fileName} />
+          // Same size as the CV file preview in the apply-job flow.
+          <div className="rounded-2xl bg-cv-builder-sheet p-4 sm:p-6">
+            <PdfViewer
+              url={url}
+              fileName={fileName}
+              className="mt-0 h-[65dvh]"
+            />
+          </div>
         ) : (
           <div className="flex min-h-60 items-center justify-center rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
             {t('candidatePage.profile.pdf-preview-only')}

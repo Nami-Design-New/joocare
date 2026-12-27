@@ -18,7 +18,11 @@ export default function CvAdditionalInfo({
       <CvSectionTitle icon={Info} title={title} />
       <dl className="flex flex-col gap-3 text-sm">
         {details.map((detail) => (
-          <div key={detail.key} className="grid grid-cols-[145px_1fr] gap-3">
+          <div
+            data-cv-keep
+            key={detail.key}
+            className="grid grid-cols-[145px_1fr] gap-3"
+          >
             <dt className="text-muted-foreground">{getLabel(detail.key)}</dt>
             <dd className="text-secondary">{detail.value}</dd>
           </div>

@@ -36,6 +36,7 @@ export default function ContactInfoStep() {
           <PhoneInputCode
             id="contact-phone"
             defaultCountry="SA"
+            lockCountry
             placeholder={tAuth('phone-number')}
             value={phone.field.value}
             onChange={phone.field.onChange}

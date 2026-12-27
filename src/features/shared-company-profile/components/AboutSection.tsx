@@ -13,18 +13,20 @@ export default function AboutSection({ company }: { company: CompanyProfile }) {
   const { shareJob } = useJobShare({
     title: t('sharedCompanyProfilePage.share-company-title', { companyName }),
   });
-  console.log(company);
+  const bio = company.bio?.trim();
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl border bg-white p-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg leading-6.5 font-semibold md:text-xl">
-          {t('sharedCompanyProfilePage.about')}
-        </h3>
-      </div>
-      <p className="text-justify text-sm text-muted-foreground md:text-base">
-        {company.bio}
-      </p>
+      {bio && (
+        <>
+          <h3 className="text-lg leading-6.5 font-semibold md:text-xl">
+            {t('sharedCompanyProfilePage.about')}
+          </h3>
+          <p className="text-justify text-sm text-muted-foreground md:text-base">
+            {bio}
+          </p>
+        </>
+      )}
       <div className="flex items-center justify-between gap-2">
         <div className="flex gap-2">
           {company?.website && (

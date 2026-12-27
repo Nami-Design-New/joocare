@@ -20,10 +20,25 @@ export default function CvEntryList({
       <CvSectionTitle icon={icon} title={title} />
       <ul className="flex flex-col gap-3">
         {entries.map((entry) => (
-          <li key={entry.id} className="flex items-start justify-between gap-4">
+          <li
+            data-cv-keep
+            key={entry.id}
+            className="flex items-start justify-between gap-4"
+          >
             <div className="flex flex-col gap-1">
               <p className="text-[15px] leading-5 font-medium text-foreground">
-                {entry.title}
+                {entry.url ? (
+                  <a
+                    href={entry.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-primary"
+                  >
+                    {entry.title}
+                  </a>
+                ) : (
+                  entry.title
+                )}
               </p>
               <p className="text-[13px] text-muted-foreground">{entry.meta}</p>
             </div>

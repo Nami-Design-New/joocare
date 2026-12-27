@@ -20,6 +20,7 @@ export default function CvEducation({
       <ul className="flex flex-col divide-y divide-border">
         {educations.map((education) => (
           <li
+            data-cv-keep
             key={education.id}
             className="flex flex-col py-3 first:pt-0 last:pb-0"
           >

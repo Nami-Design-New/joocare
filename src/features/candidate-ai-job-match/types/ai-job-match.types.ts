@@ -16,7 +16,9 @@ export type JobMatch = {
   employmentType: string;
   /** AI match score, 0–100. */
   score: number;
+  /** Experience and domain, shown as chips. */
   highlights: string[];
+  isApplied: boolean;
 };
 
 export type JobPreferences = {
@@ -80,21 +82,19 @@ export type ApiRecommendedJob = {
     name?: string | null;
     image?: string | null;
   } | null;
+  domain?: ApiPreferenceLookup | null;
   country?: ApiPreferenceLookup | null;
   city?: ApiPreferenceLookup | null;
   employment_type?: ApiPreferenceLookup | null;
   experience?: ApiPreferenceLookup | null;
-  specialty?: ApiPreferenceLookup | null;
   currency?: {
-    symbol?: string | null;
     code?: string | null;
-    title?: string | null;
   } | null;
-  has_salary?: boolean | number | null;
   min_salary?: string | number | null;
   max_salary?: string | number | null;
   match_score?: number | string | null;
   score?: number | string | null;
+  is_applied?: boolean | null;
 };
 
 export type RecommendedJobsPage = {

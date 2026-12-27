@@ -20,52 +20,52 @@ const BaseInfoSection = ({
         </h2>
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-1">
         <span className="text-sm font-semibold text-muted-foreground">
           {t('companyPage.profile.baseInfo.official-email')}
         </span>
         {isPending ? (
           <TextSkeleton />
         ) : (
-          <span className="text-sm font-semibold">
+          <span className="text-sm font-semibold wrap-anywhere">
             {companyProfileData?.email}
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-1">
         <span className="text-sm font-semibold text-muted-foreground">
           {t('companyPage.profile.baseInfo.location')}
         </span>
         {isPending ? (
           <TextSkeleton />
         ) : (
-          <span className="text-sm font-semibold">
+          <span className="text-sm font-semibold wrap-anywhere">
             {companyProfileData?.city?.name},{' '}
             {companyProfileData?.country?.name}
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-1">
         <span className="text-sm font-semibold text-muted-foreground">
           {t('companyPage.profile.baseInfo.official-phone')}
         </span>
         {isPending ? (
           <TextSkeleton />
         ) : (
-          <span className="text-sm font-semibold">
+          <span className="text-sm font-semibold wrap-anywhere">
             {companyProfileData?.phone_code}
             {companyProfileData?.phone}
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-1">
         <span className="text-sm font-semibold text-muted-foreground">
           {t('companyPage.profile.baseInfo.founded')}
         </span>
         {isPending ? (
           <TextSkeleton />
         ) : (
-          <span className="text-sm font-semibold">
+          <span className="text-sm font-semibold wrap-anywhere">
             {companyProfileData?.established_date}
           </span>
         )}

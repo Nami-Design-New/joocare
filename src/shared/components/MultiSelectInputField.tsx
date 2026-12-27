@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 import { cn } from '../lib/utils';
-import Image from 'next/image';
 import {
   Combobox,
   ComboboxCollection,
@@ -13,6 +12,7 @@ import {
   ComboboxTrigger,
 } from './ui/combobox';
 import { Button } from './ui/button';
+import OptionImage from './OptionImage';
 import { Option } from './SelectInputField';
 
 // Module-level so the Combobox gets the same function on every render;
@@ -98,7 +98,10 @@ export const MultiSelectInputField = React.forwardRef<
         let changed = false;
 
         options.forEach((o) => {
-          if (o.value != null && !next.has(o.value)) {
+          if (o.value == null) return;
+          const cached = next.get(o.value);
+          // A saved option may lack the image that the loaded one has.
+          if (!cached || (o.image && !cached.image)) {
             next.set(o.value, o);
             changed = true;
           }
@@ -252,8 +255,9 @@ export const MultiSelectInputField = React.forwardRef<
                 {selectedOptions.map((o) => (
                   <span
                     key={o.value}
-                    className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+                    className="flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
                   >
+                    {o.image && <OptionImage src={o.image} />}
                     {o.label}
                   </span>
                 ))}
@@ -303,14 +307,7 @@ export const MultiSelectInputField = React.forwardRef<
                           'bg-accent text-accent-foreground',
                       )}
                     >
-                      {item.image && (
-                        <Image
-                          src={item.image}
-                          alt={item.label}
-                          width={30}
-                          height={15}
-                        />
-                      )}
+                      {item.image && <OptionImage src={item.image} />}
                       {item.label}
                     </ComboboxItem>
                   )}

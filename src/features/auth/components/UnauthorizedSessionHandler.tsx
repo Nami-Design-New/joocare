@@ -5,9 +5,18 @@ import { usePathname } from '@/i18n/navigation';
 import { useLogout } from '@/features/auth/hooks/useLogout';
 import { UNAUTHORIZED_EVENT } from '@/shared/lib/fetch-manager';
 import { useSession } from 'next-auth/react';
-import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
+
+function isSessionMissing(event: Event) {
+  return (
+    event instanceof CustomEvent &&
+    (event.detail as { sessionMissing?: boolean } | null)?.sessionMissing ===
+      true
+  );
+}
 
 export default function UnauthorizedSessionHandler() {
+  const t = useTranslations('candidatePage.toasts');
   const pathname = usePathname();
   const { logout } = useLogout();
   const { data: session } = useSession();
@@ -20,8 +29,11 @@ export default function UnauthorizedSessionHandler() {
   }, [session?.accessToken]);
 
   useEffect(() => {
-    const handleUnauthorized = async () => {
-      if (isHandlingUnauthorizedRef.current || !session?.accessToken) {
+    const handleUnauthorized = async (event: Event) => {
+      if (
+        isHandlingUnauthorizedRef.current ||
+        (!session?.accessToken && !isSessionMissing(event))
+      ) {
         return;
       }
 
@@ -35,8 +47,11 @@ export default function UnauthorizedSessionHandler() {
         redirectTo,
         showSuccessToast: false,
         showErrorToast: false,
+        toastAfterLogout: {
+          type: 'error',
+          message: t('session-expired'),
+        },
       });
-      toast.error('Your session has expired. Please log in again.');
     };
 
     window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
@@ -44,7 +59,7 @@ export default function UnauthorizedSessionHandler() {
     return () => {
       window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
     };
-  }, [logout, pathname, session?.accessToken]);
+  }, [logout, pathname, session?.accessToken, t]);
 
   return null;
 }

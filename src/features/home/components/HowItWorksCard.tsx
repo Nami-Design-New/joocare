@@ -20,7 +20,7 @@ export default function HowItWorksCard({
 
       <div className="flex flex-col justify-center gap-1">
         <h4 className="text-lg font-semibold">{title}</h4>
-        <p className="text-start text-sm text-muted-foreground md:text-base">
+        <p className="text-center text-sm text-muted-foreground md:text-base">
           {description}
         </p>
       </div>

@@ -1,7 +1,6 @@
 'use client';
 
 import { Edit, Trash2 } from 'lucide-react';
-import Image from 'next/image';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -12,6 +11,7 @@ import { deleteCertificateAction } from '../../actions/certificate-actions';
 import { certificatesQueryKeyPrefix } from '../../hooks/useGetCertificates';
 import { removeInfiniteItem } from '../../services/infinite-query-cache';
 import type { CertificateViewModel } from '../../types/certificate.types';
+import CredentialImage from '../shared/CredentialImage';
 import { CertificateModal } from './CertificateModal';
 
 export default function CertificateCard({
@@ -75,12 +75,12 @@ export default function CertificateCard({
     <>
       <section className="flex flex-col justify-start gap-2 rounded-2xl border bg-white p-2 shadow sm:flex-row sm:items-center">
         <div className="h-38 w-full shrink-0 sm:w-40">
-          <Image
+          <CredentialImage
             className="h-full w-full rounded-lg"
             width={160}
             height={152}
-            src={certificate.image ?? '/assets/credentials.svg'}
-            alt="credentials"
+            src={certificate.image}
+            title={certificate.name}
           />
         </div>
         <div className="flex flex-1 flex-col gap-1">

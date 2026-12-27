@@ -52,6 +52,9 @@ export default function AiChatMessageItem({
         {message.text ? (
           <p className="whitespace-pre-line text-foreground">{message.text}</p>
         ) : null}
+        {!isUser && message.html ? (
+          <p className="text-lg text-foreground">{t('insight-intro')}</p>
+        ) : null}
         {message.attachments?.map((attachment) => (
           <AttachmentView key={attachment.id} attachment={attachment} />
         ))}
@@ -66,6 +69,9 @@ export default function AiChatMessageItem({
           </div>
           <p className="max-h-72 overflow-y-auto rounded-xl bg-card p-2 text-sm font-light whitespace-pre-line text-foreground">
             {htmlToText(message.html)}
+          </p>
+          <p className="px-1 text-xs text-muted-foreground">
+            {t('insight-footer')}
           </p>
           <Button
             type="button"

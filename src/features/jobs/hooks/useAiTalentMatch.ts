@@ -10,6 +10,7 @@ import { useSession } from 'next-auth/react';
 import { useLocale } from 'next-intl';
 import { useUrlFilters } from '@/shared/hooks/useUrlFilters';
 import { useToggleCandidatePin } from '@/shared/hooks/useToggleCandidatePin';
+import { getHttpErrorMessage } from '@/shared/lib/http-error';
 import {
   AI_MATCH_QUERY_KEY,
   AI_TALENT_MATCH_PAGE_SIZE,
@@ -91,6 +92,7 @@ export function useAiTalentMatch(jobId: number) {
     candidates: query.data?.candidates ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
+    errorMessage: getHttpErrorMessage(query.error),
     refetch: query.refetch,
     togglePin: (candidate: { id: string }) => togglePin.toggle(candidate.id),
   };

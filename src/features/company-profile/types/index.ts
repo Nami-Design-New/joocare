@@ -12,6 +12,8 @@ export type TDomain = {
   updated_at: string;
 };
 
+export type CompanyImageType = 'cover' | 'logo';
+
 export type TCountry = {
   id: number;
   name: string;

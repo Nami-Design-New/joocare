@@ -3,7 +3,6 @@ import { getFirebaseMessaging } from '@/shared/lib/firebase';
 const vapidKey =
   'BLZpduvGv1XFGZegMfGxGAHquj-pp3C-eyEJJXqURVzKSQWakGiz8i3oejcsP2RKrqdnj4mGxoijIcAYWlMkMVI';
 const PROMPTED_SESSION_KEY = 'notification-permission-prompted';
-const TOKEN_REQUESTED_SESSION_KEY = 'notification-token-requested';
 const SERVICE_WORKER_PATH = '/firebase-messaging-sw.js';
 
 function hasSessionStorage() {
@@ -65,8 +64,29 @@ type RequestNotificationPermissionOptions = {
   forcePrompt?: boolean;
 };
 
-export async function requestNotificationPermission(
+// Login and the header can ask at the same time; they share one request, so
+// the second call gets the token instead of `null` while the prompt is open.
+let pendingRequest: Promise<string | null> | null = null;
+
+export function requestNotificationPermission(
   options: RequestNotificationPermissionOptions = {},
+): Promise<string | null> {
+  // Firebase or IndexedDB errors (e.g. a `VersionError` from storage left by
+  // another app on the same origin) only turn push off; they never reach callers.
+  pendingRequest ??= runPermissionFlow(options)
+    .catch((error: unknown) => {
+      console.warn('[Notifications] Push setup failed.', error);
+      return null;
+    })
+    .finally(() => {
+      pendingRequest = null;
+    });
+
+  return pendingRequest;
+}
+
+async function runPermissionFlow(
+  options: RequestNotificationPermissionOptions,
 ): Promise<string | null> {
   const { forcePrompt = false } = options;
 
@@ -92,8 +112,6 @@ export async function requestNotificationPermission(
 
   const promptedThisSession =
     window.sessionStorage.getItem(PROMPTED_SESSION_KEY) === 'true';
-  const requestedTokenThisSession =
-    window.sessionStorage.getItem(TOKEN_REQUESTED_SESSION_KEY) === 'true';
 
   if (Notification.permission === 'denied') {
     console.warn('[Notifications] Permission is denied in browser settings.');
@@ -108,15 +126,6 @@ export async function requestNotificationPermission(
     console.info(
       '[Notifications] Permission prompt already shown this session.',
     );
-    return null;
-  }
-
-  if (
-    Notification.permission === 'granted' &&
-    requestedTokenThisSession &&
-    !forcePrompt
-  ) {
-    console.info('[Notifications] Token already requested this session.');
     return null;
   }
 
@@ -136,7 +145,6 @@ export async function requestNotificationPermission(
     return null;
   }
 
-  window.sessionStorage.setItem(TOKEN_REQUESTED_SESSION_KEY, 'true');
   const serviceWorkerRegistration = await registerMessagingServiceWorker();
   console.info('[Notifications] Service worker ready.', {
     scope: serviceWorkerRegistration.scope,

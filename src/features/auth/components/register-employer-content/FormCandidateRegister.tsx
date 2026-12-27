@@ -13,24 +13,27 @@ import { Button } from '@/shared/components/ui/button';
 import { PhoneInputCode } from '@/shared/components/PhoneInputCode';
 import useGetJobTitles from '@/shared/hooks/useGetJobTitles';
 import { useEffect, useState } from 'react';
+import { useRouter } from '@/i18n/navigation';
 import { parsePhoneNumber } from 'react-phone-number-input';
 import { OTHER_JOB_TITLE_VALUE } from '../../constants';
-import { useExtractCv } from '../../hooks/useExtractCv';
-import type {
-  CvAutofillOptionLabels,
-  ExtractedCvData,
-} from '../../types/extract-cv.types';
-import {
-  getCvAutofillValues,
-  withExtractedOption,
-} from '../../utils/cv-autofill';
 import { useRegisterCandidate } from '../../hooks/useRegisterCandidate';
 import {
   createRegisterCandidateSchema,
   TRegisterCandidateSchema,
 } from '../../validation/candidate-register-schema';
 import { OTPModal } from '../forget-password/OtpModal';
+import ConfirmAccountTypeModal from './ConfirmAccountTypeModal';
+import {
+  consumeRegisterHandoff,
+  saveRegisterHandoff,
+} from '../../lib/register-handoff';
+import {
+  clearPendingEmailVerification,
+  savePendingEmailVerification,
+} from '../../lib/pending-email-verification';
+import { usePendingEmailVerification } from '../../hooks/usePendingEmailVerification';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import { FilepondUpload } from '@/shared/components/FilepondUpload';
 
@@ -39,16 +42,17 @@ const CV_ACCEPTED_FILE_TYPES = [
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
+const CV_MAX_SIZE = 10 * 1024 * 1024;
 
 const FormCandidateRegister = () => {
   const t = useTranslations();
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const router = useRouter();
+  const verificationEmail = usePendingEmailVerification('candidate');
+  const [pendingData, setPendingData] =
+    useState<TRegisterCandidateSchema | null>(null);
   const [countrySearchCurrent, setCountrySearchCurrent] = useState('');
   const [countrySearch, setCountrySearch] = useState('');
   const [jobTitleSearch, setJobTitleSearch] = useState('');
-  const [cvOptionLabels, setCvOptionLabels] = useState<CvAutofillOptionLabels>(
-    {},
-  );
   const {
     jobTitles,
     isLoading,
@@ -117,7 +121,6 @@ const FormCandidateRegister = () => {
     shouldUnregister: true,
   });
 
-  const verificationEmail = useWatch({ control, name: 'email' });
   const countryId = useWatch({ control, name: 'country' });
   const selectedJobTitle = useWatch({ control, name: 'jobTitle' });
   const {
@@ -132,36 +135,30 @@ const FormCandidateRegister = () => {
   const isOtherJobTitle = selectedJobTitle === OTHER_JOB_TITLE_VALUE;
   const jobTitleOptions = [
     { label: t('authPage.common.other'), value: OTHER_JOB_TITLE_VALUE },
-    ...withExtractedOption(
-      jobTitles.map((jt) => ({ label: jt.title, value: String(jt.id) })),
-      cvOptionLabels.jobTitle,
-    ),
+    ...jobTitles.map((jt) => ({ label: jt.title, value: String(jt.id) })),
   ];
   const { mutate: submitRegister, isPending } = useRegisterCandidate(() =>
-    setIsModalOpen(true),
+    savePendingEmailVerification({
+      email: getValues('email'),
+      role: 'candidate',
+    }),
   );
 
-  const handleCvExtracted = (data: ExtractedCvData) => {
-    const { values, optionLabels } = getCvAutofillValues(data, {
-      fullName: getValues('fullName'),
-      email: getValues('email'),
-      phoneNumber: getValues('phoneNumber'),
-      jobTitle: getValues('jobTitle'),
-      otherJobTitle: getValues('otherJobTitle'),
-      country: getValues('country'),
-      city: getValues('city'),
-    });
-
-    setCvOptionLabels((prev) => ({ ...prev, ...optionLabels }));
-    Object.entries(values).forEach(([field, value]) =>
-      setValue(field as keyof typeof values, value, {
-        shouldValidate: true,
-        shouldDirty: true,
-      }),
-    );
+  const handleEmailVerificationOpenChange = (open: boolean) => {
+    if (!open) clearPendingEmailVerification();
   };
 
-  const { mutate: extractCv } = useExtractCv(handleCvExtracted);
+  // A city only belongs to one country, so a new country clears the city.
+  const handleCountryChange = (
+    nextCountry: string,
+    onChange: (value: string) => void,
+  ) => {
+    const previousCountry = getValues('country');
+    onChange(nextCountry);
+    if (nextCountry === previousCountry) return;
+
+    setValue('city', '');
+  };
 
   useEffect(() => {
     if (confirmRegisterValue) {
@@ -180,32 +177,60 @@ const FormCandidateRegister = () => {
     ]);
   }, [clearErrors, confirmRegisterValue, setValue]);
 
-  const onSubmit: SubmitHandler<TRegisterCandidateSchema> = (data) => {
-    // console.log("data registdere", data);
+  // Fill the shared fields when the user switched here from the company form.
+  useEffect(() => {
+    const handoff = consumeRegisterHandoff();
+    if (!handoff) return;
+    setValue('fullName', handoff.name);
+    setValue('email', handoff.email);
+    setValue('phoneNumber', handoff.phoneNumber);
+  }, [setValue]);
 
+  // The form is valid: ask the user to confirm the account type before sending.
+  const onSubmit: SubmitHandler<TRegisterCandidateSchema> = (data) => {
+    setPendingData(data);
+  };
+
+  const handleSwitchToEmployer = () => {
+    if (pendingData) {
+      saveRegisterHandoff({
+        name: pendingData.fullName,
+        email: pendingData.email,
+        phoneNumber: pendingData.phoneNumber,
+      });
+    }
+    router.push('/auth/employer/register');
+  };
+
+  const handleConfirmRegister = () => {
+    if (!pendingData) return;
+    const data = pendingData;
     const parsed = parsePhoneNumber(data.phoneNumber);
 
-    submitRegister({
-      name: data.fullName,
-      email: data.email,
-      phone: parsed?.nationalNumber ?? '',
-      phone_code: `+${parsed?.countryCallingCode ?? ''}`,
-      job_title_id:
-        data.jobTitle === OTHER_JOB_TITLE_VALUE ? undefined : data.jobTitle,
-      title:
-        data.jobTitle === OTHER_JOB_TITLE_VALUE
-          ? data.otherJobTitle.trim()
-          : undefined,
-      country_id: data.country,
-      city_id: data.city,
-      password: data.createPassword,
-      has_medical_license: data.confirmRegister,
-      license_country_id: data.country,
-      license_title: data.licenseTitle,
-      license_number: data.licenseNumber,
-      cv: data.uploadCV,
-      license_image: data.uploadLicense,
-    });
+    submitRegister(
+      {
+        name: data.fullName,
+        email: data.email,
+        phone: parsed?.nationalNumber ?? '',
+        phone_code: `+${parsed?.countryCallingCode ?? ''}`,
+        job_title_id:
+          data.jobTitle === OTHER_JOB_TITLE_VALUE ? undefined : data.jobTitle,
+        title:
+          data.jobTitle === OTHER_JOB_TITLE_VALUE
+            ? data.otherJobTitle.trim()
+            : undefined,
+        country_id: data.country,
+        city_id: data.city,
+        password: data.createPassword,
+        has_medical_license: data.confirmRegister,
+        license_country_id: data.specificCountry,
+        license_title: data.licenseTitle,
+        license_number: data.licenseNumber,
+        cv: data.uploadCV,
+        license_image: data.uploadLicense,
+      },
+      { onSettled: () => setPendingData(null) },
+    );
   };
 
   const handleCvUploadError = (message: string | null) => {
@@ -336,13 +361,10 @@ const FormCandidateRegister = () => {
                   id="country"
                   placeholder={t('authPage.common.country-lower')}
                   {...field}
-                  options={withExtractedOption(
-                    currentCountries.map((c) => ({
-                      label: c.name,
-                      value: String(c.id),
-                    })),
-                    cvOptionLabels.country,
-                  )}
+                  onChange={(value) =>
+                    handleCountryChange(value, field.onChange)
+                  }
+                  options={toCountryOptions(currentCountries)}
                   error={errors.country?.message}
                   onReachEnd={() => currentCountryFetchNextPage()}
                   hasNextPage={!!currentCountryHasNextPage}
@@ -360,13 +382,10 @@ const FormCandidateRegister = () => {
                   placeholder={t('authPage.common.city-lower')}
                   {...field}
                   error={errors.city?.message}
-                  options={withExtractedOption(
-                    cities.map((c) => ({
-                      label: c.name,
-                      value: String(c.id),
-                    })),
-                    cvOptionLabels.city,
-                  )}
+                  options={cities.map((c) => ({
+                    label: c.name,
+                    value: String(c.id),
+                  }))}
                   disabled={!countryId}
                   onReachEnd={() => cityFetchNextPage()}
                   hasNextPage={!!cityHasNextPage}
@@ -407,7 +426,6 @@ const FormCandidateRegister = () => {
               onUploadSuccess={(imagePath) => {
                 field.onChange(imagePath);
                 clearErrors('uploadCV');
-                extractCv(imagePath);
               }}
               onUploadError={handleCvUploadError}
               onRemove={() => {
@@ -416,7 +434,7 @@ const FormCandidateRegister = () => {
               }}
               allowMultiple={false}
               maxFiles={1}
-              maxSize={5 * 1024 * 1024}
+              maxSize={CV_MAX_SIZE}
               error={errors.uploadCV?.message}
             />
           )}
@@ -454,10 +472,7 @@ const FormCandidateRegister = () => {
                     placeholder={t('authPage.placeholders.license-country')}
                     error={errors.specificCountry?.message ? true : false}
                     {...field}
-                    options={countries.map((c) => ({
-                      label: c.name,
-                      value: String(c.id),
-                    }))}
+                    options={toCountryOptions(countries)}
                     onReachEnd={() => countryFetchNextPage()}
                     hasNextPage={!!countryHasNextPage}
                     isFetchingNextPage={countryIsFetchingNextPage}
@@ -531,10 +546,20 @@ const FormCandidateRegister = () => {
           </Button>
         </div>
       </form>
+      <ConfirmAccountTypeModal
+        open={pendingData !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingData(null);
+        }}
+        accountType="candidate"
+        onConfirm={handleConfirmRegister}
+        onSwitch={handleSwitchToEmployer}
+        isPending={isPending}
+      />
       <OTPModal
-        open={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        email={verificationEmail}
+        open={verificationEmail !== null}
+        onOpenChange={handleEmailVerificationOpenChange}
+        email={verificationEmail ?? undefined}
         role="candidate"
         purpose="email-confirm"
       />

@@ -71,7 +71,7 @@ type HomeApiResponse = {
       jobs?: Array<{
         id?: number | string;
         title?: string | null;
-        updated_at?: string | null;
+        created_at?: string | null;
         company?:
           | {
               name?: string | null;
@@ -314,12 +314,12 @@ export async function getHomePageData(locale: string): Promise<HomePageData> {
                 : (job.company?.name ?? 'Joocare Employer'),
             location: locationParts.join(', ') || 'Location not specified',
             type: job.employment_type?.title ?? 'Not specified',
-            timeLabel: buildJobTimeLabel(job.updated_at),
+            timeLabel: buildJobTimeLabel(job.created_at),
             image:
               typeof job.company === 'string'
                 ? job.company
                 : (job.company?.image ?? '/assets/recent-job-image.svg'),
-            updated_at: job.updated_at ?? '',
+            created_at: job.created_at ?? '',
           };
         }) ?? [],
     },

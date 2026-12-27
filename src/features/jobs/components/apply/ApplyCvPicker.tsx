@@ -2,13 +2,14 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import CvFileModal from '@/shared/components/modals/CvFileModal';
 import ChoiceOptionCard from '@/shared/components/questions/ChoiceOptionCard';
 import { StoredFilepondUpload } from '@/shared/components/StoredFilepondUpload';
 import { getFileNameFromUrl } from '@/shared/lib/file-name';
 import { storeUploadedFile } from '@/shared/services/store-uploaded-file-service';
 import { resolveStorageUrl } from '@/shared/lib/storage-url';
 import { cn } from '@/shared/lib/utils';
+import CvBuilderPreviewModal from '@/features/candidate-cv-builder/components/view/CvBuilderPreviewModal';
+import CvFilePreviewModal from '@/features/candidate-cv-builder/components/view/CvFilePreviewModal';
 import { APPLY_CV_ACCEPTED_TYPES } from '../../constants';
 import type { ApplyCvState } from '../../hooks/useApplyCv';
 import type { ApplyCvSource } from '../../types/job-apply.types';
@@ -28,7 +29,10 @@ type SavedCv = {
   description: string;
 };
 
-type CvPreview = { title: string; url: string | null };
+// The CV builder CV is shown as the designed CV; other CVs as their file.
+type CvPreview =
+  | { source: 'builder' }
+  | { source: 'file'; fileName: string; url: string };
 
 // Profile CV, CV builder CV, or a file uploaded for this application only
 // (shared by both apply modals).
@@ -76,7 +80,15 @@ export default function ApplyCvPicker({ cv, layout }: ApplyCvPickerProps) {
             fileName={fileName}
             description={description}
             canPreview={Boolean(url)}
-            onPreview={() => setPreview({ title: fileName, url })}
+            onPreview={() =>
+              setPreview(
+                source === 'builder'
+                  ? { source: 'builder' }
+                  : url
+                    ? { source: 'file', fileName, url }
+                    : null,
+              )
+            }
           />
         }
       />
@@ -184,12 +196,17 @@ export default function ApplyCvPicker({ cv, layout }: ApplyCvPickerProps) {
       )}
 
       {preview ? (
-        <CvFileModal
-          open
-          onOpenChange={(open) => !open && setPreview(null)}
-          title={preview.title}
-          pdfUrl={preview.url}
-        />
+        preview.source === 'builder' ? (
+          <CvBuilderPreviewModal
+            onOpenChange={(open) => !open && setPreview(null)}
+          />
+        ) : (
+          <CvFilePreviewModal
+            fileName={preview.fileName}
+            url={preview.url}
+            onOpenChange={(open) => !open && setPreview(null)}
+          />
+        )
       ) : null}
     </>
   );

@@ -1,3 +1,5 @@
+export const LOCATION_SEARCH_DEBOUNCE_MS = 400;
+
 export const navLinks = [
   {
     href: '/company/account-settings/basic-info',

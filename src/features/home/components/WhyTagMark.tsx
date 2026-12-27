@@ -1,17 +1,14 @@
 import { cva } from 'class-variance-authority';
 import type { HomeWhyTone } from '../types/home.types';
 
-const tagMarkVariants = cva(
-  'size-3 shrink-0 rounded-full border-[1.4px] border-current bg-[radial-gradient(circle,currentColor_0_2.6px,transparent_3.1px)]',
-  {
-    variants: {
-      tone: {
-        legacy: 'text-legacy-accent',
-        model: 'text-why-green-light',
-      },
+const tagMarkVariants = cva('size-[7px] shrink-0 rounded-full', {
+  variants: {
+    tone: {
+      legacy: 'bg-why-danger-light',
+      model: 'bg-why-glow',
     },
   },
-);
+});
 
 type WhyTagMarkProps = {
   tone: HomeWhyTone;

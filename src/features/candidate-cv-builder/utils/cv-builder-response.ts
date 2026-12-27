@@ -1,8 +1,10 @@
+import { OTHER_JOB_TITLE } from '../constants/cv-builder-options';
 import type {
   CvBuilderRemoteData,
   CvBuilderSummary,
   CvBuilderValues,
 } from '../types/cv-builder.types';
+import { parseConferenceLocation } from './conference-location';
 import {
   emptyCertificate,
   emptyConference,
@@ -58,6 +60,22 @@ function getId(record: ApiRecord, ...keys: string[]) {
   }
 
   return '';
+}
+
+// A listed job title has an id (its name is the label); a typed ("Other")
+// title comes back as text with no id.
+function toExperienceJobTitle(entry: Record<string, unknown>) {
+  const id = getId(entry, 'job_title_id');
+  const name =
+    lookupLabel(getValue(entry, 'job_title_relation', 'job_title')) ||
+    asString(entry.title);
+  return id
+    ? { jobTitle: id, jobTitleLabel: name, otherJobTitle: '' }
+    : {
+        jobTitle: name ? OTHER_JOB_TITLE : '',
+        jobTitleLabel: '',
+        otherJobTitle: name,
+      };
 }
 
 function toMonth(value: unknown) {
@@ -140,6 +158,7 @@ function mapLanguages(value: unknown) {
     proficiency: asString(
       getValue(language, 'proficiency_level', 'proficiency'),
     ),
+    proficiencyLabel: asString(language.proficiency_label),
   }));
 
   return languages.length ? languages : [emptyLanguage()];
@@ -192,6 +211,7 @@ function mapValues(record: ApiRecord): CvBuilderValues {
     nationalityLabel: lookupLabel(source('nationality')),
     yearOfBirth: asString(source('birth_date') ?? source('date_of_birth')),
     maritalStatus: asString(source('marital_status')),
+    maritalStatusLabel: asString(source('marital_label')),
     country: getId(record, 'country_id') || getId(personal ?? {}, 'country_id'),
     countryLabel: lookupLabel(source('country')),
     city: getId(record, 'city_id') || getId(personal ?? {}, 'city_id'),
@@ -206,9 +226,13 @@ function mapValues(record: ApiRecord): CvBuilderValues {
         : phone,
     linkedin: asString(contactSource('linkedin')),
   };
+  const jobTitleId =
+    getId(record, 'job_title_id') || getId(jobProfile ?? {}, 'job_title_id');
+  // A typed ("Other") title comes back as text with no lookup id.
+  const typedJobTitle = jobTitleId ? '' : asString(jobSource('job_title'));
   values.jobProfile = {
-    jobTitle:
-      getId(record, 'job_title_id') || getId(jobProfile ?? {}, 'job_title_id'),
+    jobTitle: typedJobTitle ? OTHER_JOB_TITLE : jobTitleId,
+    otherJobTitle: typedJobTitle,
     jobTitleLabel:
       lookupLabel(jobSource('job_title_relation')) ||
       lookupLabel(jobSource('job_title')),
@@ -216,12 +240,13 @@ function mapValues(record: ApiRecord): CvBuilderValues {
       getId(record, 'experience_id') ||
       getId(jobProfile ?? {}, 'experience_id'),
     specialty:
-      getId(record, 'specialty_id') || getId(jobProfile ?? {}, 'specialty_id'),
-    specialtyLabel: lookupLabel(jobSource('specialty')),
+      asString(jobSource('specialty_title')) ||
+      lookupLabel(jobSource('specialty')),
     subspecialty: asString(
       jobSource('subspecialty_title') ?? jobSource('sub_specialty_title'),
     ),
     hasLicense: asBoolean(jobSource('has_professional_license')),
+    licenseName: asString(jobSource('professional_license_name')),
     availableNow: asBoolean(jobSource('is_available_now')),
   };
   values.summary = {
@@ -262,10 +287,10 @@ function mapValues(record: ApiRecord): CvBuilderValues {
   const experiences = asRecords(getValue(record, 'experiences')).map(
     (entry) => ({
       ...emptyExperience(),
-      jobTitle: getId(entry, 'job_title_id'),
-      otherJobTitle: asString(entry.title),
+      ...toExperienceJobTitle(entry),
       organization: asString(getValue(entry, 'company', 'organization')),
       employmentType: getId(entry, 'employment_type_id'),
+      employmentTypeLabel: lookupLabel(entry.employment_type),
       startDate: toMonth(entry.start_date),
       endDate: toMonth(entry.end_date),
       currentlyWorking: asBoolean(entry.is_current),
@@ -288,7 +313,13 @@ function mapValues(record: ApiRecord): CvBuilderValues {
     (entry) => ({
       title: asString(entry.title),
       link: asString(entry.link),
-      country: getId(entry, 'country_id'),
+      country:
+        getId(entry, 'country_id') ||
+        getId(asRecord(entry.country) ?? {}, 'id'),
+      countryLabel:
+        lookupLabel(entry.country) ||
+        (typeof entry.country === 'string' ? entry.country : '') ||
+        asString(getValue(entry, 'country_name', 'country_title')),
       year: asString(entry.year),
     }),
   );
@@ -301,7 +332,7 @@ function mapValues(record: ApiRecord): CvBuilderValues {
   const conferences = asRecords(getValue(record, 'conferences')).map(
     (entry) => ({
       name: asString(getValue(entry, 'title', 'name')),
-      location: asString(entry.location),
+      ...parseConferenceLocation(asString(entry.location)),
       date: asString(entry.date),
     }),
   );
@@ -339,6 +370,12 @@ function toSummary(
   };
 }
 
+// The CV id in a CV response (`GET cv`, or a step save that returns the CV).
+export function getCvId(response: unknown) {
+  const id = Number(unwrapCvData(response)?.id);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
 export function mapCvBuilderRemoteData(
   cvResponse: unknown,
   progressResponse: unknown,
@@ -350,6 +387,7 @@ export function mapCvBuilderRemoteData(
 
   if (!cv) {
     return {
+      cvId: null,
       state: 'intro',
       summary: { lastSavedAt: '', completedSteps: 0, totalSteps },
       currentStep: 1,
@@ -358,11 +396,10 @@ export function mapCvBuilderRemoteData(
   }
 
   const summary = toSummary(cv, progress, totalSteps, locale);
-  const completed =
-    asBoolean(getValue(cv, 'is_completed', 'completed')) ||
-    summary.completedSteps >= totalSteps;
+  const completed = asBoolean(getValue(cv, 'is_completed', 'completed'));
 
   return {
+    cvId: getCvId(cvResponse),
     state: completed ? 'exists' : 'draft',
     summary: {
       ...summary,

@@ -32,6 +32,7 @@ type MultiSelectChipsFieldProps<T extends FieldValues> = {
   chipClassName?: string;
   withInitial?: boolean;
   hint?: string;
+  onChange?: (values: string[]) => void;
 };
 
 // Multi-select whose selection is shown as removable chips under the field.
@@ -54,6 +55,7 @@ export default function MultiSelectChipsField<T extends FieldValues>({
   chipClassName,
   withInitial,
   hint,
+  onChange,
 }: MultiSelectChipsFieldProps<T>) {
   const t = useTranslations('common');
   // Keep labels of selected values, even when a search hides them from `options`.
@@ -72,6 +74,7 @@ export default function MultiSelectChipsField<T extends FieldValues>({
       control={control}
       render={({ field }) => {
         const values: string[] = field.value ?? [];
+        const handleChange = onChange ?? field.onChange;
         return (
           <div className="flex min-w-0 flex-col gap-3">
             <MultiSelectInputField
@@ -80,7 +83,7 @@ export default function MultiSelectChipsField<T extends FieldValues>({
               placeholder={placeholder}
               options={options}
               value={values}
-              onChange={field.onChange}
+              onChange={handleChange}
               disabled={disabled}
               hideSelectedChips
               selectedCountLabel={
@@ -106,7 +109,7 @@ export default function MultiSelectChipsField<T extends FieldValues>({
                 label: labels.get(value) ?? value,
               }))}
               onRemove={(value) =>
-                field.onChange(values.filter((item) => item !== value))
+                handleChange(values.filter((item) => item !== value))
               }
             />
             {hint && <p className="text-xs text-muted-foreground">{hint}</p>}

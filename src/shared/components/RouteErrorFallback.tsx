@@ -1,6 +1,11 @@
 'use client';
 
+import { useEffect } from 'react';
 import { Button } from '@/shared/components/ui/button';
+import {
+  isChunkLoadError,
+  reloadOnceForChunkLoadError,
+} from '@/shared/lib/chunk-load-error';
 import {
   getHttpErrorMessage,
   getHttpStatusCode,
@@ -22,7 +27,21 @@ export default function RouteErrorFallback({
   description,
   retryLabel = 'Try again',
 }: RouteErrorFallbackProps) {
+  const isStaleBuild = isChunkLoadError(error);
   const statusCode = getHttpStatusCode(error) ?? 500;
+
+  useEffect(() => {
+    if (isStaleBuild) reloadOnceForChunkLoadError();
+  }, [isStaleBuild]);
+
+  const handleRetry = () => {
+    if (isStaleBuild) {
+      window.location.reload();
+      return;
+    }
+
+    reset();
+  };
   const meta = getHttpStatusMeta(statusCode, getHttpErrorMessage(error));
 
   return (
@@ -36,7 +55,7 @@ export default function RouteErrorFallback({
           {description ?? meta.description}
         </p>
         <div className="mt-8 flex justify-center">
-          <Button size="pill" onClick={reset}>
+          <Button size="pill" onClick={handleRetry}>
             {retryLabel}
           </Button>
         </div>

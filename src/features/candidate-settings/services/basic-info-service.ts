@@ -21,14 +21,19 @@ export type CandidateSettingsProfile = {
   domainId: string;
   categoryId: string;
   // Saved choices with their labels, for selects whose loaded options miss them.
+  savedJobTitle: CandidateSettingsOption | null;
   domain: CandidateSettingsOption | null;
   category: CandidateSettingsOption | null;
   experienceId: string;
   countryId: string;
   cityId: string;
+  country: CandidateSettingsOption | null;
+  city: CandidateSettingsOption | null;
   birthDate: string;
   image: string | null;
   cv: string | null;
+  cvFileName: string | null;
+  cvFileSize: number | null;
 };
 
 export type CandidateBasicInfoOptions = {
@@ -95,14 +100,19 @@ export function mapCandidateProfileToSettingsProfile(
     subspecialtyTitle: profile.subspecialtyTitle ?? '',
     domainId: profile.domainId ?? '',
     categoryId: profile.categoryId ?? '',
+    savedJobTitle: toSavedOption(profile.jobTitleId, profile.jobTitle),
     domain: toSavedOption(profile.domainId, profile.domainTitle),
     category: toSavedOption(profile.categoryId, profile.categoryTitle),
     experienceId: profile.experienceId ?? '',
     countryId: profile.countryId ?? '',
     cityId: profile.cityId ?? '',
+    country: toSavedOption(profile.countryId, profile.countryName),
+    city: toSavedOption(profile.cityId, profile.cityName),
     birthDate: normalizeDate(profile.birthDate),
     image: resolveStoredFileUrl(profile.image),
     cv: resolveStoredFileUrl(profile.cv),
+    cvFileName: profile.cvFileName,
+    cvFileSize: profile.cvFileSize,
   };
 }
 
@@ -156,12 +166,5 @@ export async function updateCandidateBasicInfo({
     },
   );
 
-  if (!ok) {
-    throw new Error(message || 'Failed to update profile information.');
-  }
-
-  return {
-    data,
-    message: message || data?.message || 'Profile updated successfully.',
-  };
+  return { ok, message: message || data?.message || null };
 }

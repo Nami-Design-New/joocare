@@ -91,7 +91,9 @@ export default function PipelineCandidatesTab({
           role="alert"
           className="flex flex-col items-center gap-4 rounded-2xl bg-card p-6 text-center sm:p-10"
         >
-          <p className="text-destructive">{t('pipeline.load-error')}</p>
+          <p className="text-destructive">
+            {pipeline.errorMessage || t('pipeline.load-error')}
+          </p>
           <Button variant="outline" onClick={() => pipeline.refetch()}>
             {t('pipeline.retry')}
           </Button>

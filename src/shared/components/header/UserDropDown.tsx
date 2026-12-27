@@ -22,7 +22,6 @@ import {
 } from '../ui/dropdown-menu';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/shared/lib/utils';
-import { useState } from 'react';
 import { useLogout } from '@/features/auth/hooks/useLogout';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
@@ -37,10 +36,8 @@ export default function UserDropDown({
   companyHeader: boolean;
 }) {
   const t = useTranslations();
-  const [open, setOpen] = useState(false);
   const { logout } = useLogout();
   const { data: session } = useSession();
-  const toggleOpen = () => setOpen((prev) => !prev);
 
   const isEmployer = session?.authRole === 'employer' || companyHeader;
   const token = session?.accessToken || '';
@@ -83,7 +80,7 @@ export default function UserDropDown({
     'hover:text-primary focus:text-primary transition-colors';
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
@@ -107,7 +104,7 @@ export default function UserDropDown({
       <DropdownMenuContent className="w-62" align="start">
         {/* Profile Section */}
         <DropdownMenuGroup>
-          <DropdownMenuItem className="flex cursor-default flex-col gap-2 bg-transparent hover:bg-transparent focus:bg-transparent data-[highlighted]:bg-transparent">
+          <div className="flex flex-col gap-2 px-2 py-1.5">
             <div className="flex w-full items-center gap-2">
               <Image
                 src={imageSrc}
@@ -126,21 +123,20 @@ export default function UserDropDown({
               </div>
             </div>
 
-            <Link
+            <DropdownMenuItem
+              asChild
               className={cn(
                 buttonVariants({
                   variant: 'outline',
                   size: 'pill',
                   hoverStyle: 'slidePrimary',
                 }),
-                'h-8.5 w-full border border-secondary',
+                'h-8.5 w-full border border-secondary focus:bg-transparent focus:text-primary-foreground focus:before:translate-y-0',
               )}
-              href={profileHref}
-              onClick={() => toggleOpen()}
             >
-              {t('header.view-profile')}
-            </Link>
-          </DropdownMenuItem>
+              <Link href={profileHref}>{t('header.view-profile')}</Link>
+            </DropdownMenuItem>
+          </div>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
 
@@ -148,55 +144,48 @@ export default function UserDropDown({
         <DropdownMenuGroup>
           {isEmployer ? (
             <>
-              <DropdownMenuItem className={itemClass}>
-                <UserRoundCogIcon
-                  className="h-5 w-5 text-muted-foreground group-hover:text-primary"
-                  strokeWidth={2.5}
-                />
-                <Link
-                  href={'/company/job-management'}
-                  onClick={() => toggleOpen()}
-                >
+              <DropdownMenuItem asChild className={itemClass}>
+                <Link href="/company/job-management">
+                  <UserRoundCogIcon
+                    className="h-5 w-5 text-muted-foreground group-hover:text-primary"
+                    strokeWidth={2.5}
+                  />
                   {t('header.job-management')}
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem className={itemClass}>
-                <Gauge
-                  className="h-5 w-5 text-muted-foreground group-hover:text-primary"
-                  strokeWidth={2.5}
-                />
-                <Link href={'/company/dashboard'} onClick={() => toggleOpen()}>
+              <DropdownMenuItem asChild className={itemClass}>
+                <Link href="/company/dashboard">
+                  <Gauge
+                    className="h-5 w-5 text-muted-foreground group-hover:text-primary"
+                    strokeWidth={2.5}
+                  />
                   {t('header.dashboard')}
-                </Link>{' '}
+                </Link>
               </DropdownMenuItem>
             </>
           ) : (
-            <DropdownMenuItem className={itemClass}>
-              <Bookmark
-                className="text-muted-foreground group-hover:text-primary"
-                strokeWidth={2.5}
-              />
-              <Link
-                href={'/candidate/applications?tab=saved'}
-                onClick={() => toggleOpen()}
-              >
+            <DropdownMenuItem asChild className={itemClass}>
+              <Link href="/candidate/applications?tab=saved">
+                <Bookmark
+                  className="text-muted-foreground group-hover:text-primary"
+                  strokeWidth={2.5}
+                />
                 {t('header.saved')}
               </Link>
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem className={itemClass}>
-            <Settings
-              className="h-5 w-5 text-muted-foreground group-hover:text-primary"
-              strokeWidth={2.5}
-            />
+          <DropdownMenuItem asChild className={itemClass}>
             <Link
               href={
                 isEmployer
                   ? '/company/account-settings/basic-info'
                   : '/candidate/settings/basic-info'
               }
-              onClick={() => toggleOpen()}
             >
+              <Settings
+                className="h-5 w-5 text-muted-foreground group-hover:text-primary"
+                strokeWidth={2.5}
+              />
               {t('header.account-management')}
             </Link>
           </DropdownMenuItem>
@@ -208,10 +197,7 @@ export default function UserDropDown({
         <DropdownMenuGroup>
           <DropdownMenuItem
             className="group flex cursor-pointer items-center gap-2 bg-transparent text-base font-semibold text-destructive transition-colors hover:bg-transparent hover:text-destructive/80 focus:bg-transparent data-[highlighted]:bg-transparent"
-            onClick={async () => {
-              toggleOpen();
-              await logout();
-            }}
+            onSelect={() => void logout()}
           >
             <LogOut className="h-5 w-5 text-destructive transition-colors group-hover:text-destructive/80" />
             <p className="text-destructive group-hover:text-destructive/80">

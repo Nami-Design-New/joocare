@@ -7,6 +7,7 @@ import { Controller, type SubmitHandler, useForm } from 'react-hook-form';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import { InputField } from '@/shared/components/InputField';
 import { SelectInputField } from '@/shared/components/SelectInputField';
 import { StoredFilepondUpload } from '@/shared/components/StoredFilepondUpload';
@@ -169,12 +170,7 @@ export function QualificationModal({
     isFetchingNextPage,
   } = useGetCountries(countrySearch);
 
-  const countryOptions = countries
-    .map((country) => ({
-      label: String(country.title ?? country.name ?? ''),
-      value: String(country.id),
-    }))
-    .filter((country) => country.label);
+  const countryOptions = toCountryOptions(countries);
 
   const handleDialogContentRef = useCallback((node: HTMLDivElement | null) => {
     setDialogContentElement(node);

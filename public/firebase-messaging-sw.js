@@ -1,7 +1,44 @@
+// Registered before Firebase's scripts so it runs first: Firebase's own click
+// handler would otherwise open its default link instead of the related page.
+self.addEventListener("notificationclick", (event) => {
+  event.stopImmediatePropagation();
+  event.notification.close();
+
+  // The app routes by `action`/`job_id` from the push's `data`, or finds the
+  // notification by its title and text in the list API when they are missing.
+  // Firebase keeps the push of the notifications it shows in `data.FCM_MSG`.
+  const stored = event.notification.data || {};
+  const pushData = (stored.FCM_MSG && stored.FCM_MSG.data) || stored;
+  const tap = {
+    title: event.notification.title || "",
+    body: event.notification.body || "",
+    action: pushData.action || "",
+    job_id: pushData.job_id || "",
+  };
+
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      const appWindow =
+        windows.find((client) => client.focused) || windows[0];
+
+      if (appWindow) {
+        appWindow.postMessage({ type: "notification-tap", ...tap });
+        await appWindow.focus();
+        return;
+      }
+
+      const params = new URLSearchParams(tap);
+      await self.clients.openWindow(`/notifications/open?${params}`);
+    })(),
+  );
+});
+
 importScripts("https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js");
-
-console.info("[Notifications SW] Firebase messaging service worker booting.");
 
 firebase.initializeApp({
   apiKey: "AIzaSyBmk2V514sINB6UOPaBsYSw4HRk1LytePI",
@@ -15,16 +52,17 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-console.info("[Notifications SW] Firebase messaging initialized.");
-
 messaging.onBackgroundMessage((payload) => {
-  console.info("[Notifications SW] Background message received.", payload);
-  const title = payload.notification?.title || "New notification";
-  const body = payload.notification?.body || "";
+  // A message with a `notification` block is already shown by Firebase;
+  // showing it here as well would make a duplicate.
+  if (payload.notification) return;
+
+  const data = payload.data || {};
+  const title = data.title || "Joocare";
 
   self.registration.showNotification(title, {
-    body,
+    body: data.message || data.body || "",
     icon: "/favicon.ico",
-    data: payload.data || {},
+    data: { action: data.action || "", job_id: data.job_id || "" },
   });
 });

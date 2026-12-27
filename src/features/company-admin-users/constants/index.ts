@@ -2,3 +2,4 @@ export const COMPANY_MEMBERS_PAGE_SIZE = 10;
 export const COMPANY_MEMBERS_SEARCH_DEBOUNCE_MS = 400;
 export const COMPANY_MEMBERS_SKELETON_ROWS = 5;
 export const MEMBER_TEXT_MAX_LENGTH = 255;
+export const SUPER_ADMIN_ROLE_VALUE = 'super_admin';

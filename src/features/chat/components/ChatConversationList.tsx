@@ -150,7 +150,7 @@ export default function ChatConversationList({
         {conversations.length === 0 && (
           <EmptyDataState
             titleText={t('no-results')}
-            description={t('search-empty-description')}
+            description={copy.searchEmptyDescription}
             icon={<ChatIcon name="empty" width={48} />}
             className="bg-transparent px-3 [&_h3]:mt-3 [&_h3]:text-base"
           />

@@ -1,3 +1,5 @@
+/** Set to `false` to show the export report as "Coming soon". */
+export const DASHBOARD_EXPORT_ENABLED = true;
 export const DASHBOARD_JOBS_PAGE_SIZE = 10;
 export const DASHBOARD_RECRUITERS_LIMIT = 8;
 export const DASHBOARD_RECRUITER_TICK_COUNT = 4;

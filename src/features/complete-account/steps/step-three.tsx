@@ -16,6 +16,7 @@ import { PhoneInputCode } from '@/shared/components/PhoneInputCode';
 import { YearPicker } from '@/shared/components/YearPicker';
 import { useState } from 'react';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import { useTranslations } from 'next-intl';
 
@@ -141,10 +142,7 @@ export default function StepThree() {
                       ? countriesError.message
                       : undefined)
                   }
-                  options={countries.map((country) => ({
-                    label: country.name,
-                    value: String(country.id),
-                  }))}
+                  options={toCountryOptions(countries)}
                   disabled={isCountriesLoading}
                   onReachEnd={() => fetchMoreCountries()}
                   hasNextPage={Boolean(hasMoreCountries)}

@@ -98,7 +98,9 @@ export function FilepondUpload({
 
   const validateFile = (file: File) => {
     if (file.size > MAX_SIZE) {
-      return t('authPage.validation.max-file-size-5mb');
+      return t('authPage.validation.max-file-size', {
+        size: MAX_SIZE / (1024 * 1024),
+      });
     }
 
     if (!matchesAcceptedType(file)) {

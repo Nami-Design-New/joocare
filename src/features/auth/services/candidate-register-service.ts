@@ -12,7 +12,7 @@ export type RegisterCandidatePayload = {
   city_id: string;
   password: string;
   has_medical_license: boolean | undefined;
-  license_country_id: string;
+  license_country_id: string | undefined;
   license_title: string | undefined;
   license_number: string | undefined;
   cv: string | undefined;

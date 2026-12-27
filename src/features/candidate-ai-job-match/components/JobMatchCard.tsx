@@ -10,6 +10,7 @@ import { MATCH_LEVEL_STYLES } from '../constants/match-level-styles';
 import type { JobMatch } from '../types/ai-job-match.types';
 import { getMatchLevel } from '../utils/match-level';
 import JobMatchChip from './JobMatchChip';
+import JobMatchLogo from './JobMatchLogo';
 import MatchScoreBadge from './MatchScoreBadge';
 
 type JobMatchCardProps = {
@@ -29,16 +30,10 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
   ].filter(({ value }) => Boolean(value));
 
   return (
-    <Card className="gap-5 rounded-2xl border-border p-4 shadow-header">
+    <Card className="h-full gap-5 rounded-2xl border-border p-4 shadow-(--shadow-header)">
       <div className="flex items-start gap-4">
         <div className="flex min-w-0 flex-1 items-start gap-3.5">
-          <Image
-            src={job.companyLogo || '/assets/new-logo-dot.svg'}
-            width={52}
-            height={46}
-            alt=""
-            className="h-11.5 w-13 shrink-0 rounded-[11.52px] bg-match-primary/8 object-contain p-1.5"
-          />
+          <JobMatchLogo companyName={job.companyName} logo={job.companyLogo} />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex flex-col gap-1">
               <h3 className="truncate text-lg leading-[23px] font-semibold text-secondary">
@@ -52,7 +47,7 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
             </div>
             <ul className="flex flex-wrap items-center gap-2 text-sm leading-[18px] text-foreground">
               {meta.map(({ icon, value }, index) => (
-                <Fragment key={value}>
+                <Fragment key={icon}>
                   {index > 0 && (
                     <li
                       aria-hidden
@@ -77,7 +72,7 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
         <MatchScoreBadge score={job.score} />
       </div>
 
-      <ul className="flex flex-wrap items-center gap-2">
+      <ul className="flex grow flex-wrap content-start items-center gap-2">
         <JobMatchChip
           label={t(`levels.${level}`)}
           toneClassName={MATCH_LEVEL_STYLES[level].chip}
@@ -91,15 +86,29 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
       <div className="h-px bg-border" />
 
       <div className="grid grid-cols-2 gap-2">
-        <Button
-          asChild
-          className={cn(
-            'bg-match-primary text-primary-foreground hover:bg-match-primary/90',
-            ACTION_CLASS_NAME,
-          )}
-        >
-          <Link href={href}>{t('apply')}</Link>
-        </Button>
+        {job.isApplied ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled
+            className={cn(
+              'border-match-primary text-match-primary',
+              ACTION_CLASS_NAME,
+            )}
+          >
+            {t('applied')}
+          </Button>
+        ) : (
+          <Button
+            asChild
+            className={cn(
+              'bg-match-primary text-primary-foreground hover:bg-match-primary/90',
+              ACTION_CLASS_NAME,
+            )}
+          >
+            <Link href={href}>{t('apply')}</Link>
+          </Button>
+        )}
         <Button
           asChild
           variant="outline"

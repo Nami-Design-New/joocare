@@ -2,6 +2,7 @@ import * as React from 'react';
 import { CheckIcon, ChevronDown } from 'lucide-react';
 import * as RPNInput from 'react-phone-number-input';
 import flags from 'react-phone-number-input/flags';
+import countryLabels from 'react-phone-number-input/locale/en';
 
 import { Button } from '@/shared/components/ui/button';
 import {
@@ -29,6 +30,8 @@ type PhoneInputCodeProps = Omit<
   Omit<RPNInput.Props<typeof RPNInput.default>, 'onChange'> & {
     onChange?: (value: RPNInput.Value) => void;
     error?: boolean;
+    /** Only national digits can be typed: the country comes from the select alone. */
+    lockCountry?: boolean;
   };
 
 const PhoneInputCode: React.ForwardRefExoticComponent<PhoneInputCodeProps> =
@@ -44,10 +47,28 @@ const PhoneInputCode: React.ForwardRefExoticComponent<PhoneInputCodeProps> =
         error,
         countrySelectProps,
         defaultCountry,
+        lockCountry,
         ...props
       },
       ref,
     ) => {
+      if (lockCountry) {
+        return (
+          <LockedCountryPhoneInput
+            className={className}
+            value={value}
+            onChange={onChange}
+            error={error}
+            defaultCountry={defaultCountry}
+            id={props.id}
+            name={props.name}
+            placeholder={props.placeholder}
+            disabled={props.disabled}
+            onBlur={props.onBlur}
+          />
+        );
+      }
+
       return (
         <RPNInput.default
           ref={ref}
@@ -96,6 +117,113 @@ const InputComponent = React.forwardRef<
   />
 ));
 InputComponent.displayName = 'InputComponent';
+
+const COUNTRY_OPTIONS: CountryEntry[] = RPNInput.getCountries()
+  .map((country) => ({ value: country, label: countryLabels[country] }))
+  .sort((first, second) => first.label.localeCompare(second.label));
+
+// The country whose calling code the E.164 value starts with.
+const getValueCountry = (value?: string): RPNInput.Country | undefined => {
+  if (!value) return undefined;
+  const phoneNumber = RPNInput.parsePhoneNumber(value);
+  if (!phoneNumber) return undefined;
+  return (
+    phoneNumber.country ??
+    RPNInput.getCountries().find(
+      (country) =>
+        RPNInput.getCountryCallingCode(country) ===
+        phoneNumber.countryCallingCode,
+    )
+  );
+};
+
+type LockedCountryPhoneInputProps = Pick<
+  React.ComponentProps<'input'>,
+  'id' | 'name' | 'placeholder' | 'disabled' | 'onBlur' | 'className'
+> & {
+  value?: RPNInput.Value | string;
+  onChange?: (value: RPNInput.Value) => void;
+  error?: boolean;
+  defaultCountry?: RPNInput.Country;
+};
+
+const ARABIC_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/g;
+
+// The typed text as plain digits: Arabic-Indic (٠-٩) and Eastern Arabic (۰-۹)
+// digits become 0-9, everything else is dropped.
+const toDigits = (text: string) =>
+  text
+    .replace(ARABIC_DIGITS, (digit) => String(digit.charCodeAt(0) % 16))
+    .replace(/\D/g, '');
+
+// The national digits of an E.164 value, for the given calling code.
+const getNationalDigits = (value: string, callingCode: string) => {
+  if (value.startsWith(`+${callingCode}`)) {
+    return value.slice(callingCode.length + 1);
+  }
+  return RPNInput.parsePhoneNumber(value)?.nationalNumber ?? toDigits(value);
+};
+
+// The input holds the national number only: the country comes from the select alone,
+// so typing or clearing the number never changes it.
+// Fully controlled (no internal number state or effects): the shown digits and the
+// emitted E.164 value are both derived from `value` on every render.
+const LockedCountryPhoneInput = ({
+  className,
+  value,
+  onChange,
+  error,
+  defaultCountry,
+  ...inputProps
+}: LockedCountryPhoneInputProps) => {
+  const [selectedCountry, setSelectedCountry] = React.useState<
+    RPNInput.Country | undefined
+  >(() => getValueCountry(value) ?? defaultCountry);
+
+  // A value set from outside (e.g. loaded from the API) with another calling code wins.
+  const valueCountry = getValueCountry(value);
+  const country =
+    valueCountry &&
+    (!selectedCountry ||
+      RPNInput.getCountryCallingCode(valueCountry) !==
+        RPNInput.getCountryCallingCode(selectedCountry))
+      ? valueCountry
+      : selectedCountry;
+
+  const callingCode = country ? RPNInput.getCountryCallingCode(country) : '';
+  const nationalDigits = value ? getNationalDigits(value, callingCode) : '';
+
+  // No length cap: a number that is too long is reported by the form's validation.
+  const emit = (nextCountry: RPNInput.Country | undefined, digits: string) => {
+    const code = nextCountry ? RPNInput.getCountryCallingCode(nextCountry) : '';
+    onChange?.((digits ? `+${code}${digits}` : '') as RPNInput.Value);
+  };
+
+  const handleCountryChange = (nextCountry: RPNInput.Country) => {
+    setSelectedCountry(nextCountry);
+    if (nationalDigits) emit(nextCountry, nationalDigits);
+  };
+
+  return (
+    <div className={cn('flex items-center justify-center gap-3', className)}>
+      <CountrySelect
+        value={country}
+        options={COUNTRY_OPTIONS}
+        onChange={handleCountryChange}
+        disabled={inputProps.disabled}
+      />
+      <InputComponent
+        {...inputProps}
+        type="tel"
+        inputMode="numeric"
+        autoComplete="tel-national"
+        error={error}
+        value={nationalDigits}
+        onChange={(event) => emit(country, toDigits(event.target.value))}
+      />
+    </div>
+  );
+};
 
 type CountryEntry = { label: string; value: RPNInput.Country | undefined };
 

@@ -6,19 +6,23 @@ import { Button } from '@/shared/components/ui/button';
 type RecommendedSkillsProps = {
   skills: Option[];
   canShowMore: boolean;
+  canShowLess: boolean;
   isLoadingMore: boolean;
   disabled?: boolean;
   onSelect: (value: string) => void;
   onShowMore: () => void;
+  onShowLess: () => void;
 };
 
 export default function RecommendedSkills({
   skills,
   canShowMore,
+  canShowLess,
   isLoadingMore,
   disabled = false,
   onSelect,
   onShowMore,
+  onShowLess,
 }: RecommendedSkillsProps) {
   const t = useTranslations('companyPage.postJob.fields.skills');
   if (!skills.length && !canShowMore) return null;
@@ -52,6 +56,18 @@ export default function RecommendedSkills({
                 <LoaderCircle aria-hidden className="size-4 animate-spin" />
               )}
               {t('show-more')}
+            </Button>
+          )}
+          {canShowLess && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={disabled}
+              onClick={onShowLess}
+              className="h-auto rounded-2xl px-4 py-2 text-base font-normal"
+            >
+              {t('show-less')}
             </Button>
           )}
         </div>

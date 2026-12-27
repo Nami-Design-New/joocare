@@ -8,6 +8,7 @@ import {
   ASSESSMENT_QUESTIONS_PAGE_SIZE,
   CONFIGURATION_DEFAULTS,
   MIN_ASSESSMENT_QUESTIONS,
+  REQUIRED_TOTAL_SCORE,
 } from '../constants/assessment-builder';
 import { createAssessmentConfigurationSchema } from '../validation/assessment-builder-schema';
 import type {
@@ -86,7 +87,11 @@ export function useAssessmentBuilder({
     assessmentId,
     currentQuestionsPage,
   );
-  const canReview = questionCount >= MIN_ASSESSMENT_QUESTIONS;
+  // Rounded so decimal scores (33.3 + 33.3 + 33.4) still add up to 100.
+  const totalScore = Number((assessment.data?.totalScore ?? 0).toFixed(2));
+  const canReview =
+    questionCount >= MIN_ASSESSMENT_QUESTIONS &&
+    totalScore === REQUIRED_TOTAL_SCORE;
 
   async function saveConfiguration() {
     const configuration = form.getValues();
@@ -165,7 +170,7 @@ export function useAssessmentBuilder({
     questionsPage: currentQuestionsPage,
     setQuestionsPage,
     questionCount,
-    totalScore: assessment.data?.totalScore ?? 0,
+    totalScore,
     canReview,
     isSavingConfiguration: saveAssessment.isPending,
     questionModal,

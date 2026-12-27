@@ -188,7 +188,8 @@ export async function getJobsFiltersData(
     seniorityLevels,
     jobTitles,
   ] = await Promise.all([
-    fetchLookupOptions('countries', locale),
+    // All countries (~180), so a country chosen from the URL always has a label.
+    fetchLookupOptions('countries', locale, { pagination: 'off' }),
     fetchLookupOptions('categories', locale),
     fetchLookupOptions('domains', locale),
     fetchLookupOptions('specialties', locale),

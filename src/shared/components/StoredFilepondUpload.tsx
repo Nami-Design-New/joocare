@@ -7,6 +7,7 @@ import 'filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css';
 import 'filepond/dist/filepond.min.css';
 import './filepondPlugins';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/shared/lib/utils';
 
 type StoredFilepondUploadProps = {
   files?: File[];
@@ -28,6 +29,8 @@ type StoredFilepondUploadProps = {
   onUploadError?: (message: string | null) => void;
   existingFileUrl?: string | null;
   existingFileLabel?: string | null;
+  /** Size in bytes; the size is hidden when it is unknown. */
+  existingFileSize?: number | null;
   onExistingFileRemove?: () => void;
   onUploadingChange?: (isUploading: boolean) => void;
 };
@@ -115,6 +118,7 @@ export function StoredFilepondUpload({
   onUploadError,
   existingFileUrl,
   existingFileLabel,
+  existingFileSize,
   onExistingFileRemove,
   onUploadingChange,
 }: StoredFilepondUploadProps) {
@@ -193,17 +197,30 @@ export function StoredFilepondUpload({
           type: 'local' as const,
           file: {
             name: fileName,
-            size: 0,
+            size: existingFileSize ?? 0,
             type: getFileTypeFromName(fileName),
           },
         },
       },
     ];
-  }, [existingFileLabel, files, hasLocalFiles, resolvedExistingFileUrl]);
-  console.log('resolved :: ', resolvedExistingFileUrl, pondFiles);
+  }, [
+    existingFileLabel,
+    existingFileSize,
+    files,
+    hasLocalFiles,
+    resolvedExistingFileUrl,
+  ]);
 
   return (
-    <div className={`w-full space-y-2 ${className ?? ''}`}>
+    <div
+      className={cn(
+        'w-full space-y-2',
+        shouldShowExistingFile &&
+          !existingFileSize &&
+          '[&_.filepond--file-info-sub]:hidden',
+        className,
+      )}
+    >
       {label ? (
         <label className="block text-base font-semibold">
           {label}
@@ -226,6 +243,7 @@ export function StoredFilepondUpload({
         acceptedFileTypes={acceptedFileTypes}
         allowFileTypeValidation={Boolean(acceptedFileTypes?.length)}
         name={name}
+        fileSizeBase={1024}
         server={{
           process: processFile
             ? async (
@@ -272,8 +290,6 @@ export function StoredFilepondUpload({
           load: shouldShowExistingFile
             ? async (_source, load, serverError) => {
                 try {
-                  console.log('_source', _source);
-
                   const response = await fetch(resolvedExistingFileUrl!);
 
                   if (!response.ok) {

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { emptyCertificate } from '../../utils/cv-builder-defaults';
 import CvTextField from '../fields/CvTextField';
+import CvMonthField from '../fields/CvMonthField';
 import CvAddButton from '../wizard/CvAddButton';
 import CvRepeatableList from '../wizard/CvRepeatableList';
 import CvStepCard from '../wizard/CvStepCard';
@@ -41,14 +42,12 @@ export default function CertificatesStep() {
               placeholder={t('certificates.organization-placeholder')}
             />
             <div className="grid gap-3 sm:grid-cols-2">
-              <CvTextField
+              <CvMonthField
                 name={`certificates.${index}.startDate`}
-                type="month"
                 label={t('certificates.start-date')}
               />
-              <CvTextField
+              <CvMonthField
                 name={`certificates.${index}.endDate`}
-                type="month"
                 label={t('certificates.end-date')}
               />
             </div>

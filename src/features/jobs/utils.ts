@@ -341,3 +341,14 @@ export function getInitials(name: string) {
     .join('')
     .toUpperCase();
 }
+
+// Id of the certification (from the mandatory-certifications list) a job's
+// certification row links to; null for a custom (typed) certification.
+export function getJobCertificationId(item: {
+  mandatory_certification_id?: number | null;
+  mandatory_certification?: { id: number } | null;
+}): string | null {
+  const id =
+    item.mandatory_certification_id ?? item.mandatory_certification?.id;
+  return id == null ? null : String(id);
+}

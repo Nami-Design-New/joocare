@@ -1,4 +1,4 @@
-import { OTHER_OPTION } from '../constants';
+import { CUSTOM_CERTIFICATION_PREFIX, OTHER_OPTION } from '../constants';
 import type { AdditionalInfoValues } from '../types/additional-info.types';
 
 const YES_NO: Record<AdditionalInfoValues['relocation'], string> = {
@@ -7,9 +7,16 @@ const YES_NO: Record<AdditionalInfoValues['relocation'], string> = {
   '': '',
 };
 
+function normalizeCertificationValue(value: string): string {
+  return value.startsWith(CUSTOM_CERTIFICATION_PREFIX)
+    ? value.slice(CUSTOM_CERTIFICATION_PREFIX.length)
+    : value;
+}
+
 // Builds the `POST USER/profile-details` form. The endpoint only updates the fields
 // it receives, and an empty value clears a field (`name=` also clears a list).
-// Not sent: the free-text "Other" values (Q-B18, Q-B21). Sponsorship and license
+// Custom "Other" certifications are sent as plain strings in
+// `mandatory_certification_ids[]` alongside lookup IDs. Sponsorship and license
 // country accept one value for now (Q-B20, Q-B21), so only the first choice is sent.
 export function toProfileDetailsFormData(
   values: AdditionalInfoValues,
@@ -31,7 +38,10 @@ export function toProfileDetailsFormData(
   single('current_role_experience_id', values.yearsInRole);
   single('seniority_level_id', values.seniorityLevel);
   single('education_level_id', values.educationLevel);
-  list('mandatory_certification_ids', values.certifications);
+  list(
+    'mandatory_certification_ids',
+    values.certifications.map(normalizeCertificationValue),
+  );
   single('primary_license_id', values.professionalLicense);
   single('license_country_id', first(values.professionalLicenseCountries));
   single('license_status', values.licenseStatus);

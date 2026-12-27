@@ -16,7 +16,6 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from '@/shared/components/ui/input-otp';
-import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import {
   createPasswordOtpSchema,
@@ -42,6 +41,8 @@ import {
   requestEmailVerification,
 } from '../../lib/email-verification';
 import { signIn } from 'next-auth/react';
+import { OTP_DIGITS_PATTERN } from '../../constants';
+import { toEnglishDigits } from '../../utils/normalize-digits';
 
 interface OTPModalProps {
   open: boolean;
@@ -93,7 +94,7 @@ export function OTPModal({
     } else if (registerEmployerPage) {
       router.push('/company/company-profile');
     } else if (registerCandidatePage) {
-      router.push('/');
+      router.push('/candidate/profile');
     } else {
       router.push('/');
     }
@@ -282,9 +283,9 @@ export function OTPModal({
             render={({ field }) => (
               <InputOTP
                 maxLength={5}
-                pattern={REGEXP_ONLY_DIGITS}
+                pattern={OTP_DIGITS_PATTERN}
                 value={field.value ?? ''}
-                onChange={field.onChange}
+                onChange={(value) => field.onChange(toEnglishDigits(value))}
                 onBlur={field.onBlur}
               >
                 <InputOTPGroup className="flex w-full justify-between gap-[clamp(0.25rem,2vw,0.5rem)]">

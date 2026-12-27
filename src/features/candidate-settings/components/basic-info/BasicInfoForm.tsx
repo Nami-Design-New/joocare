@@ -2,10 +2,15 @@
 
 import { InputField } from '@/shared/components/InputField';
 import { PhoneInputCode } from '@/shared/components/PhoneInputCode';
-import { SelectInputField } from '@/shared/components/SelectInputField';
+import {
+  type Option,
+  SelectInputField,
+} from '@/shared/components/SelectInputField';
 import { StoredFilepondUpload } from '@/shared/components/StoredFilepondUpload';
+import { getFileNameFromUrl } from '@/shared/lib/file-name';
 import useGetCitiesByCountryId from '@/shared/hooks/useGetCitiesByCountryId';
 import useGetCountries from '@/shared/hooks/useGetCountries';
+import { toCountryOptions } from '@/shared/lib/country-options';
 import useGetExperiences from '@/shared/hooks/useGetExperiences';
 import useGetJobTitles from '@/shared/hooks/useGetJobTitles';
 import { Button } from '@/shared/components/ui/button';
@@ -14,6 +19,7 @@ import {
   getNationalPhoneValue,
   parsePhoneWithCode,
 } from '@/shared/lib/phone';
+import { storeUploadedFile } from '@/shared/services/store-uploaded-file-service';
 import { typedZodResolver } from '@/shared/lib/typed-zod-resolver';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
@@ -30,7 +36,10 @@ import {
   storeUploadedFileAction,
   updateCandidateBasicInfoAction,
 } from '../../actions/basic-info-actions';
-import type { CandidateSettingsProfile } from '../../services/basic-info-service';
+import type {
+  CandidateSettingsOption,
+  CandidateSettingsProfile,
+} from '../../services/basic-info-service';
 import {
   createSettingBasicInfoSchema,
   type TSettingBasicInfoSchema,
@@ -48,6 +57,12 @@ import {
 type BasicInfoFormProps = {
   profile: CandidateSettingsProfile;
 };
+
+// The job title, country and city lists load page by page, so the saved choice may not be loaded yet.
+const toSelectOption = (
+  saved: CandidateSettingsOption | null,
+): Option | undefined =>
+  saved ? { value: saved.id, label: saved.label } : undefined;
 
 const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
   const t = useTranslations();
@@ -135,6 +150,7 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
     setValue,
     setError,
     clearErrors,
+    trigger,
     formState: { errors },
   } = useForm<TSettingBasicInfoSchema>({
     resolver: typedZodResolver(basicInfoSchema),
@@ -202,24 +218,12 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
     setShowExistingCv(Boolean(profile.cv));
   }, [profile.image, profile.cv]);
 
-  const currentCvLabel = useMemo(() => {
-    if (!profile.cv) {
-      return null;
-    }
-
-    const fallbackLabel = t('candidateSettingsPage.current-cv');
-
-    try {
-      const pathname = new URL(profile.cv).pathname;
-      return decodeURIComponent(
-        pathname.split('/').filter(Boolean).pop() ?? fallbackLabel,
-      );
-    } catch {
-      return decodeURIComponent(
-        profile.cv.split('/').filter(Boolean).pop() ?? fallbackLabel,
-      );
-    }
-  }, [profile.cv, t]);
+  // CVs uploaded before the API stored the original name only have the URL one.
+  const currentCvLabel = profile.cv
+    ? profile.cvFileName ||
+      getFileNameFromUrl(profile.cv) ||
+      t('candidateSettingsPage.current-cv')
+    : null;
 
   const jobTitleOptions = useMemo(
     () => [
@@ -290,17 +294,22 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
       }
 
       const response = await updateCandidateBasicInfoAction(formData, locale);
+
+      if (!response.ok) {
+        toast.error(
+          response.message ??
+            t('candidateSettingsPage.toasts.profile-update-failed'),
+        );
+        return;
+      }
+
       toast.success(
         response.message ?? t('candidateSettingsPage.toasts.profile-updated'),
       );
       queryClient.invalidateQueries({ queryKey: ['candidate-profile'] });
       router.push('/candidate/profile');
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : t('candidateSettingsPage.toasts.profile-update-failed');
-      toast.error(message);
+    } catch {
+      toast.error(t('candidateSettingsPage.toasts.profile-update-failed'));
     } finally {
       setIsSaving(false);
     }
@@ -338,16 +347,25 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
                 const requestId = imageUploadRequestIdRef.current + 1;
                 imageUploadRequestIdRef.current = requestId;
                 setShowExistingProfileImage(false);
-                clearErrors('profileImage');
+                setUploadedImagePath(null);
+
+                const isValidImage = await trigger('profileImage');
+
+                if (
+                  !isValidImage ||
+                  imageUploadRequestIdRef.current !== requestId
+                ) {
+                  return;
+                }
+
                 setIsImageUploading(true);
 
                 try {
-                  const uploadFormData = new FormData();
-                  uploadFormData.append('image', imageFile);
-                  const result = await storeUploadedFileAction(
-                    uploadFormData,
+                  // Uploaded from the browser, so the user sees the API's own error.
+                  const result = await storeUploadedFile({
+                    file: imageFile,
                     locale,
-                  );
+                  });
 
                   if (imageUploadRequestIdRef.current !== requestId) {
                     return;
@@ -479,6 +497,7 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
                 : undefined)
             }
             options={jobTitleOptions}
+            fallbackSelectedOption={toSelectOption(profile.savedJobTitle)}
             disabled={isJobTitlesLoading}
             onReachEnd={() => fetchMoreJobTitles()}
             hasNextPage={Boolean(hasMoreJobTitles)}
@@ -574,10 +593,8 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
                       ? countriesError.message
                       : undefined)
                   }
-                  options={countries.map((country) => ({
-                    label: country.name,
-                    value: String(country.id),
-                  }))}
+                  options={toCountryOptions(countries)}
+                  fallbackSelectedOption={toSelectOption(profile.country)}
                   disabled={isCountriesLoading}
                   onReachEnd={() => fetchMoreCountries()}
                   hasNextPage={Boolean(hasMoreCountries)}
@@ -612,6 +629,7 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
                     label: city.name,
                     value: String(city.id),
                   }))}
+                  fallbackSelectedOption={toSelectOption(profile.city)}
                   disabled={!selectedCountryId || isCitiesLoading}
                   onReachEnd={() => fetchMoreCities()}
                   hasNextPage={Boolean(hasMoreCities)}
@@ -660,6 +678,7 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
             }}
             existingFileUrl={showExistingCv ? profile.cv : null}
             existingFileLabel={currentCvLabel}
+            existingFileSize={profile.cvFileSize}
             onExistingFileRemove={() => {
               setShowExistingCv(false);
               setUploadedCvPath(null);

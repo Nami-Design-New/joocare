@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { REQUIRED_TOTAL_SCORE } from '../../constants/assessment-builder';
 
 type AssessmentBuilderHeaderProps = {
   step: number;
@@ -33,10 +34,12 @@ export default function AssessmentBuilderHeader({
             {t('total-score')}{' '}
             <span
               className={
-                totalScore === 100 ? 'text-primary' : 'text-destructive'
+                totalScore === REQUIRED_TOTAL_SCORE
+                  ? 'text-primary'
+                  : 'text-destructive'
               }
             >
-              {Number(totalScore.toFixed(2))}%
+              {totalScore}%
             </span>
           </span>
           <span className="rounded-full bg-muted px-3 py-2">

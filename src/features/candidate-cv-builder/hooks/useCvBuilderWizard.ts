@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useFormState } from 'react-hook-form';
 import { typedZodResolver } from '@/shared/lib/typed-zod-resolver';
 import { CV_BUILDER_STEPS } from '../constants';
 import type {
@@ -10,6 +10,7 @@ import type {
   CvBuilderValues,
 } from '../types/cv-builder.types';
 import { getEmptyCvValues } from '../utils/cv-builder-defaults';
+import { getCvId } from '../utils/cv-builder-response';
 import { useCvBuilderSchema } from './useCvBuilderSchema';
 import { useSaveCvBuilderStepOne } from './useSaveCvBuilderStepOne';
 import { useSaveCvBuilderStep } from './useSaveCvBuilderStep';
@@ -24,7 +25,9 @@ function getInitialValues(
   return getEmptyCvValues();
 }
 
-/** `storing-pdf`: "Save & Continue Later" is regenerating the CV PDF. */
+/** `storing-pdf`: "Save & Continue Later" is regenerating the CV PDF.
+ * `saved`: the CV was saved ("Save & Continue Later", or "Apply" in the last
+ * step's preview). */
 export type CvBuilderModal = 'saved' | 'preview' | 'storing-pdf' | null;
 
 // Wizard state: one form for all steps, the current step and the footer actions.
@@ -52,7 +55,16 @@ export function useCvBuilderWizard(
       : 0,
   );
   const [modal, setModal] = useState<CvBuilderModal>(null);
+  // Errors shown on the current step lock the stepper until they are fixed.
+  const { errors } = useFormState({
+    control: form.control,
+    name: CV_BUILDER_STEPS[stepIndex].key,
+  });
+  const hasStepErrors = Boolean(errors[CV_BUILDER_STEPS[stepIndex].key]);
   const [isCvUploaded, setIsCvUploaded] = useState(false);
+  // CV id the summary suggestion needs: from the loaded CV, or (a new CV) from
+  // the step-nine save response.
+  const [cvId, setCvId] = useState(remoteCv?.cvId ?? null);
   // Read right after a save (before the state update renders).
   const completedRef = useRef(initialCompleted);
   // A step was saved since the CV PDF was last stored, so the PDF is outdated.
@@ -81,7 +93,11 @@ export function useCvBuilderWizard(
   const saveCurrentStep = async () => {
     const step = CV_BUILDER_STEPS[stepIndex];
     const currentValues = JSON.stringify(form.getValues(step.key));
-    if (savedSteps.current?.get(stepIndex) === currentValues) return true;
+    const savedStep = savedSteps.current?.get(stepIndex);
+    if (savedStep === currentValues) return true;
+    const saved: Partial<CvBuilderValues> = savedStep
+      ? { [step.key]: JSON.parse(savedStep) }
+      : {};
 
     // Array form: the error update then reaches every nested field of the step.
     const isValid = await form.trigger([step.key], {
@@ -95,13 +111,18 @@ export function useCvBuilderWizard(
         await saveStepOne.mutateAsync({
           personal,
           photoChanged: personal.photo !== savedPhoto.current,
+          savedMaritalStatus: saved.personal?.maritalStatus,
         });
         savedPhoto.current = personal.photo;
       } else {
-        await saveStep.mutateAsync({
+        const response = await saveStep.mutateAsync({
           step: stepIndex + 1,
           values: form.getValues(),
+          saved,
         });
+        if (step.key === 'conferences') {
+          setCvId((currentId) => getCvId(response) ?? currentId);
+        }
       }
     } catch {
       return false;
@@ -118,18 +139,19 @@ export function useCvBuilderWizard(
 
   const next = async () => {
     if (!(await saveCurrentStep())) return;
-    // Last step: the preview opens and stores itself as the CV PDF.
+    // Last step: the preview opens; its "Apply" stores the CV PDF.
     if (stepIndex === LAST_STEP) setModal('preview');
     else goToStep(stepIndex + 1);
   };
 
-  // "Save & Continue Later": save the current step, then confirm and leave.
-  // A complete CV whose data changed also gets its PDF stored again first
-  // (a draft has no PDF until it is finished).
+  // "Save & Continue Later": save the current step, then show the success
+  // modal. A complete CV whose data changed also gets its PDF stored again
+  // first (a draft has no PDF until it is finished).
   const saveForLater = async () => {
     if (!(await saveCurrentStep())) return;
     const isComplete = completedRef.current >= CV_BUILDER_STEPS.length;
-    setModal(isComplete && isPdfOutdated.current ? 'storing-pdf' : 'saved');
+    if (isComplete && isPdfOutdated.current) setModal('storing-pdf');
+    else setModal('saved');
   };
 
   const markCvUploaded = () => {
@@ -137,14 +159,23 @@ export function useCvBuilderWizard(
     isPdfOutdated.current = false;
   };
 
+  // The PDF stored by "Save & Continue Later": show the success modal.
+  const finishStoringPdf = () => {
+    markCvUploaded();
+    setModal('saved');
+  };
+
   return {
     form,
     mode,
+    cvId,
     stepIndex,
     isFirstStep: stepIndex === 0,
     isLastStep: stepIndex === LAST_STEP,
-    /** Done steps and the current one can be opened from the stepper. */
-    canOpenStep: (index: number) => index <= completedCount,
+    /** Done steps and the current one can be opened from the stepper, unless
+     * the current step shows validation errors. */
+    canOpenStep: (index: number) =>
+      index === stepIndex || (!hasStepErrors && index <= completedCount),
     isStepCompleted: (index: number) => index < completedCount,
     goToStep,
     next,
@@ -154,6 +185,7 @@ export function useCvBuilderWizard(
     isStoringPdf: modal === 'storing-pdf',
     isCvUploaded,
     markCvUploaded,
+    finishStoringPdf,
     prev: () => goToStep(Math.max(0, stepIndex - 1)),
     modal,
     setModal,

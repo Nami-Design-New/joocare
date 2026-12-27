@@ -1,11 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRouter } from '@/i18n/navigation';
 import DeleteModal from '@/shared/components/modals/DeleteModal';
 import { Button } from '@/shared/components/ui/button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
-import { CV_BUILDER_ROUTES, CV_BUILDER_STEPS } from '../../constants';
+import { CV_BUILDER_STEPS } from '../../constants';
 import { useGetCvBuilder } from '../../hooks/useGetCvBuilder';
 import { useCvBuilderState } from '../../hooks/useCvBuilderState';
 import { useHasBuiltCv } from '../../hooks/useHasBuiltCv';
@@ -22,7 +21,6 @@ export default function CvBuilderPage({
   initialState = 'intro',
 }: CvBuilderPageProps) {
   const t = useTranslations('candidatePage.buildCv');
-  const router = useRouter();
   const builtCv = useHasBuiltCv();
   const remoteCv = useGetCvBuilder({ enabled: builtCv.hasBuiltCv });
   // Ignore cached CV data once the profile says there is no built CV.
@@ -72,7 +70,8 @@ export default function CvBuilderPage({
         <CvViewModal
           values={data.values}
           onOpenChange={(open) => !open && cv.closeModal()}
-          onEdit={() => router.push(`${CV_BUILDER_ROUTES.create}?mode=edit`)}
+          // A created CV is only viewed and downloaded here.
+          showApply={false}
         />
       )}
     </>

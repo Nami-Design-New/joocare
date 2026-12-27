@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Controller, useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { InputField } from '@/shared/components/InputField';
+import MonthInputField from '@/shared/components/MonthInputField';
 import {
   SelectInputField,
   type Option,
@@ -172,21 +173,44 @@ export default function EducationFormModal({
           />
 
           <div className="flex items-center justify-between gap-2 max-md:flex-col">
-            <InputField
-              id="education-start-date"
-              label={t('profile.start-date')}
-              type={dateType}
-              {...register('startDate')}
-              error={errors.startDate?.message}
-            />
-
-            <InputField
-              id="education-end-date"
-              label={t('profile.end-date')}
-              type={dateType}
-              {...register('endDate')}
-              error={errors.endDate?.message}
-            />
+            {(['startDate', 'endDate'] as const).map((name) => {
+              const id =
+                name === 'startDate'
+                  ? 'education-start-date'
+                  : 'education-end-date';
+              const label = t(
+                name === 'startDate'
+                  ? 'profile.start-date'
+                  : 'profile.end-date',
+              );
+              // `type="month"` has no picker in Firefox / Safari.
+              return dateType === 'month' ? (
+                <Controller
+                  key={name}
+                  name={name}
+                  control={control}
+                  render={({ field }) => (
+                    <MonthInputField
+                      id={id}
+                      label={label}
+                      value={field.value ?? ''}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      error={errors[name]?.message}
+                    />
+                  )}
+                />
+              ) : (
+                <InputField
+                  key={name}
+                  id={id}
+                  label={label}
+                  type="date"
+                  {...register(name)}
+                  error={errors[name]?.message}
+                />
+              );
+            })}
           </div>
 
           <DialogFooter className="flex items-center justify-center!">

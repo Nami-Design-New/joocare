@@ -11,7 +11,7 @@
     },
     "password-validation": {
       "title": "Your password must contain:",
-      "length": "At least 8 characters",
+      "length": "8 to 15 characters",
       "case": "One uppercase and one lowercase letter",
       "number": "At least one number",
       "special": "At least one special character (!@#$%)",
@@ -61,6 +61,7 @@
       "star-error": "Couldn't update the starred candidate. Try again."
     },
     "cancel": "Cancel",
+    "zoom": "Zoom",
     "close": "Close",
     "remove-item": "Remove {name}",
     "add": "Add",
@@ -74,13 +75,20 @@
       "no-cv": "No CV available.",
       "candidate-answers": "Candidate Answers"
     },
+    "image-preview": {
+      "open": "View full image of {name}"
+    },
     "job-saved-modal": {
       "title": "Saved Successfully!",
       "description": "The job has been added to your saved jobs. You can find it anytime under Job Applications › Saved."
     },
     "month-picker": {
       "previous-year": "Previous year",
-      "next-year": "Next year"
+      "next-year": "Next year",
+      "choose-year": "Choose year",
+      "previous-years": "Previous years",
+      "next-years": "Next years",
+      "placeholder": "Select month"
     }
   },
   "header": {
@@ -104,6 +112,8 @@
     "loading": "Loading...",
     "no-more-notifications": "No more notifications",
     "no-notifications-yet": "No notifications yet",
+    "new-notification": "New notification",
+    "open-notification": "Open",
     "notification": "notification",
     "message": "Message"
   },
@@ -131,53 +141,31 @@
     "ai-engine": {
       "top-label": "JOOCARE INTELLIGENCE",
       "core-label": "AI ENGINE",
-      "aria-title": "Joocare AI engine. Joocare intelligence feeds an AI cell that works through eight hiring steps: CV analysis, qualification review, credential verification, assessment insights, talent matching, talent ranking, smart shortlisting and hiring insights, leading from workforce complexity to better hiring decisions.",
+      "aria-title": "Joocare AI engine. It reviews CVs, assesses qualifications, verifies credentials and evaluates assessments, then ranks and filters candidates to surface qualified talent, repeating the screening cycle, from workforce complexity to better hiring decisions.",
       "footer": {
         "1": "Workforce Complexity",
         "2": "Hiring Intelligence",
         "3": "Better Hiring Decisions"
       },
       "steps": {
-        "1": {
-          "l1": "CV",
-          "l2": "Analysis",
-          "status": "Analyzing CVs"
-        },
-        "2": {
-          "l1": "Qualification",
-          "l2": "Review",
-          "status": "Reviewing qualifications"
-        },
-        "3": {
-          "l1": "Credential",
-          "l2": "Verification",
-          "status": "Verifying credentials"
-        },
-        "4": {
-          "l1": "Assessment",
-          "l2": "Insights",
-          "status": "Building assessment insights"
-        },
-        "5": {
-          "l1": "Talent",
-          "l2": "Matching",
-          "status": "Matching talent to roles"
-        },
-        "6": {
-          "l1": "Talent",
-          "l2": "Ranking",
-          "status": "Ranking talent"
-        },
-        "7": {
-          "l1": "Smart",
-          "l2": "Shortlisting",
-          "status": "Shortlisting the best fit"
-        },
-        "8": {
-          "l1": "Hiring",
-          "l2": "Insights",
-          "status": "Delivering hiring insights"
-        }
+        "review-cvs": "Review CVs",
+        "assess-qualifications": "Assess\nQualifications",
+        "verify-credentials": "Verify\nCredentials",
+        "evaluate-assessments": "Evaluate\nAssessments",
+        "rank-candidates": "Rank Candidates",
+        "filter-candidates": "Filter\nCandidates",
+        "qualified-talent": "Qualified\nTalent",
+        "repeat-screening": "Repeat\nScreening Cycles"
+      },
+      "status": {
+        "review-cvs": "Reviewing CVs",
+        "assess-qualifications": "Assessing qualifications",
+        "verify-credentials": "Verifying credentials",
+        "evaluate-assessments": "Evaluating assessments",
+        "rank-candidates": "Ranking candidates",
+        "filter-candidates": "Filtering candidates",
+        "qualified-talent": "Surfacing qualified talent",
+        "repeat-screening": "Repeating screening cycles"
       }
     },
     "top-employers": "Top Employers",
@@ -400,8 +388,10 @@
     },
     "validation": {
       "name-required": "Name is required",
+      "email-required": "Email is required",
       "email-invalid": "Email is invalid",
       "inquiry-type-required": "Inquiry type is required",
+      "message-required": "Message is required",
       "message-min": "Message must be at least 10 characters",
       "other-inquiry-type-required": "Other inquiry type is required",
       "phone-required": "Phone number is required",
@@ -566,7 +556,6 @@
       "phone-required": "Phone number is required",
       "phone-invalid": "Phone number contains invalid characters",
       "phone-digits": "Phone number must be between 7-15 digits",
-      "phone-max": "Phone number must be less than 15 characters",
       "full-name-required": "Full name is required",
       "full-name-min": "Full name must be at least 2 characters",
       "job-title-required": "Job title is required",
@@ -589,6 +578,7 @@
       "confirm-authorized": "You must confirm that you are authorized to represent this company",
       "terms-required": "You must accept the Privacy Policy and Terms & Conditions",
       "max-file-size-5mb": "Max file size is 5MB",
+      "max-file-size": "Max file size is {size}MB",
       "invalid-file-type": "Invalid file type",
       "upload-failed": "Upload failed"
     },
@@ -614,6 +604,26 @@
       "linkedin-icon": "LinkedIn Icon",
       "google": "Google",
       "linkedin": "LinkedIn"
+    },
+    "confirm-account-type": {
+      "close": "Close",
+      "title": "Confirm your account type",
+      "employer": {
+        "about-to-create": "You’re about to create a <highlight>company account</highlight>.",
+        "description": "Company accounts are for healthcare employers posting jobs and recruiting candidates.",
+        "hint-title": "Looking for a healthcare job?",
+        "hint-text": "Register as a candidate instead.",
+        "switch": "Register as a candidate",
+        "confirm": "Create company account"
+      },
+      "candidate": {
+        "about-to-create": "You’re about to create a <highlight>candidate account</highlight>.",
+        "description": "Candidate accounts are for healthcare professionals looking for jobs and growing their careers.",
+        "hint-title": "Hiring for a healthcare organization?",
+        "hint-text": "Register as a company instead.",
+        "switch": "Register as a company",
+        "confirm": "Create candidate account"
+      }
     }
   },
   "candidatePage": {
@@ -756,6 +766,8 @@
       "pdf-preview-only": "Preview is available for PDF and DOCX files only. You can still download, update, or delete this CV.",
       "view-cv": "View Cv",
       "cv-file-name": "cv",
+      "file-size-kb": "{size} KB",
+      "file-size-mb": "{size} MB",
       "upload-image": "Upload Image",
       "skills": "Skills",
       "add-skills": "Add Skills",
@@ -785,6 +797,10 @@
       "add-responsibility": "Add responsibility",
       "remove-responsibility": "Remove responsibility",
       "verified": "Verified",
+      "last-active": "Last active:",
+      "open-to-work": "Open to Work",
+      "actively-looking": "Actively Looking",
+      "open-to-opportunities": "Open to Opportunities",
       "specialty": "Specialty",
       "subspecialty": "Subspecialty",
       "domain": "Domain",
@@ -815,6 +831,7 @@
       "experience-delete-failed": "Failed to delete experience.",
       "invalid-cv-file": "Invalid CV file.",
       "upload-cv-failed": "Failed to upload CV.",
+      "download-cv-failed": "Failed to download CV.",
       "delete-cv-failed": "Failed to delete CV.",
       "qualification-deleted": "Qualification deleted successfully.",
       "qualification-delete-failed": "Failed to delete qualification.",
@@ -836,6 +853,7 @@
       "title": "Chat",
       "list-title": "Message",
       "search-placeholder": "Search companies or recruiters...",
+      "search-empty-description": "Try another company or recruiter name.",
       "conversation-closed": "Conversation closed",
       "closed-by-company": "Conversation closed by {company} · {date}",
       "closed-notice-title": "This conversation has been closed by {company}",
@@ -857,6 +875,7 @@
         "low": "Not Aligned"
       },
       "apply": "Apply",
+      "applied": "Applied",
       "view-job": "View Job",
       "no-matches-title": "No high-match jobs yet",
       "no-matches-description": "Turn off \"Show only high-match jobs\" or update your preferences to see more jobs.",
@@ -1024,8 +1043,7 @@
         "current-salary": "Current Salary",
         "expectedMin": "Min",
         "expectedMax": "Max",
-        "other-certification": "Enter the certification name",
-        "other-license-country": "Enter the country name"
+        "other-certification": "Enter the certification name"
       },
       "mobility": {
         "relocation-title": "Relocation Preference",
@@ -1048,8 +1066,12 @@
       "options": {
         "lookup-error": "Options could not be loaded.",
         "other": "Other",
-        "clear-selection": "Clear selection",
-        "back-to-list": "Back to the list"
+        "clear-selection": "Clear selection"
+      },
+      "custom-certification": {
+        "title": "Add Certification",
+        "description": "Type the certification name and press Enter to add it.",
+        "add": "Add"
       },
       "load-error": "Your additional information couldn't be loaded.",
       "saving": "Saving..."
@@ -1089,9 +1111,13 @@
       },
       "errors": {
         "required": "This field is required",
+        "max-length": "Enter no more than {max} characters.",
         "invalid-email": "Enter a valid email address",
         "invalid-url": "Enter a valid link starting with https://",
         "invalid-gpa": "GPA must be a number between 0 and 4.",
+        "min-age": "You must be at least 17 years old.",
+        "future-date": "The date can't be in the future.",
+        "invalid-phone": "Phone number must be between 7 and 15 digits.",
         "skills-required": "Select or add at least one skill"
       },
       "save-success": "Personal details saved successfully.",
@@ -1117,6 +1143,7 @@
       "wizard": {
         "steps-label": "CV steps",
         "save-later": "Save & Continue Later",
+        "save-changes": "Save Changes",
         "prev": "Prev",
         "next": "Next",
         "preview-cv": "Preview CV",
@@ -1134,6 +1161,9 @@
         "description": "Complete your personal details to build a professional CV and present your profile effectively to potential employers.",
         "photo": "Profile Photo",
         "upload-failed": "We couldn't upload your photo. Please try again.",
+        "remove-photo": "Remove photo",
+        "crop-title": "Crop your photo",
+        "crop-description": "Drag the photo and zoom to choose the part that appears on your CV.",
         "optional": "(Optional)",
         "full-name": "Full Name",
         "full-name-placeholder": "ex: Ahmed Ali",
@@ -1176,7 +1206,12 @@
         "license": "Professional License",
         "license-description": "Do you hold a valid professional license? (Yes / No)",
         "available": "Available Now",
-        "available-description": "Are you available to start immediately? (Yes / No)"
+        "available-description": "Are you available to start immediately? (Yes / No)",
+        "other": "Other",
+        "other-job-title": "Job Title",
+        "other-job-title-placeholder": "Specify your job title",
+        "license-name": "License Name",
+        "license-name-placeholder": "ex: DOH - Abu Dhabi"
       },
       "summary": {
         "title": "Professional Summary",
@@ -1184,6 +1219,8 @@
         "label": "Professional Summary",
         "placeholder": "• Marketing manager with 6+ years of experience helping brands grow through smart strategy and creative campaigns.",
         "suggestion-label": "Suggested summary",
+        "suggestion-error": "We couldn't load a suggested summary. Tap Refresh to try again.",
+        "suggestion-empty": "No suggestion yet. Tap Refresh to get one.",
         "refresh": "Refresh",
         "apply": "Apply"
       },
@@ -1226,6 +1263,7 @@
         "item": "Experience {number}",
         "job-title": "Job Title",
         "job-title-placeholder": "Select job title",
+        "other-option": "Other",
         "other-job-title": "Specify your job title",
         "other-job-title-placeholder": "ex: Respiratory Therapist",
         "organization": "Organization/Hospital Name",
@@ -1281,8 +1319,10 @@
         "toggle-description": "Do you have CPD or conferences? (Yes / No)",
         "name": "Conference Name",
         "name-placeholder": "ex: Arab Health Conference",
-        "location": "Location",
-        "location-placeholder": "ex: Dubai, UAE",
+        "country": "Country",
+        "country-placeholder": "ex: UAE",
+        "city": "City",
+        "city-placeholder": "ex: Dubai",
         "date": "Date",
         "add": "Add another conference",
         "remove": "Remove conference"
@@ -1299,7 +1339,11 @@
         "apply": "Apply",
         "applying": "Saving your CV...",
         "apply-error": "We couldn't save your CV. Please try again.",
-        "download-error": "Could not create the CV PDF. Please try again."
+        "download-error": "Could not create the CV PDF. Please try again.",
+        "page": "Page {number}",
+        "pages-label": "CV pages",
+        "next-page": "Next Page",
+        "previous-page": "Previous Page"
       },
       "document": {
         "present": "Present",
@@ -1325,7 +1369,8 @@
         "nationality": "Nationality",
         "year-of-birth": "Year of Birth",
         "marital-status": "Marital Status",
-        "open-link": "Open {title}"
+        "open-link": "Open {title}",
+        "licensed-as": "Professional License: {value}"
       }
     },
     "cvMatchAts": {
@@ -1348,6 +1393,8 @@
       },
       "analyze": "CV Analysis",
       "analyzing": "Analyzing your CV…",
+      "no-cv": "Upload your CV to your profile first, then run the analysis.",
+      "analysis-failed": "We couldn't analyze your CV right now. Please try again later.",
       "results": {
         "score-label": "ATS score",
         "optimization-points": "Optimization Points",
@@ -1941,6 +1988,8 @@
         "experience": "Experience",
         "specialty": "Specialty",
         "subspecialty": "Subspecialty",
+        "domain": "Domain",
+        "category": "Category",
         "age": "Age",
         "gender": "Gender",
         "religion": "Religion",
@@ -2156,6 +2205,7 @@
       "assessment": {
         "title": "Assessment",
         "link-label": "Link Assessment to this Job",
+        "locked-hint": "The assessment can't be changed after the job has been created.",
         "library-label": "Assessment Library",
         "library-joocare": "JooCare Library",
         "library-company": "My Assessments",
@@ -2298,6 +2348,7 @@
           "recommended": "Recommended Skills",
           "selected": "Selected Skills",
           "show-more": "show more",
+          "show-less": "show less",
           "add": "Add {name}",
           "remove": "Remove {name}"
         }
@@ -2384,6 +2435,8 @@
         "copied-toast": "Message copied",
         "copy-failed": "Couldn’t copy the message",
         "insight-title": "Professional Insight",
+        "insight-intro": "Based on your prompt, here's a suggestion to make this requirement more compelling and inclusive:",
+        "insight-footer": "This can help you attract candidates from top-rated institutions and signal a commitment to excellence.",
         "apply": "Apply",
         "applied-toast": "Suggestion added to the job description",
         "file-size": "{size} KB",
@@ -2397,7 +2450,8 @@
         "upload-failed": "Couldn’t upload the file",
         "missing-job": "Save the job details first to use the AI JD Builder",
         "message-too-short": "The provided information is too short.",
-        "invalid-file-type": "Only PDF and DOCX files are supported."
+        "invalid-file-type": "Only PDF and DOCX files are supported.",
+        "ai-unavailable": "AI is currently unavailable. Please try again later."
       },
       "questions": {
         "title": "Questions",
@@ -2419,6 +2473,7 @@
         "custom-title": "Custom Question",
         "custom-subtitle": "Create a custom screening question tailored to your hiring needs.",
         "count": "{count} questions added",
+        "limit-helper": "You can add up to {max} questions ({count}/{max})",
         "empty-title": "No screening questions yet",
         "empty-description": "Pick a ready-made question from Question Templates or create your own custom question.",
         "empty-optional": "Screening questions are (Optional) — you can skip this and continue.",
@@ -2554,6 +2609,8 @@
         "reports-description": "Export your full dashboard data (jobs, applications, hiring alerts and recruiter activity) as Excel reports for any period.",
         "coming-soon": "Coming soon",
         "export-report": "Export Report",
+        "exporting-report": "Exporting...",
+        "export-failed": "Unable to export the report. Please try again.",
         "active-jobs-title": "Active Job Listings",
         "active-jobs-description": "Current Active Job Listings",
         "applications-title": "Total Applications",
@@ -2613,6 +2670,18 @@
     "profile": {
       "cover-alt": "Cover image",
       "logo-alt": "Company logo",
+      "images": {
+        "change-cover": "Change cover image",
+        "change-logo": "Change company logo",
+        "cover-crop-title": "Crop your cover image",
+        "cover-crop-description": "Drag the image and zoom to choose the part that appears on your company profile.",
+        "logo-crop-title": "Crop your logo",
+        "logo-crop-description": "Drag the logo and zoom to choose the part that appears on your company profile.",
+        "cover-updated": "Cover updated successfully",
+        "logo-updated": "Logo updated successfully",
+        "update-failed": "We couldn't update your image. Please try again.",
+        "unreadable-image": "We couldn't open this image. Please choose another one."
+      },
       "about": {
         "title": "About",
         "modal": {
@@ -3198,6 +3267,7 @@
         "empty-title": "No questions added yet",
         "empty-description": "Start building this assessment by adding Yes / No, single-choice or multiple-choice questions.",
         "minimum-questions": "You need at least {count} questions before you can review and publish.",
+        "total-score-required": "Question scores must add up to exactly {required}% before you can review. The current total is {current}%.",
         "add-question": "Add New Question",
         "edit-question-title": "Edit Question",
         "view-question-title": "Question Preview",

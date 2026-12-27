@@ -72,7 +72,12 @@ export default function AiJdBuilderPanel({
           {jobId === null ? (
             <p className="text-sm text-muted-foreground">{t('missing-job')}</p>
           ) : null}
-          {chat.canSend && !chat.messages.length ? (
+          {chat.aiUnavailable ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t('ai-unavailable')}
+            </p>
+          ) : null}
+          {chat.canSend && !chat.messages.length && !chat.aiUnavailable ? (
             <p className="text-sm text-muted-foreground">{t('empty')}</p>
           ) : null}
           {chat.messages.map((message) => (
