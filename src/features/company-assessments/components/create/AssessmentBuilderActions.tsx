@@ -1,7 +1,10 @@
 import { ArrowLeft, ArrowRight, LoaderCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/components/ui/button';
-import { MIN_ASSESSMENT_QUESTIONS } from '../../constants/assessment-builder';
+import {
+  MIN_ASSESSMENT_QUESTIONS,
+  REQUIRED_TOTAL_SCORE,
+} from '../../constants/assessment-builder';
 
 type AssessmentBuilderActionsProps = {
   step: number;
@@ -9,6 +12,7 @@ type AssessmentBuilderActionsProps = {
   pending: boolean;
   success: boolean;
   questionCount: number;
+  totalScore: number;
   isEditing?: boolean;
   onPrevious: () => void;
   onNext: () => void;
@@ -21,6 +25,7 @@ export default function AssessmentBuilderActions({
   pending,
   success,
   questionCount,
+  totalScore,
   isEditing = false,
   onPrevious,
   onNext,
@@ -76,7 +81,12 @@ export default function AssessmentBuilderActions({
       </footer>
       {step === 1 && questionCount > 0 && !canReview && (
         <p className="mt-3 text-end text-sm text-muted-foreground">
-          {t('minimum-questions', { count: MIN_ASSESSMENT_QUESTIONS })}
+          {questionCount < MIN_ASSESSMENT_QUESTIONS
+            ? t('minimum-questions', { count: MIN_ASSESSMENT_QUESTIONS })
+            : t('total-score-required', {
+                required: REQUIRED_TOTAL_SCORE,
+                current: totalScore,
+              })}
         </p>
       )}
     </>

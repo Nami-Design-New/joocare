@@ -3254,6 +3254,7 @@
         "empty-title": "لم تتم إضافة أسئلة بعد",
         "empty-description": "ابدأ بإضافة أسئلة نعم / لا أو اختيار واحد أو اختيارات متعددة.",
         "minimum-questions": "تحتاج إلى {count} أسئلة على الأقل قبل المراجعة والنشر.",
+        "total-score-required": "يجب أن يكون مجموع درجات الأسئلة {required}% بالضبط قبل المراجعة. المجموع الحالي {current}%.",
         "add-question": "إضافة سؤال جديد",
         "edit-question-title": "تعديل السؤال",
         "view-question-title": "معاينة السؤال",
