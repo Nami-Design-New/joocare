@@ -16,7 +16,7 @@ type ImagePreviewModalProps = {
 };
 
 // Shows an uploaded image at full size, scaled down only to fit the screen.
-// `pe-6`: leaves room for the dialog close button.
+// `pr-6`: the dialog close button sits at the physical right in both directions.
 export default function ImagePreviewModal({
   open,
   onOpenChange,
@@ -25,8 +25,8 @@ export default function ImagePreviewModal({
 }: ImagePreviewModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[min(64rem,calc(100%-2rem))] rounded-2xl p-4 sm:max-w-[min(64rem,calc(100%-2rem))] sm:p-6">
-        <DialogHeader className="pe-6 text-start">
+      <DialogContent className="max-w-[min(64rem,calc(100%-2rem))] rounded-2xl p-4 sm:p-6">
+        <DialogHeader className="pr-6 text-start">
           <DialogTitle className="text-lg font-semibold wrap-break-word text-foreground">
             {title}
           </DialogTitle>

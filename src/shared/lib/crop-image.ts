@@ -1,7 +1,12 @@
 import type { Area } from 'react-easy-crop';
 
-const OUTPUT_TYPE = 'image/jpeg';
+export type CropOutputType = 'image/jpeg' | 'image/png';
+
 const OUTPUT_QUALITY = 0.92;
+const OUTPUT_EXTENSION: Record<CropOutputType, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+};
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -12,11 +17,13 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-// Draws the selected area of the image on a canvas and returns it as a JPEG file.
+// Draws the selected area of the image on a canvas and returns it as a file.
+// Use PNG to keep transparency (e.g. logos); JPEG is smaller for photos.
 export async function cropImageToFile(
   src: string,
   area: Area,
   fileName: string,
+  type: CropOutputType = 'image/jpeg',
 ): Promise<File> {
   const image = await loadImage(src);
   const canvas = document.createElement('canvas');
@@ -39,10 +46,10 @@ export async function cropImageToFile(
   );
 
   const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, OUTPUT_TYPE, OUTPUT_QUALITY),
+    canvas.toBlob(resolve, type, OUTPUT_QUALITY),
   );
   if (!blob) throw new Error('Failed to crop the image.');
 
   const baseName = fileName.replace(/\.[^.]+$/, '') || 'photo';
-  return new File([blob], `${baseName}.jpg`, { type: OUTPUT_TYPE });
+  return new File([blob], `${baseName}.${OUTPUT_EXTENSION[type]}`, { type });
 }

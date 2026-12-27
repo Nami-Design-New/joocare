@@ -74,6 +74,12 @@
     "image-preview": {
       "open": "View full image of {name}"
     },
+    "image-crop": {
+      "zoom": "Zoom",
+      "save": "Save",
+      "cancel": "Cancel",
+      "failed": "Couldn't crop the image. Please try another one."
+    },
     "job-saved-modal": {
       "title": "Saved Successfully!",
       "description": "The job has been added to your saved jobs. You can find it anytime under Job Applications › Saved."
@@ -2659,6 +2665,12 @@
     "profile": {
       "cover-alt": "Cover image",
       "logo-alt": "Company logo",
+      "crop": {
+        "cover-title": "Adjust your cover image",
+        "cover-description": "Drag the image and zoom to choose the part that appears as your cover.",
+        "logo-title": "Adjust your logo",
+        "logo-description": "Drag the image and zoom to choose the part that appears as your logo."
+      },
       "about": {
         "title": "About",
         "modal": {

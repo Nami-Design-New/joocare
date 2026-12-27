@@ -7,10 +7,10 @@ import { useTranslations } from 'next-intl';
 import { Controller } from 'react-hook-form';
 import type { Area } from 'react-easy-crop';
 import { useUploadImage } from '@/shared/hooks/useUploadImage';
+import { cropImageToFile } from '@/shared/lib/crop-image';
 import { resolveStorageUrl } from '@/shared/lib/storage-url';
 import { CV_BUILDER_ICONS } from '../../constants';
 import type { CvBuilderValues } from '../../types/cv-builder.types';
-import { cropImageToFile } from '../../utils/crop-image';
 import CvPhotoCropModal from './CvPhotoCropModal';
 
 type PickedPhoto = { src: string; name: string };
