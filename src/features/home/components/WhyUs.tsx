@@ -40,7 +40,7 @@ export default function WhyUs({
             description={legacyModelDescription}
             items={legacyModels}
           />
-          <AiEngine className="order-first w-full max-w-[540px] min-w-0 justify-self-center md:col-span-2 md:mb-3 xl:order-none xl:col-span-1 xl:row-span-4 xl:mb-0 xl:max-w-none" />
+          <AiEngine className="order-first w-full max-w-[720px] min-w-0 justify-self-center md:col-span-2 md:mb-3 xl:order-none xl:col-span-1 xl:row-span-4 xl:mb-0 xl:max-w-none" />
           <WhyModelColumn
             tone="model"
             tag={t('joocare-model')}
