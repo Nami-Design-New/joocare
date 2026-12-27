@@ -153,6 +153,16 @@
         "filter-candidates": "Filter\nCandidates",
         "qualified-talent": "Qualified\nTalent",
         "repeat-screening": "Repeat\nScreening Cycles"
+      },
+      "status": {
+        "review-cvs": "Reviewing CVs",
+        "assess-qualifications": "Assessing qualifications",
+        "verify-credentials": "Verifying credentials",
+        "evaluate-assessments": "Evaluating assessments",
+        "rank-candidates": "Ranking candidates",
+        "filter-candidates": "Filtering candidates",
+        "qualified-talent": "Surfacing qualified talent",
+        "repeat-screening": "Repeating screening cycles"
       }
     },
     "top-employers": "Top Employers",

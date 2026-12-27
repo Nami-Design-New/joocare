@@ -172,11 +172,18 @@
   --color-why-core-edge: var(--why-core-edge);
   --color-why-danger: var(--why-danger);
   --color-why-danger-light: var(--why-danger-light);
+  --color-why-cell-green: var(--why-cell-green);
+  --color-why-cell-green-light: var(--why-cell-green-light);
+  --color-why-cell-mint: var(--why-cell-mint);
+  --color-why-cell-ink: var(--why-cell-ink);
+  --color-why-cell-core: var(--why-cell-core);
+  --color-why-cell-core-mid: var(--why-cell-core-mid);
+  --color-why-cell-core-edge: var(--why-cell-core-edge);
 
   /* AI engine: one meteor turn, and each step lights up as the meteor passes it. */
-  --animate-ai-engine-orbit: spin 14s linear infinite;
-  --animate-ai-engine-step-icon: ai-engine-step-icon 14s ease-in-out infinite;
-  --animate-ai-engine-step-label: ai-engine-step-label 14s ease-in-out infinite;
+  --animate-ai-engine-orbit: spin 18s linear infinite;
+  --animate-ai-engine-step-icon: ai-engine-step-icon 18s ease-in-out infinite;
+  --animate-ai-engine-step-label: ai-engine-step-label 18s ease-in-out infinite;
 
   @keyframes ai-engine-step-icon {
     0%,
@@ -376,6 +383,15 @@
   --why-core-edge: #061f19;
   --why-danger: #ff5353;
   --why-danger-light: #ff7b7b;
+
+  /* AI engine centre: the animated dot cell inside its charcoal circle */
+  --why-cell-green: #1fad36;
+  --why-cell-green-light: #61d174;
+  --why-cell-mint: #cef3d5;
+  --why-cell-ink: #e9f1ec;
+  --why-cell-core: #1d2729;
+  --why-cell-core-mid: #121a1c;
+  --why-cell-core-edge: #0d1315;
 
   /* Accent — lighter green tint for hover/active states */
   --accent: oklch(0.468 0.148 145 / 8%); /* second-color08 */

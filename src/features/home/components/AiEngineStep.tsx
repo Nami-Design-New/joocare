@@ -37,7 +37,9 @@ type AiEngineStepProps = {
 export default function AiEngineStep({ step, label }: AiEngineStepProps) {
   const Icon = step.icon;
   // Negative delay so each step peaks the moment the meteor head reaches its angle.
+  // The duration is set here too, so it always matches the meteor's turn.
   const highlightStyle: CSSProperties = {
+    animationDuration: `${AI_ENGINE_CYCLE_SECONDS}s`,
     animationDelay: `${(step.angle / 360 - 1) * AI_ENGINE_CYCLE_SECONDS}s`,
   };
 

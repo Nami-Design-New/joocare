@@ -33,6 +33,7 @@ export default function AiEngine({ className }: AiEngineProps) {
       <span className="absolute start-1/2 top-[8.31%] h-[19.65%] border-s border-dashed border-why-glow/20" />
       <AiEngineCore
         label={t('core-label')}
+        statuses={AI_ENGINE_STEPS.map((step) => t(`status.${step.key}`))}
         className="absolute start-[22.96%] top-[27.96%] w-[53.89%]"
       />
       <span className="absolute start-1/2 top-[74.44%] h-[19.65%] border-s border-dashed border-why-glow/20" />
