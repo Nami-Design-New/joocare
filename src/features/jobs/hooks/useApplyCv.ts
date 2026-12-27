@@ -49,7 +49,9 @@ export function useApplyCv() {
 
   return {
     profileCv,
+    profileCvFileName: profileQuery.data?.cvFileName ?? null,
     builderCv,
+    builderCvFileName: profileQuery.data?.builderCvFileName ?? null,
     hasUploadedCv: Boolean(uploadedPath),
     isUploading,
     isLoadingProfile: profileQuery.isLoading,
