@@ -8,6 +8,12 @@ export type ProfileDetailsLookup = {
   code?: string;
 };
 
+// A custom certification (added with "Other") has no lookup, so its id is null.
+export type ProfileDetailsCertification = {
+  id: number | null;
+  title: string;
+};
+
 export type ProfileDetails = {
   occupational?: {
     domain?: ProfileDetailsLookup | null;
@@ -17,7 +23,7 @@ export type ProfileDetails = {
     current_role_experience?: ProfileDetailsLookup | null;
     seniority_level?: ProfileDetailsLookup | null;
     education_level?: ProfileDetailsLookup | null;
-    mandatory_certifications?: ProfileDetailsLookup[];
+    mandatory_certifications?: ProfileDetailsCertification[];
     license?: {
       id: number;
       primary_license?: ProfileDetailsLookup | null;
