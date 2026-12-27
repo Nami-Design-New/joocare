@@ -58,6 +58,7 @@
       "star-error": "تعذّر تحديث المرشح المميز. حاول مرة أخرى."
     },
     "cancel": "إلغاء",
+    "zoom": "التكبير",
     "close": "إغلاق",
     "remove-item": "إزالة {name}",
     "add": "إضافة",
@@ -1150,9 +1151,6 @@
         "remove-photo": "حذف الصورة",
         "crop-title": "قص صورتك",
         "crop-description": "اسحب الصورة وكبّرها لتحديد الجزء الذي سيظهر في سيرتك الذاتية.",
-        "zoom": "التكبير",
-        "crop-save": "حفظ",
-        "crop-cancel": "إلغاء",
         "optional": "(اختياري)",
         "full-name": "الاسم الكامل",
         "full-name-placeholder": "مثال: أحمد علي",
@@ -2659,6 +2657,18 @@
     "profile": {
       "cover-alt": "صورة الغلاف",
       "logo-alt": "شعار الشركة",
+      "images": {
+        "change-cover": "تغيير صورة الغلاف",
+        "change-logo": "تغيير شعار الشركة",
+        "cover-crop-title": "قص صورة الغلاف",
+        "cover-crop-description": "اسحب الصورة وكبّرها لتحديد الجزء الذي سيظهر في ملف شركتك.",
+        "logo-crop-title": "قص شعار الشركة",
+        "logo-crop-description": "اسحب الشعار وكبّره لتحديد الجزء الذي سيظهر في ملف شركتك.",
+        "cover-updated": "تم تحديث صورة الغلاف بنجاح",
+        "logo-updated": "تم تحديث الشعار بنجاح",
+        "update-failed": "تعذر تحديث الصورة. حاول مرة أخرى.",
+        "unreadable-image": "تعذر فتح هذه الصورة. اختر صورة أخرى."
+      },
       "about": {
         "title": "نبذة",
         "modal": {
