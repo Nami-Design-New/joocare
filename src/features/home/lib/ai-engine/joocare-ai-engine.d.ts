@@ -9,7 +9,6 @@ export type JoocareEngineContent = {
   rtl: boolean;
   topLabel: string;
   coreLabel: string;
-  ariaTitle: string;
   footer: string[];
   steps: JoocareEngineStep[];
 };

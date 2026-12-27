@@ -146,9 +146,6 @@
       footer: c.footer || FOOTER,
       rtl: !!c.rtl,
       arrow: c.arrow || (c.rtl ? '←' : '→'),
-      ariaTitle:
-        c.ariaTitle ||
-        `Joocare AI engine. Joocare intelligence feeds an AI cell that works through eight hiring steps: ${steps.map((s) => s.label.join(' ')).join(', ')}, leading from workforce complexity to better hiring decisions.`,
     };
   }
 
@@ -170,8 +167,7 @@
           `<g transform="translate(${x} ${y})"><circle class="jce-mark-bg" r="9.5"/><circle class="jce-mark-ring" r="6.2" stroke-width="1.6"/><circle class="jce-mark-dot" r="3.4"/></g>`,
       )
       .join('');
-    return `<svg class="jce-svg" role="img" aria-labelledby="${u}-title" preserveAspectRatio="xMidYMid meet">
-<title id="${u}-title">${esc(c.ariaTitle)}</title>
+    return `<svg class="jce-svg" preserveAspectRatio="xMidYMid meet">
 <defs>
 <radialGradient id="${u}-stage" cx="720" cy="500" r="470" gradientUnits="userSpaceOnUse"><stop offset="0" class="jce-s500" stop-opacity=".12"/><stop offset=".6" class="jce-s500" stop-opacity=".035"/><stop offset="1" class="jce-s500" stop-opacity="0"/></radialGradient>
 <radialGradient id="${u}-core" cx="720" cy="430" r="300" gradientUnits="userSpaceOnUse"><stop offset="0" class="jce-schar"/><stop offset=".7" class="jce-score"/><stop offset="1" class="jce-score-edge"/></radialGradient>

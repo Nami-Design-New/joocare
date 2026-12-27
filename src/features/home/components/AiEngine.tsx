@@ -26,7 +26,6 @@ export default function AiEngine({ className }: AiEngineProps) {
       rtl: locale === 'ar',
       topLabel: t('top-label'),
       coreLabel: t('core-label'),
-      ariaTitle: t('aria-title'),
       footer: FOOTER_KEYS.map((key) => t(`footer.${key}`)),
       steps: STEP_KEYS.map((key) => ({
         label: [t(`steps.${key}.l1`), t(`steps.${key}.l2`)],
