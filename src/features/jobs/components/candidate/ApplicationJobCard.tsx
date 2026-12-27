@@ -11,7 +11,10 @@ import { useJobCardDetails } from '../../hooks/useJobCardDetails';
 import { useJobShare } from '../../hooks/useJobShare';
 import type { ApplicationAssessment } from '../../types/candidate-applications.types';
 import type { JobListItem } from '../../types/jobs.types';
-import { formatApplicationDate } from '../../utils/application-format';
+import {
+  formatApplicationDate,
+  isBeforeToday,
+} from '../../utils/application-format';
 import ApplicationIcon, { type ApplicationIconName } from './ApplicationIcon';
 import ApplicationStatus from './ApplicationStatus';
 import JobMatchBadge from './JobMatchBadge';
@@ -70,7 +73,8 @@ export default function ApplicationJobCard({
                 !application && 'text-warning',
               )}
             >
-              {application
+              {/* Earlier days show the full date; only today stays relative. */}
+              {application || isBeforeToday(postedAt, now)
                 ? formatApplicationDate(postedAt, locale)
                 : format.relativeTime(new Date(postedAt), now)}
             </time>

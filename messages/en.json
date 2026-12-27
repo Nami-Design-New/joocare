@@ -71,6 +71,9 @@
       "no-cv": "No CV available.",
       "candidate-answers": "Candidate Answers"
     },
+    "image-preview": {
+      "open": "View full image of {name}"
+    },
     "job-saved-modal": {
       "title": "Saved Successfully!",
       "description": "The job has been added to your saved jobs. You can find it anytime under Job Applications › Saved."

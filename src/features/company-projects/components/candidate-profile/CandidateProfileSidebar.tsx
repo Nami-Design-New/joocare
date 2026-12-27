@@ -80,13 +80,13 @@ export default function CandidateProfileSidebar({
         {summary.details.map((detail) => (
           <div
             key={detail.key}
-            className="flex items-center justify-between gap-4 p-2"
+            className="flex items-start justify-between gap-4 p-2"
           >
             <dt className="shrink-0 text-muted-foreground">{t(detail.key)}</dt>
+            {/* Long values wrap so the full text stays visible. */}
             <dd
-              title={detail.value}
               dir={LTR_DETAIL_KEYS.has(detail.key) ? 'ltr' : 'auto'}
-              className="min-w-0 truncate text-foreground"
+              className="min-w-0 text-end wrap-break-word text-foreground"
             >
               {detail.value}
             </dd>

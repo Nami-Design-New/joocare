@@ -1,7 +1,6 @@
 'use client';
 
 import { Edit, Trash2 } from 'lucide-react';
-import Image from 'next/image';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -11,6 +10,7 @@ import { deleteQualificationAction } from '../../actions/qualification-actions';
 import { qualificationsQueryKeyPrefix } from '../../hooks/useGetQualifications';
 import { removeInfiniteItem } from '../../services/infinite-query-cache';
 import type { QualificationViewModel } from '../../types/qualification.types';
+import CredentialImage from '../shared/CredentialImage';
 import { QualificationModal } from './QualificationModal';
 
 export default function QualificationCard({
@@ -74,12 +74,12 @@ export default function QualificationCard({
     <>
       <section className="flex flex-col justify-start gap-2 rounded-2xl border bg-white p-2 shadow sm:flex-row sm:items-center">
         <div className="h-38 w-full shrink-0 sm:w-40">
-          <Image
+          <CredentialImage
             className="h-full w-full rounded-lg"
             width={160}
             height={152}
-            src={qualification.image ?? '/assets/credentials.svg'}
-            alt="credentials"
+            src={qualification.image}
+            title={qualification.degree}
           />
         </div>
         <div className="flex flex-1 flex-col gap-1">

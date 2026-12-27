@@ -13,3 +13,12 @@ export function formatApplicationDate(
     hour12: true,
   }).format(new Date(value));
 }
+
+// True when the date falls on an earlier day than `now` (not just earlier today).
+export function isBeforeToday(value: string, now: Date) {
+  const time = Date.parse(value);
+  if (Number.isNaN(time)) return false;
+  const startOfToday = new Date(now);
+  startOfToday.setHours(0, 0, 0, 0);
+  return time < startOfToday.getTime();
+}
