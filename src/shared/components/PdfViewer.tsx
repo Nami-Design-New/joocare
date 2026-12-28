@@ -129,10 +129,11 @@ export default function PdfViewer({
     const element = containerRef.current;
     if (!element) return;
 
-    const update = () => setContainerWidth(element.clientWidth);
-    update();
-
-    const observer = new ResizeObserver(() => update());
+    // The content width: unlike `clientWidth` it leaves out the padding, so
+    // the pages never overflow the box. It also fires once on `observe`.
+    const observer = new ResizeObserver(([entry]) =>
+      setContainerWidth(Math.floor(entry.contentRect.width)),
+    );
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -222,8 +223,12 @@ export default function PdfViewer({
   return (
     <div
       ref={containerRef}
+      // The pages are sized from this element's width, so that width must not
+      // depend on them: `contain` stops a page from stretching the parents, and
+      // the reserved gutter stops the scrollbar from resizing the pages.
+      // Otherwise they keep re-rendering.
       className={cn(
-        'mt-6 flex h-125 w-full flex-col items-center overflow-x-hidden overflow-y-auto pe-1 text-4xl [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_40%,transparent)_transparent] [scrollbar-width:thin]',
+        'mt-6 flex h-125 w-full flex-col items-center overflow-x-hidden overflow-y-auto pe-1 text-4xl [contain:inline-size] [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_40%,transparent)_transparent] [scrollbar-gutter:stable] [scrollbar-width:thin]',
         className,
       )}
     >
