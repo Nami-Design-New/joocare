@@ -86,6 +86,14 @@ const BasicInfoForm = () => {
   const token = session?.accessToken ?? '';
   const { data: userData } = useGetCompanyProfile({ token });
 
+  // The saved location may not be in the loaded page of options.
+  const savedCountryOption = userData?.country
+    ? toCountryOptions([userData.country])[0]
+    : undefined;
+  const savedCityOption = userData?.city
+    ? { value: String(userData.city.id), label: userData.city.name }
+    : undefined;
+
   // ── modals ──────────────────── ───────────────────────────────────────
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isModalOtpOpen, setIsModalOtpOpen] = useState(false);
@@ -392,6 +400,8 @@ const BasicInfoForm = () => {
                   {...field}
                   error={errors.country?.message}
                   options={toCountryOptions(countries)}
+                  fallbackSelectedOption={savedCountryOption}
+                  serverSearch
                   disabled={countriesLoading && !countrySearch}
                   onReachEnd={() => countriesFetchNextPage()}
                   hasNextPage={!!countriesHasNextPage}
@@ -415,6 +425,8 @@ const BasicInfoForm = () => {
                     label: city.name,
                     value: String(city.id),
                   }))}
+                  fallbackSelectedOption={savedCityOption}
+                  serverSearch
                   disabled={
                     (citiesLoading && !citySearch) || !selectedCountryId
                   }

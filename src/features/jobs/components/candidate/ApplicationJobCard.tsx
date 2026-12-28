@@ -41,7 +41,7 @@ export default function ApplicationJobCard({
   const details = useJobCardDetails(job);
   const href = `/jobs/${job.id}`;
   const { shareJob } = useJobShare({ title: details.title, path: href });
-  const postedAt = details.postedAt || job.created_at;
+  const { postedAt } = details;
   const meta: { icon: ApplicationIconName; value: string }[] = [
     { icon: 'location', value: details.location },
     { icon: 'category', value: details.category },
@@ -74,7 +74,10 @@ export default function ApplicationJobCard({
               )}
             >
               {/* Earlier days show the full date; only today stays relative. */}
-              {application || isBeforeToday(postedAt, now)
+              {/* Arabic dates arrive as text that can't be parsed. */}
+              {application ||
+              Number.isNaN(Date.parse(postedAt)) ||
+              isBeforeToday(postedAt, now)
                 ? formatApplicationDate(postedAt, locale)
                 : format.relativeTime(new Date(postedAt), now)}
             </time>

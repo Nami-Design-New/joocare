@@ -46,6 +46,11 @@ export default function BusinessVerificationForm() {
   const { data: companyProfileData, isPending: isCompanyProfilePending } =
     useGetCompanyProfile({ token });
 
+  // The saved country may not be in the loaded page of options.
+  const savedCountryOption = companyProfileData?.license_issue_country
+    ? toCountryOptions([companyProfileData.license_issue_country])[0]
+    : undefined;
+
   // search states
   // const [specialtySearch, setSpecialtySearch] = useState("");
   const [countrySearch, setCountrySearch] = useState('');
@@ -292,7 +297,10 @@ export default function BusinessVerificationForm() {
                     : undefined)
                 }
                 options={toCountryOptions(countries)}
-                disabled={isCountriesLoading}
+                fallbackSelectedOption={savedCountryOption}
+                serverSearch
+                // Stays enabled while a search loads, so the list doesn't close.
+                disabled={isCountriesLoading && !countrySearch}
                 onReachEnd={() => fetchMoreCountries()}
                 hasNextPage={Boolean(hasMoreCountries)}
                 isFetchingNextPage={isFetchingMoreCountries}

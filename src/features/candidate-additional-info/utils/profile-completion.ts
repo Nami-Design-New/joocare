@@ -5,36 +5,36 @@ import type {
   CompletionItem,
 } from '../types/additional-info.types';
 
-type Value = AdditionalInfoValues[keyof AdditionalInfoValues];
-
-const isFilled = (value: Value): boolean => {
-  if (Array.isArray(value))
-    return value.some((item) =>
-      typeof item === 'string' ? Boolean(item) : Boolean(item.language),
-    );
-  return Boolean(value);
-};
-
-// Fields that count towards each checklist section.
+// Fields that count towards a section for the answers given so far.
+// A dependent field is only required once its parent makes it apply.
 const SECTION_FIELDS: Record<
   AdditionalInfoSectionKey,
-  (keyof AdditionalInfoValues)[]
+  (values: AdditionalInfoValues) => (keyof AdditionalInfoValues)[]
 > = {
-  qualifications: [
+  qualifications: (values) => [
     'yearsInRole',
     'seniorityLevel',
     'educationLevel',
     'certifications',
     'professionalLicense',
-    'professionalLicenseCountries',
-    'licenseStatus',
-    'verificationStatus',
+    ...(values.professionalLicense
+      ? ([
+          'professionalLicenseCountries',
+          'licenseStatus',
+          'verificationStatus',
+        ] as const)
+      : []),
   ],
-  languages: ['languages'],
-  mobility: ['relocation', 'drivingLicense'],
-  career: ['designations', 'workLocations', 'industries', 'noticePeriod'],
-  professional: ['clinicalPrivileges'],
-  personal: [
+  languages: () => ['languages'],
+  mobility: (values) => [
+    'relocation',
+    ...(values.relocation === 'yes' ? (['preferredCountries'] as const) : []),
+    'drivingLicense',
+    ...(values.drivingLicense === 'yes' ? (['licenseCountries'] as const) : []),
+  ],
+  career: () => ['designations', 'workLocations', 'industries', 'noticePeriod'],
+  professional: () => ['clinicalPrivileges'],
+  personal: () => [
     'nationality',
     'currentCountry',
     'visaStatus',
@@ -44,19 +44,39 @@ const SECTION_FIELDS: Record<
     'maritalStatus',
     'religion',
   ],
-  salary: ['currentSalary', 'expectedMin', 'expectedMax'],
+  salary: () => ['currentSalary', 'expectedMin', 'expectedMax'],
 };
 
-// A section is done when any of its fields is filled; the percentage counts every field.
+// At least one language, and a proficiency for every chosen one.
+const areLanguagesFilled = (
+  languages: AdditionalInfoValues['languages'],
+): boolean => {
+  const chosen = languages.filter((item) => item.language);
+  return chosen.length > 0 && chosen.every((item) => item.proficiency);
+};
+
+const isFilled = (
+  values: AdditionalInfoValues,
+  field: keyof AdditionalInfoValues,
+): boolean => {
+  if (field === 'languages') return areLanguagesFilled(values.languages);
+  const value = values[field];
+  return Array.isArray(value) ? value.length > 0 : Boolean(value);
+};
+
+// A section is done when all its applicable fields are filled; the percentage
+// counts the same fields.
 export function getProfileCompletion(values: AdditionalInfoValues) {
-  const items: CompletionItem[] = COMPLETION_SECTIONS.map((section) => ({
+  const sections = COMPLETION_SECTIONS.map((section) => ({
     section,
-    done: SECTION_FIELDS[section].some((field) => isFilled(values[field])),
+    fields: SECTION_FIELDS[section](values),
   }));
-  const fields = COMPLETION_SECTIONS.flatMap(
-    (section) => SECTION_FIELDS[section],
-  );
-  const filled = fields.filter((field) => isFilled(values[field])).length;
+  const items: CompletionItem[] = sections.map(({ section, fields }) => ({
+    section,
+    done: fields.every((field) => isFilled(values, field)),
+  }));
+  const fields = sections.flatMap((entry) => entry.fields);
+  const filled = fields.filter((field) => isFilled(values, field)).length;
 
   return { items, percent: Math.round((filled / fields.length) * 100) };
 }

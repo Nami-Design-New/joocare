@@ -16,7 +16,8 @@ export function useJobCardDetails(job: JobListItem) {
     title: job.title || job.job_title?.title || t('healthcare-opportunity'),
     company: job.company?.name || t('joocare-employer'),
     companyLogo: job.company?.image,
-    postedAt: job.current_status?.updated_at,
+    // Creation date; `current_status` dates change with every status update.
+    postedAt: job.created_at,
     location: getJobLocation(job, t('location-not-specified')),
     category: job.category?.title || job.category_title || notSpecified,
     employmentType: job.employment_type?.title || notSpecified,

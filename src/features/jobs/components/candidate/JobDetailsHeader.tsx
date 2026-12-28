@@ -44,7 +44,7 @@ export default async function JobDetailsHeader({ job }: JobDetailsHeaderProps) {
             </Badge>
           </div>
           <p className="text-sm text-muted-foreground max-md:text-xs max-md:leading-4">
-            {job?.current_status?.updated_at}
+            {job?.created_at}
           </p>
         </div>
       </div>

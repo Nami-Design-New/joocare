@@ -49,6 +49,9 @@ type SelectInputFieldProps = {
   withSearchInput?: boolean;
   searchPlaceholder?: string;
   onSearchChange?: (value: string) => void;
+  // The API already filtered `options`, so matches whose label doesn't contain
+  // the query (e.g. a country found by its code) must stay listed.
+  serverSearch?: boolean;
   portalContainer?: HTMLElement | null;
   allowDeselect?: boolean;
   clearOptionLabel?: string;
@@ -83,6 +86,7 @@ export const SelectInputField = React.forwardRef<
       withSearchInput = false,
       searchPlaceholder = '',
       onSearchChange,
+      serverSearch = false,
       portalContainer,
       allowDeselect = false,
       clearOptionLabel,
@@ -170,7 +174,7 @@ export const SelectInputField = React.forwardRef<
           // like a plain <select>). Base UI otherwise keeps an internal
           // query synced to the selected label, which can go stale after a
           // programmatic value change and silently drop items from the list.
-          filter={withSearchInput ? undefined : null}
+          filter={withSearchInput && !serverSearch ? undefined : null}
           // Base UI clears the search input on close without firing its onChange,
           // so the caller's search would keep the list limited to the last results.
           // Reset it on open (not on close) so the list doesn't change mid-close animation.
