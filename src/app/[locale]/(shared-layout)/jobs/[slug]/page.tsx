@@ -220,10 +220,6 @@ export default async function page({ params }: PageProps) {
                   jobDetails?.job?.title ?? jobDetails?.job?.job_title?.title
                 }
               />
-              <AdSlot
-                slot="jobDetailsSidebar"
-                desktopOnly
-              />
             </div>
           </div>
           <AdSlot slot="jobDetailsBottom" className="mt-8" />

@@ -18,10 +18,10 @@
 | متغير `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | `.env.example` |
 | component الإعلان `AdSlot`: ارتفاع ثابت، وlabel "إعلان"، ويختفي لو مفيش إعلان، وفيه خاصية `desktopOnly` | `src/shared/components/AdSlot.tsx` |
 | hook لحجم الشاشة، عشان إعلانات الديسكتوب ما تترسمش على الموبايل | `src/shared/hooks/useMediaQuery.ts` |
-| أرقام الأماكن `AD_SLOTS` (فاضية لسه)، ومسافة الإعلانات في القايمة | `src/shared/constants/index.ts` |
+| أرقام الأماكن `AD_SLOTS` (فاضية لسه) | `src/shared/constants/index.ts` |
 | الترجمة `common.ads.label` | `messages/en.json`، `messages/ar.json` |
 | ملف `ads.txt` بالـ Publisher ID | `public/ads.txt` |
-| تركيب الإعلانات في الـ 5 أماكن | `JobsList.tsx`، `jobs/page.tsx`، `jobs/[slug]/page.tsx`، `(shared-layout)/page.tsx` |
+| تركيب الإعلانات في الـ 3 أماكن | `jobs/page.tsx`، `jobs/[slug]/page.tsx`، `(shared-layout)/page.tsx` |
 
 ---
 
@@ -56,8 +56,8 @@
 - [ ] **Request review** على دومين الـ production، والمراجعة بتاخد من أيام لأسابيع
 
 **5. بعد الموافقة (الحالة تبقى Ready)**
-- [ ] إنشاء الـ 5 Ad units من Ads ← By ad unit ← Display ads، بالأسماء اللي في جدول الأماكن في [ملف الخطة](google-adsense-plan.md)
-- [ ] حط الـ 5 Slot IDs في `AD_SLOTS` في `src/shared/constants/index.ts`
+- [ ] إنشاء الـ 3 Ad units من Ads ← By ad unit ← Display ads، بالأسماء اللي في جدول الأماكن في [ملف الخطة](google-adsense-plan.md)
+- [ ] حط الـ 3 Slot IDs في `AD_SLOTS` في `src/shared/constants/index.ts`
 - [ ] تفعيل رسالة الموافقة على الكوكيز (Privacy & messaging)
 - [ ] حجب إعلانات مواقع التوظيف المنافسة (Blocking controls)
 
