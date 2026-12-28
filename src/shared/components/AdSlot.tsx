@@ -5,7 +5,11 @@ import { useEffect, useRef } from 'react';
 
 import { AD_SLOTS, DESKTOP_MEDIA_QUERY } from '@/shared/constants';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
-import { getAdsenseClientId, isAdsensePreview } from '@/shared/lib/adsense';
+import {
+  getAdsenseClientId,
+  isAdsenseLiveHost,
+  isAdsensePreview,
+} from '@/shared/lib/adsense';
 import { cn } from '@/shared/lib/utils';
 
 declare global {
@@ -31,6 +35,7 @@ export default function AdSlot({
   const slotId = AD_SLOTS[slot];
   const isPreview = isAdsensePreview();
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
+  const adRef = useRef<HTMLModElement>(null);
   const isPushedRef = useRef(false);
   const isEnabled = isPreview || Boolean(clientId && slotId);
   const isVisible = isEnabled && (!desktopOnly || isDesktop);
@@ -44,6 +49,10 @@ export default function AdSlot({
     if (isPushedRef.current) return;
 
     isPushedRef.current = true;
+
+    if (isAdsenseLiveHost(window.location.hostname)) {
+      adRef.current?.removeAttribute('data-adtest');
+    }
 
     try {
       (window.adsbygoogle = window.adsbygoogle ?? []).push({});
@@ -70,8 +79,11 @@ export default function AdSlot({
           {slot}
         </div>
       ) : (
+        // Test mode is the default; the effect removes it on live hosts only.
         <ins
+          ref={adRef}
           className="adsbygoogle block min-h-62.5 w-full"
+          data-adtest="on"
           data-ad-client={clientId ?? undefined}
           data-ad-slot={slotId}
           data-ad-format="auto"

@@ -4,7 +4,9 @@
 
 > **Publisher ID:** `ca-pub-7886270893927077`
 >
-> الكود جاهز. **مفيش إعلان هيظهر** لحد ما الـ ID يتحط على سيرفر الـ production والـ Slot IDs تتحط في `AD_SLOTS`.
+> الكود جاهز. **مفيش إعلان هيظهر** لحد ما الـ ID يتحط على السيرفر، والـ Slot IDs تتحط في `AD_SLOTS`، والدومين يبقى Ready.
+>
+> **التيست:** `joocare.cloud` (إعلانات تجريبية) — **الـ production:** `joocare.com` (إعلانات حقيقية). الكود بيفرّق بينهم لوحده.
 
 ---
 
@@ -21,6 +23,7 @@
 | أرقام الأماكن `AD_SLOTS` (فاضية لسه) | `src/shared/constants/index.ts` |
 | الترجمة `common.ads.label` | `messages/en.json`، `messages/ar.json` |
 | ملف `ads.txt` بالـ Publisher ID | `public/ads.txt` |
+| وضع الاختبار `data-adtest="on"` على أي دومين غير `joocare.com` | `AdSlot.tsx`، و`ADSENSE_LIVE_HOSTS` في `src/shared/constants/index.ts` |
 | تركيب الإعلانات في الـ 3 أماكن | `jobs/page.tsx`، `jobs/[slug]/page.tsx`، `(shared-layout)/page.tsx` |
 
 ---
@@ -40,31 +43,25 @@
 - [x] حط الـ ID في `.env.local` والتأكد محليًا إن الـ meta tag والسكريبت و`/ads.txt` شغالين
 - [x] `joocare.cloud`: الملكية اتأكدت بطريقة ads.txt
 
-**1. الـ DevOps**
-- [ ] إضافة `NEXT_PUBLIC_ADSENSE_CLIENT_ID="ca-pub-7886270893927077"` في env سيرفر الـ production، وبعدين **build جديد** (مش restart بس)
-- [ ] سيرفر التيست: المتغير يفضل فاضي أو مش موجود
-
-**2. التأكد بعد الـ deploy**
-- [ ] السكريبت والـ meta tag ظاهرين في صفحات الموقع الحقيقي (`ads.txt` شغال خلاص)
-
-**3. الدومين الصح** (لو `joocare.cloud` هو موقع التيست)
-- [ ] تأكيد دومين الـ production
-- [ ] AdSense: Sites ← Add site ← دومين الـ production ← Verify
-- [ ] **ما نطلبش مراجعة لدومين التيست**: محتواه تجريبي، والضغط على الإعلانات من الفريق ممكن يوقف الحساب
-
-**4. المراجعة**
-- [ ] **Request review** على دومين الـ production، والمراجعة بتاخد من أيام لأسابيع
-
-**5. بعد الموافقة (الحالة تبقى Ready)**
+**1. التجربة على `joocare.cloud`**
+- [x] Request review (الحالة: Getting ready)
+- [ ] الـ DevOps: إضافة `NEXT_PUBLIC_ADSENSE_CLIENT_ID="ca-pub-7886270893927077"` على سيرفر التيست، وبعدين **build جديد** (مش restart بس)
+- [ ] التأكد إن السكريبت ظاهر في الموقع
 - [ ] إنشاء الـ 3 Ad units من Ads ← By ad unit ← Display ads، بالأسماء اللي في جدول الأماكن في [ملف الخطة](google-adsense-plan.md)
-- [ ] حط الـ 3 Slot IDs في `AD_SLOTS` في `src/shared/constants/index.ts`
-- [ ] تفعيل رسالة الموافقة على الكوكيز (Privacy & messaging)
-- [ ] حجب إعلانات مواقع التوظيف المنافسة (Blocking controls)
+- [ ] حط الـ 3 Slot IDs في `AD_SLOTS` في `src/shared/constants/index.ts` (نفس الأرقام للدومينين)
+- [ ] بعد ما الحالة تبقى Ready: الإعلانات بتظهر، والمكان بيختفي لو مفيش إعلان، وإعلان السايدبار مش بيظهر على الموبايل
+- [ ] الفريق ما يضغطش على الإعلانات، حتى في وضع الاختبار
 
-**6. deploy أخير وتجربة على الموقع الحقيقي**
-- [ ] الإعلانات بتظهر
-- [ ] المكان بيختفي لو مفيش إعلان
-- [ ] إعلانات الديسكتوب مش بتظهر على الموبايل
+**2. النقل لـ `joocare.com`**
+- [ ] الـ DevOps: نفس المتغير على سيرفر الـ production، وbuild جديد
+- [ ] Deploy، والتأكد إن `https://joocare.com/ads.txt` بيفتح (حالته دلوقتي Not found)
+- [ ] AdSense: Sites ← joocare.com ← Verify ← **Request review** (موافقة التيست مش بتغطيه)
+- [ ] تفعيل رسالة الموافقة على الكوكيز (Privacy & messaging)
+- [ ] حجب إعلانات مواقع التوظيف المنافسة (Brand safety ← Blocking controls)
+
+**3. التنظيف بعد ما `joocare.com` يبقى Ready**
+- [ ] مسح `joocare.cloud` من Sites
+- [ ] الـ DevOps: شيل المتغير من سيرفر التيست، وbuild جديد
 
 ### الباك
 - لا شيء في المرحلة دي.

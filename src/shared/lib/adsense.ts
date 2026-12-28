@@ -1,3 +1,5 @@
+import { ADSENSE_LIVE_HOSTS } from '@/shared/constants';
+
 const ADSENSE_CLIENT_ID_PATTERN = /^ca-pub-\d+$/;
 
 export function getAdsenseClientId(): string | null {
@@ -8,6 +10,10 @@ export function getAdsenseClientId(): string | null {
   }
 
   return clientId;
+}
+
+export function isAdsenseLiveHost(hostname: string): boolean {
+  return ADSENSE_LIVE_HOSTS.includes(hostname.toLowerCase());
 }
 
 // Shows placeholder boxes instead of real ads. Never active in production builds.
