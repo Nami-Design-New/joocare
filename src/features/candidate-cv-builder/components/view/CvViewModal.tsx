@@ -127,8 +127,9 @@ export default function CvViewModal({
       scrollRef={scrollRef}
     >
       {/* White sheet showing one A4 page at a time. The whole CV stays
-              rendered (the PDF is made from it); the window slides to the page. */}
-      <div className="rounded-2xl bg-cv-builder-sheet p-4 sm:p-6">
+              rendered (the PDF is made from it); the window slides to the page.
+              Its width is capped so the PDF looks the same on every screen. */}
+      <div className="mx-auto w-full max-w-243.5 rounded-2xl bg-cv-builder-sheet p-4 sm:p-6">
         <div
           className="overflow-hidden"
           style={

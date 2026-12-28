@@ -36,7 +36,7 @@ export default function CvModalFrame({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex max-h-[92dvh] w-[calc(100%-2rem)] max-w-5xl flex-col gap-0 overflow-hidden rounded-3xl bg-card p-0 sm:max-w-256"
+        className="flex h-[92dvh] max-h-[92dvh] w-[calc(100%-2rem)] max-w-6xl flex-col gap-0 overflow-hidden rounded-3xl bg-card p-0 sm:w-[calc(100%-2rem)] sm:max-w-6xl"
       >
         <div
           ref={scrollRef}

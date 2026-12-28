@@ -48,8 +48,8 @@ export default function CvFileModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="mb-25 max-w-175 rounded-2xl p-5 text-center sm:p-8">
-        <DialogHeader className="-mt-5 flex flex-row items-center justify-between gap-3 pr-6">
+      <DialogContent className="flex h-[92dvh] max-h-[92dvh] w-[calc(100%-2rem)] max-w-6xl flex-col rounded-3xl p-5 text-center sm:w-[calc(100%-2rem)] sm:max-w-6xl sm:p-8">
+        <DialogHeader className="-mt-3 flex flex-row items-center justify-between gap-3 pr-6 sm:-mt-5">
           <DialogTitle className="text-xl font-bold text-foreground">
             {title}
           </DialogTitle>
@@ -80,7 +80,7 @@ export default function CvFileModal({
         </DialogHeader>
 
         {pdfUrl ? (
-          <PdfViewer url={pdfUrl} />
+          <PdfViewer url={pdfUrl} className="mt-0 h-auto min-h-0 flex-1" />
         ) : (
           <p className="text-muted-foreground">{t('no-cv')}</p>
         )}

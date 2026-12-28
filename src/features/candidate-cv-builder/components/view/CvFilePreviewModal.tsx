@@ -28,9 +28,12 @@ export default function CvFilePreviewModal({
 
   return (
     <CvModalFrame onOpenChange={onOpenChange} description={fileName}>
-      <div className="rounded-2xl bg-cv-builder-sheet p-4 sm:p-6">
-        {/* Taller than the default viewer, close to the CV builder preview. */}
-        <PdfViewer url={url} fileName={fileName} className="mt-0 h-[65dvh]" />
+      <div className="flex min-h-0 flex-1 flex-col rounded-2xl bg-cv-builder-sheet p-4 sm:p-6">
+        <PdfViewer
+          url={url}
+          fileName={fileName}
+          className="mt-0 h-auto min-h-0 flex-1"
+        />
       </div>
       <div className="flex justify-center">
         <Button
