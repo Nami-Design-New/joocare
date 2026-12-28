@@ -100,15 +100,15 @@
     "join-now": "Join Now",
     "for-employer": "For Employer",
     "user": "User",
-    "company-account": "Company account",
-    "candidate-account": "Candidate account",
+    "company-account": "Company Account",
+    "candidate-account": "Candidate Account",
     "view-profile": "View Profile",
-    "account-settings": "Account settings",
+    "account-settings": "Account Settings",
     "dashboard": "Dashboard",
     "job-management": "Job Management",
     "saved": "Saved",
     "account-management": "Account Management",
-    "log-out": "Log out",
+    "log-out": "Log Out",
     "loading": "Loading...",
     "no-more-notifications": "No more notifications",
     "no-notifications-yet": "No notifications yet",
@@ -132,7 +132,7 @@
     "search": "Search"
   },
   "home": {
-    "how-it-work": "How it work",
+    "how-it-work": "How It Works",
     "why-joocare": "Why Joocare",
     "joocare-model": "Joocare Model",
     "legacy-model": "Legacy Workflow",
@@ -199,7 +199,7 @@
     "active-job-opportunities": "Active Job Opportunities",
     "healthcare-specializations-covered": "Healthcare Specializations Covered",
     "hiring-success-rate": "Hiring Success Rate",
-    "lets-get-started": "Let's get started"
+    "lets-get-started": "Let's Get Started"
   },
   "aboutPage": {
     "section-title": "About JooCare",
@@ -241,19 +241,19 @@
     "filters": {
       "title": "Filters",
       "professional-license": "Professional License",
-      "with-medical-license": "With medical license",
-      "without-medical-license": "Without medical license",
+      "with-medical-license": "With Medical License",
+      "without-medical-license": "Without Medical License",
       "role-category": "Job Function",
-      "seniority-level": "Seniority level",
+      "seniority-level": "Seniority Level",
       "domain": "Domain",
       "experience": "Experience",
       "availability": "Availability",
       "category": "Category",
-      "employment-type": "Employment type",
+      "employment-type": "Employment Type",
       "choose-role-category-first": "Choose a job function first",
       "loading-seniority-levels": "Loading seniority levels...",
-      "salary-range": "Salary range",
-      "any-salary-type": "Any salary type",
+      "salary-range": "Salary Range",
+      "any-salary-type": "Any Salary Type",
       "min": "Min",
       "max": "Max",
       "apply-filters": "Apply Filters",
@@ -273,7 +273,7 @@
     "already-applied": "Already Applied",
     "apply-now": "Apply Now",
     "applying": "Applying...",
-    "job-description": "Job description",
+    "job-description": "Job Description",
     "qualifications": "Qualifications",
     "skills": "Skills:",
     "job-location": "Job Location",
@@ -281,13 +281,13 @@
     "job-overview": "Job Overview",
     "job-category": "Job Category",
     "specialty": "Specialty",
-    "education-certifications": "Education & Certifications section",
+    "education-certifications": "Education & Certifications Section",
     "education-level": "Education Level",
     "mandatory-certifications": "Mandatory Certifications",
-    "share-this-job": "Share this job:",
+    "share-this-job": "Share This Job:",
     "copy-link": "Copy Link",
     "check-out-this-job": "Check out this job",
-    "about-the-employer": "About the employer",
+    "about-the-employer": "About The Employer",
     "view-profile": "View Profile",
     "cv-submission-required": "CV submission required",
     "cv-submission-description": "To complete your application for this position, the medical entity needs to review your CV. You can use your saved CV or upload a new one now in PDF or Word format.",
@@ -320,7 +320,7 @@
       "invalid-answers": "The application contains invalid question or answer identifiers. Please reopen the job and try again."
     },
     "apply": {
-      "title": "Apply for",
+      "title": "Apply For",
       "description": "Answer the employer's questions, then choose the CV to send with your application.",
       "close": "Close",
       "back": "Back",
@@ -341,12 +341,12 @@
         "no": "No"
       },
       "cv": {
-        "title": "Choose the CV to send with your application",
+        "title": "Choose The CV To Send With Your Application",
         "description": "Use the CV saved on your Joocare profile or upload a different one (PDF or Word, max 5 MB).",
         "profile-cv": "Your Joocare profile CV",
         "builder-cv": "Your CV from the Joocare CV Builder",
         "preview": "Preview",
-        "upload-title": "Upload a different CV",
+        "upload-title": "Upload A Different CV",
         "upload-description": "The uploaded file is used for this application only"
       },
       "leave": {
@@ -356,9 +356,9 @@
         "cancel": "Continue applying"
       },
       "submitted-with-assessment": {
-        "title": "Application submitted – assessment required",
+        "title": "Application Submitted – Assessment Required",
         "description": "Your application has been submitted successfully. However, it will remain incomplete until you successfully complete the required assessment for this job post",
-        "notice-title": "Assessment link valid for {hours} hours only",
+        "notice-title": "Assessment Link Valid For {hours} Hours Only",
         "notice-sent-to": "Sent to <email></email> on {sentAt} – expires {expiresAt}.",
         "notice-sent": "Sent on {sentAt} – expires {expiresAt}.",
         "notice-later": "Choosing “Later” takes you to Applied Jobs, where you can open the assessment until the link expires.",
@@ -368,16 +368,16 @@
     }
   },
   "contactPage": {
-    "contact-us": "Contact us",
-    "get-in-touch-candidate": "Get in Touch with us",
-    "get-in-touch-employer": "Get in Touch with us",
+    "contact-us": "Contact Us",
+    "get-in-touch-candidate": "Get In Touch With Us",
+    "get-in-touch-employer": "Get In Touch With Us",
     "illustration-alt": "illustration",
     "for-candidate": "For Candidate",
     "for-employer": "For Employer",
-    "follow-us": "Follow us",
+    "follow-us": "Follow Us",
     "share-your-thoughts": "Share Your Thoughts",
     "request-for-demo": "REQUEST FOR DEMO",
-    "tell-us-how-we-can-help": "Tell us how we can help",
+    "tell-us-how-we-can-help": "Tell Us How We Can Help",
     "send-your-message": "Send Your Message",
     "full-name": "Full Name",
     "company-name": "Company Name",
@@ -392,12 +392,12 @@
     "country": "country",
     "city": "City",
     "city-lower": "city",
-    "type-of-inquiry": "Type of inquiry",
+    "type-of-inquiry": "Type Of Inquiry",
     "select-inquiry-type": "Select inquiry type",
     "search-inquiry-type": "Search inquiry type",
-    "inquiry-type": "Inquiry type",
+    "inquiry-type": "Inquiry Type",
     "other": "Other",
-    "other-inquiry-type": "Other inquiry type",
+    "other-inquiry-type": "Other Inquiry Type",
     "enter-inquiry-type": "Enter inquiry type",
     "message": "Message",
     "message-placeholder": "Message goes here...",
@@ -425,7 +425,7 @@
     "banner-image-alt": "Medical hiring",
     "get-started-now": "Get Started Now",
     "step": "Step {number}",
-    "why-section-title": "Talent at the Right Time",
+    "why-section-title": "Talent At The Right Time",
     "get-started-for-free": "Get Started For Free"
   },
   "authPage": {
@@ -436,7 +436,7 @@
     },
     "common": {
       "or": "or",
-      "sign-in": "Sign in",
+      "sign-in": "Sign In",
       "not-member-yet": "Not a member yet?",
       "already-have-account": "Already have an account?",
       "for-candidate": "For Candidate",
@@ -450,8 +450,8 @@
       "sending": "Sending...",
       "confirm": "Confirm",
       "confirming": "Confirming...",
-      "new-password": "New password",
-      "confirm-new-password": "Confirm new password",
+      "new-password": "New Password",
+      "confirm-new-password": "Confirm New Password",
       "full-name": "Full Name",
       "phone-number": "Phone Number",
       "job-title": "Job Title",
@@ -461,21 +461,21 @@
       "country": "Country",
       "country-lower": "country",
       "city-lower": "city",
-      "create-password": "Create password",
+      "create-password": "Create Password",
       "upload-cv": "Upload CV",
       "license-title": "License Title",
       "license-number": "License Number",
-      "upload-license-image": "Upload the license image",
+      "upload-license-image": "Upload The License Image",
       "optional": "Optional",
       "company-name": "Company Name",
       "business-email": "Business Email",
       "domain": "Domain",
-      "contact-person-full-name": "Contact person full name",
-      "contact-person-phone-number": "Contact person phone number"
+      "contact-person-full-name": "Contact Person Full Name",
+      "contact-person-phone-number": "Contact Person Phone Number"
     },
     "pages": {
       "create-password": {
-        "title": "Create your password",
+        "title": "Create Your Password",
         "welcome": "Hi {name}, this is your first sign-in to the {workspace} workspace. Create your password to continue.",
         "welcome-default": "This is your first sign-in to your workspace. Create your password to continue.",
         "required-step": "This step is required. You can’t access the rest of the workspace until you set a new password",
@@ -501,7 +501,7 @@
         "subtitle": "Access your employer dashboard to manage job postings and review candidates."
       },
       "employer-register": {
-        "title": "Start your business"
+        "title": "Start Your Business"
       }
     },
     "side-content": {
@@ -628,7 +628,7 @@
     },
     "confirm-account-type": {
       "close": "Close",
-      "title": "Confirm your account type",
+      "title": "Confirm Your Account Type",
       "employer": {
         "about-to-create": "You’re about to create a <highlight>company account</highlight>.",
         "description": "Company accounts are for healthcare employers posting jobs and recruiting candidates.",
@@ -659,9 +659,9 @@
       "no-applications-description": "Jobs you apply for will appear here.",
       "no-saved": "No saved jobs yet",
       "no-saved-description": "Save jobs to find them here later.",
-      "assessment-pending": "Assessment pending",
-      "assessment-completed": "Assessment completed",
-      "assessment-expired": "Assessment expired",
+      "assessment-pending": "Assessment Pending",
+      "assessment-completed": "Assessment Completed",
+      "assessment-expired": "Assessment Expired",
       "take-assessment": "Take Assessment",
       "error-title": "Couldn’t load your jobs",
       "error-description": "Please try again to view your saved jobs and applications.",
@@ -686,20 +686,20 @@
       "profile-settings": "Profile Settings",
       "complete-details-title": "Please complete your details.",
       "complete-details-description": "Please complete your account details so you can use the platform normally and benefit from all its features.",
-      "cv-match-ats": "CV match with ATS",
+      "cv-match-ats": "CV Match With ATS",
       "build-cv": "Build Your Professional CV",
       "ai-job-match": "AI Job Match",
       "following-companies": "Following Companies",
       "profile-insights": "View Profile Insights",
-      "create-cv": "Create cv",
+      "create-cv": "Create CV",
       "assessment": "Assessment"
     },
     "settings": {
       "basic-info": "Basic Info",
       "change-password": "Change Password",
-      "current-password": "Current password",
-      "new-password": "New password",
-      "confirm-new-password": "Confirm new password"
+      "current-password": "Current Password",
+      "new-password": "New Password",
+      "confirm-new-password": "Confirm New Password"
     },
     "credentials": {
       "qualifications": "Qualifications",
@@ -771,7 +771,7 @@
       "enter-job-title": "Enter your job title",
       "organization-name": "Organization/Hospital Name",
       "organization-placeholder": "ex: health care",
-      "currently-work-here": "I currently work here",
+      "currently-work-here": "I Currently Work Here",
       "responsibilities": "Responsibilities",
       "responsibilities-placeholder": "Describe your responsibilities",
       "no-degree-details": "No degree details added yet.",
@@ -794,7 +794,7 @@
       "add-skills": "Add Skills",
       "edit-skills": "Edit Skills",
       "skill-label": "Skill",
-      "suggested-skills-title": "Suggested based on your profile",
+      "suggested-skills-title": "Suggested Based On Your Profile",
       "no-suggested-skills": "No suggested skills available.",
       "no-skills-to-edit": "No skills available to edit.",
       "skills-placeholder": "ex: consultant cardiologist",
@@ -818,10 +818,10 @@
       "add-responsibility": "Add responsibility",
       "remove-responsibility": "Remove responsibility",
       "verified": "Verified",
-      "last-active": "Last active:",
-      "open-to-work": "Open to Work",
+      "last-active": "Last Active:",
+      "open-to-work": "Open To Work",
       "actively-looking": "Actively Looking",
-      "open-to-opportunities": "Open to Opportunities",
+      "open-to-opportunities": "Open To Opportunities",
       "specialty": "Specialty",
       "subspecialty": "Subspecialty",
       "domain": "Domain",
@@ -882,12 +882,12 @@
       "view-company-profile": "View {company} profile"
     },
     "aiJobMatch": {
-      "title": "Top Job Matches for You",
+      "title": "Top Job Matches For You",
       "subtitle": "Based on your profile, experience, and preferences",
       "edit-preferences": "Edit your preferences",
-      "match-level": "Match level:",
+      "match-level": "Match Level:",
       "level-range": "{min}–{max}%",
-      "match-score": "AI match score",
+      "match-score": "AI Match Score",
       "levels": {
         "high": "Highly Recommended",
         "good": "Recommended",
@@ -907,7 +907,7 @@
       "retry": "Try again",
       "matches-updated": "Your matches have been updated.",
       "empty": {
-        "title": "Recommended Jobs for You",
+        "title": "Recommended Jobs For You",
         "subtitle": "Based on your profile, skills, experience, and career preferences.",
         "set-your-preferences": "Set Your Preferences",
         "heading": "Set Your Job Preferences",
@@ -933,8 +933,8 @@
         }
       },
       "preferences": {
-        "add-title": "Add your preferences",
-        "edit-title": "Edit your preferences",
+        "add-title": "Add Your Preferences",
+        "edit-title": "Edit Your Preferences",
         "preferred-domain": "Preferred Domain",
         "job-function": "Job Function",
         "both": "Both",
@@ -948,7 +948,7 @@
         "seniority-placeholder": "Select seniority level",
         "choose-job-function-first": "Choose a job function first",
         "match-preference": "Match Preference",
-        "high-match-only": "Show only high-match jobs",
+        "high-match-only": "Show Only High-Match Jobs",
         "high-match-description": "Only show jobs with a match score of {threshold}% or higher.",
         "save-and-find": "Save preferences & Find Jobs",
         "update-matches": "Update Matches",
@@ -973,7 +973,7 @@
         "save-failed": "Your changes couldn't be saved. Try again."
       },
       "completion": {
-        "label": "Profile completion",
+        "label": "Profile Completion",
         "title": "Great progress!",
         "description": "Complete the remaining details to strengthen your profile.",
         "done-title": "Your profile is complete!",
@@ -1016,7 +1016,7 @@
         "licensing": "Qualifications & Licensing"
       },
       "fields": {
-        "years-in-role": "Years in Current Role",
+        "years-in-role": "Years In Current Role",
         "seniority-level": "Seniority Level",
         "education-level": "Highest Education Level",
         "certifications": "Certifications",
@@ -1150,10 +1150,10 @@
         "generic": "We couldn't save this CV step. Please try again."
       },
       "steps": {
-        "personal": "Personal details",
+        "personal": "Personal Details",
         "contact": "Contact Info",
         "job-profile": "Job Profile",
-        "summary": "Professional summary",
+        "summary": "Professional Summary",
         "education": "Education",
         "certificates": "Certificates",
         "experience": "Work Experience",
@@ -1178,19 +1178,19 @@
         "reorder": "Reorder {title}. Use arrow keys to move it."
       },
       "personal": {
-        "title": "Personal details",
+        "title": "Personal Details",
         "description": "Complete your personal details to build a professional CV and present your profile effectively to potential employers.",
         "photo": "Profile Photo",
         "upload-failed": "We couldn't upload your photo. Please try again.",
         "remove-photo": "Remove photo",
-        "crop-title": "Crop your photo",
+        "crop-title": "Crop Your Photo",
         "crop-description": "Drag the photo and zoom to choose the part that appears on your CV.",
         "optional": "(Optional)",
         "full-name": "Full Name",
         "full-name-placeholder": "ex: Ahmed Ali",
         "nationality": "Nationality",
         "year-of-birth": "Year Of Birth",
-        "marital-status": "Marital status",
+        "marital-status": "Marital Status",
         "country": "Country",
         "country-placeholder": "ex: Egypt",
         "city": "City",
@@ -1218,7 +1218,7 @@
         "description": "Define your professional focus by selecting your current job title and area of expertise. This helps position your profile accurately and align it with relevant career opportunities.",
         "job-title": "Current Job Title",
         "job-title-placeholder": "ex: Radiographer",
-        "years": "Years of Experience",
+        "years": "Years Of Experience",
         "years-placeholder": "ex: 12",
         "specialty": "Specialty",
         "specialty-placeholder": "ex: Cardiology",
@@ -1239,7 +1239,7 @@
         "description": "Summarize your experience, expertise, and career highlights to showcase your professional value and differentiate yourself from other candidates.",
         "label": "Professional Summary",
         "placeholder": "• Marketing manager with 6+ years of experience helping brands grow through smart strategy and creative campaigns.",
-        "suggestion-label": "Suggested summary",
+        "suggestion-label": "Suggested Summary",
         "suggestion-error": "We couldn't load a suggested summary. Tap Refresh to try again.",
         "suggestion-empty": "No suggestion yet. Tap Refresh to get one.",
         "refresh": "Refresh",
@@ -1255,8 +1255,8 @@
         "university-placeholder": "ex: Ain Shams University - Faculty of Medicine",
         "country": "Country",
         "country-placeholder": "ex: Egypt",
-        "start-date": "Start date",
-        "end-date": "End date",
+        "start-date": "Start Date",
+        "end-date": "End Date",
         "gpa": "GPA",
         "gpa-placeholder": "ex: 3.75",
         "add": "Add education",
@@ -1270,8 +1270,8 @@
         "name-placeholder": "ex: Infection Control Diploma",
         "organization": "Issuing Organization",
         "organization-placeholder": "ex: American Heart Association",
-        "start-date": "Start date",
-        "end-date": "End date",
+        "start-date": "Start Date",
+        "end-date": "End Date",
         "add": "Add certificate",
         "add-title": "Add Certificates"
       },
@@ -1280,12 +1280,12 @@
         "description": "Highlight your professional experience, key responsibilities, and accomplishments to demonstrate your expertise, career progression, and impact across previous roles.",
         "fresh-graduate": "Fresh Graduate",
         "fresh-graduate-description": "I am a fresh graduate with no professional work experience.",
-        "profile-label": "Professional profile and strengths",
+        "profile-label": "Professional Profile And Strengths",
         "item": "Experience {number}",
         "job-title": "Job Title",
         "job-title-placeholder": "Select job title",
         "other-option": "Other",
-        "other-job-title": "Specify your job title",
+        "other-job-title": "Specify Your Job Title",
         "other-job-title-placeholder": "ex: Respiratory Therapist",
         "organization": "Organization/Hospital Name",
         "organization-placeholder": "ex: health care",
@@ -1293,7 +1293,7 @@
         "employment-type-placeholder": "Select employment type",
         "start-date": "Start Date",
         "end-date": "End Date",
-        "currently-working": "I currently work here",
+        "currently-working": "I Currently Work Here",
         "responsibilities": "Responsibilities",
         "responsibilities-placeholder": "Describe your responsibility",
         "add-responsibility": "Add responsibility",
@@ -1387,7 +1387,7 @@
         "languages": "Languages",
         "additional-info": "Additional Information",
         "nationality": "Nationality",
-        "year-of-birth": "Year of Birth",
+        "year-of-birth": "Year Of Birth",
         "marital-status": "Marital Status",
         "open-link": "Open {title}",
         "licensed-as": "Professional License: {value}"
@@ -1395,7 +1395,7 @@
     },
     "cvMatchAts": {
       "tagline": "AI‑Driven CV Analysis",
-      "title": "A Complete Profile Boosts Your Visibility and Hiring Success",
+      "title": "A Complete Profile Boosts Your Visibility And Hiring Success",
       "image-alt": "Sample CVs checked for ATS compatibility",
       "features": {
         "ats-compliance": {
@@ -1416,12 +1416,12 @@
       "no-cv": "Upload your CV to your profile first, then run the analysis.",
       "analysis-failed": "We couldn't analyze your CV right now. Please try again later.",
       "results": {
-        "score-label": "ATS score",
+        "score-label": "ATS Score",
         "optimization-points": "Optimization Points",
         "create-cv": "Create CV"
       },
       "coming-soon": {
-        "badge": "Coming soon",
+        "badge": "Coming Soon",
         "title": "AI CV Analysis & ATS Matching",
         "description": "Our upcoming AI-powered CV Analysis will evaluate your resume against ATS standards, identify strengths and improvement areas, assess job match potential, and provide personalized recommendations to help you stand out to employers and recruiters.",
         "features": {
@@ -1459,7 +1459,7 @@
       },
       "api": {
         "submitted-at": "Submitted",
-        "duration": "Time taken",
+        "duration": "Time Taken",
         "status": "Status",
         "score": "Score",
         "loading": "Loading assessment…",
@@ -1474,8 +1474,8 @@
         "expired": "This assessment invitation has expired.",
         "paused": "This assessment is currently unavailable.",
         "expires": "Invitation expires: {date}",
-        "expires-label": "Invitation expires",
-        "hiring-team": "Hiring team",
+        "expires-label": "Invitation Expires",
+        "hiring-team": "Hiring Team",
         "home": "Go to homepage",
         "logo": "Joocare",
         "language": "Choose language",
@@ -1485,7 +1485,7 @@
         "attachment": "Open question attachment {number}"
       },
       "intro": {
-        "sent-by": "Sent by",
+        "sent-by": "Sent By",
         "scope": "Assessment Scope",
         "rules-title": "Important Assessment Rules",
         "rules": {
@@ -1522,16 +1522,16 @@
         "expired": {
           "title": "This assessment link has expired",
           "description": "The link to “<title></title>” was valid for {hours} hours from the time it was emailed to you. It can no longer be opened.",
-          "sent-on": "Email sent on",
-          "expired-on": "Link expired on"
+          "sent-on": "Email Sent On",
+          "expired-on": "Link Expired On"
         },
         "taken": {
           "title": "You’ve already taken this assessment",
           "description": "You submitted “<title></title>” on {date}. Each assessment can only be taken once – your answers have been sent to the hiring team at <company></company>.",
-          "submitted-on": "Submitted on",
-          "time-taken": "Time taken",
+          "submitted-on": "Submitted On",
+          "time-taken": "Time Taken",
           "status": "Status",
-          "under-review": "Under review by employer",
+          "under-review": "Under Review By Employer",
           "duration": "{minutes}m {seconds}s"
         },
         "unavailable": {
@@ -1551,7 +1551,7 @@
       }
     },
     "profileInsights": {
-      "title": "Who viewed your profile?",
+      "title": "Who Viewed Your Profile?",
       "search-placeholder": "Search by company name....",
       "search": "Search",
       "viewed-on": "Viewed your profile on {date}",
@@ -1600,7 +1600,7 @@
       "name": "Name",
       "job-title": "Job Title",
       "location": "Location",
-      "followed-on": "Followed on",
+      "followed-on": "Followed On",
       "profile": "Profile"
     }
   },
@@ -1629,8 +1629,8 @@
     "profile-image": "Profile",
     "remove-profile-image": "Remove profile image",
     "upload-profile-image": "Upload profile image",
-    "date-of-birth": "Date of birth",
-    "years-of-experience": "Years of Experience",
+    "date-of-birth": "Date Of Birth",
+    "years-of-experience": "Years Of Experience",
     "common": {
       "uploading-image": "Uploading image...",
       "deleting-image": "Deleting image..."
@@ -1800,7 +1800,7 @@
         "specialty": "Specialty",
         "subspecialty": "Subspecialty",
         "experience": "Total Experience (Years)",
-        "years-in-role": "Years in Current Role",
+        "years-in-role": "Years In Current Role",
         "seniority": "Seniority Level",
         "education": "Highest Education Level",
         "certifications": "Certifications",
@@ -1825,7 +1825,7 @@
         "employer": "Current Employer",
         "previous-employer": "Previous Employer",
         "employment-type": "Employment Type",
-        "keywords": "Key words",
+        "keywords": "Key Words",
         "availability": "Status",
         "last-active": "Last Active",
         "notice-period": "Notice Period",
@@ -1847,8 +1847,8 @@
         "saudi-arabia": "Saudi Arabia",
         "uae": "UAE",
         "qatar": "Qatar",
-        "with-medical-license": "With medical license",
-        "without-medical-license": "Without medical license"
+        "with-medical-license": "With Medical License",
+        "without-medical-license": "Without Medical License"
       }
     },
     "common": {
@@ -1885,9 +1885,9 @@
       "talent-database": "Talent Database",
       "admin-roles": "Admin Roles",
       "users": "Users",
-      "roles-and-permissions": "Roles and Permissions",
+      "roles-and-permissions": "Roles And Permissions",
       "recruiter-activity": "Recruiter Activity",
-      "post-job-card-title": "Build your next team",
+      "post-job-card-title": "Build Your Next Team",
       "post-job-card-subtitle": "Post a role and find the right fit faster."
     },
     "pages": {
@@ -1896,9 +1896,9 @@
       "assessments-results": "Assessments Results",
       "talent-database": "Talent Database",
       "users": "Users",
-      "roles-and-permissions": "Roles and Permissions",
+      "roles-and-permissions": "Roles And Permissions",
       "recruiter-activity": "Recruiter Activity",
-      "coming-soon": "Coming soon",
+      "coming-soon": "Coming Soon",
       "placeholder-description": "This page is being prepared. Check back soon."
     },
     "projects": {
@@ -1911,7 +1911,7 @@
       "candidate-search-placeholder": "Search by candidate name or email...",
       "back-to-projects": "Back to projects",
       "project-actions": "Actions for {name}",
-      "created-by": "Created by",
+      "created-by": "Created By",
       "more": "more",
       "shared-count": "Shared {count}x",
       "last-shared": "last {date}",
@@ -1930,7 +1930,7 @@
       "closed": "Closed",
       "shared-project-delete-tooltip": "Shared projects can’t be deleted",
       "delete-project": "Delete project",
-      "share-project-title": "Share Project to Hiring Manager",
+      "share-project-title": "Share Project To Hiring Manager",
       "hiring-manager": "Hiring Manager",
       "select-hiring-manager": "Select a hiring manager",
       "message": "Message",
@@ -1954,8 +1954,8 @@
       "delete": "Delete",
       "share-log-title": "Share Log",
       "share-log-subtitle": "{project} · shared {count} times",
-      "date-sent": "Date sent",
-      "sent-to-hiring-manager": "Sent to (Hiring Manager)",
+      "date-sent": "Date Sent",
+      "sent-to-hiring-manager": "Sent To (Hiring Manager)",
       "manager": "Hiring Manager",
       "shared-by": "Shared By",
       "date": "Date",
@@ -1969,7 +1969,7 @@
       "assessment": "Assessment",
       "passed": "Passed",
       "failed": "Failed",
-      "not-assigned": "Not assigned",
+      "not-assigned": "Not Assigned",
       "actions": "Actions",
       "view-note": "View note",
       "view-result": "View result",
@@ -1978,30 +1978,30 @@
       "remove-candidate": "Remove candidate",
       "rejected": "Rejected",
       "shortlist": "Shortlist",
-      "under-review": "Under review",
+      "under-review": "Under Review",
       "empty-candidates": "No candidates in this project yet.",
       "no-candidates": "No candidates match your filters.",
       "remove-candidate-title": "Remove Candidate from Project?",
       "remove-candidate-description": "You are about to remove <b>{name}</b> from the <b>{project}</b> project. This action will hide the candidate from hiring managers assigned to this project, but the candidate profile will remain available in your talent database for future use.",
       "remove": "Remove",
       "interview-note": "Interview Note",
-      "interview-details": "Interview details",
+      "interview-details": "Interview Details",
       "interview-date": "Date",
       "interview-time": "Time",
-      "interview-method": "Interview method",
-      "scheduled-by": "Scheduled by",
-      "recruiter-note": "Note for the recruiter",
+      "interview-method": "Interview Method",
+      "scheduled-by": "Scheduled By",
+      "recruiter-note": "Note For The Recruiter",
       "no-interview-note": "No interview note is available yet.",
-      "candidate-table-title": "Project candidates",
+      "candidate-table-title": "Project Candidates",
       "download-cv": "Download CV",
       "view-cv": "View CV",
       "candidate-profile": {
         "profile-image": "{name} profile photo",
-        "open-to-work": "Open to Work",
+        "open-to-work": "Open To Work",
         "actively-looking": "Actively Looking",
-        "open-to-opportunities": "Open to Opportunities",
+        "open-to-opportunities": "Open To Opportunities",
         "job-search-status": "Job Search Status",
-        "last-active": "Last active:",
+        "last-active": "Last Active:",
         "email": "Email",
         "location": "Location",
         "phone": "Phone",
@@ -2022,9 +2022,9 @@
         "preferred-work-locations": "Preferred Work Locations",
         "desired-industries": "Desired Industries",
         "notice-period": "Notice Period",
-        "willing-to-relocate": "Willing to Relocate",
+        "willing-to-relocate": "Willing To Relocate",
         "clinical-privileges": "Clinical Privileges",
-        "credentials": "Professional credentials",
+        "credentials": "Professional Credentials",
         "qualifications": "Qualifications",
         "certificates": "Certificates",
         "licenses": "Licenses",
@@ -2069,7 +2069,7 @@
         "interviews-save-error": "Could not schedule the interviews.",
         "summary-load-error": "Could not load the review summary.",
         "submitting-review": "Submitting…",
-        "shared-by": "Shared by",
+        "shared-by": "Shared By",
         "loading-review": "Loading project review",
         "invalid-invite-title": "This link is invalid or has expired",
         "invalid-invite-description": "Ask the recruiter to send you a new review link.",
@@ -2089,7 +2089,7 @@
         "shared-description": "Shared with you by {name} on {date} · {count} candidates. Review each profile, then submit your decisions.",
         "status": "Status",
         "all-statuses": "All statuses",
-        "under-review": "Under review",
+        "under-review": "Under Review",
         "shortlisted": "Shortlisted",
         "rejected": "Rejected",
         "reject": "Reject",
@@ -2107,8 +2107,8 @@
         "time": "Time",
         "interview-method": "Interview Method",
         "online": "Online",
-        "face-to-face": "Face to face",
-        "note-label": "Note for the recruiter",
+        "face-to-face": "Face To Face",
+        "note-label": "Note For The Recruiter",
         "optional": "(Optional)",
         "note-placeholder": "Write a note about this candidate for the recruiter...",
         "date-required": "Please select the interview date.",
@@ -2121,7 +2121,7 @@
         "hiring-project": "Hiring Project",
         "candidates-shortlisted": "Candidates Shortlisted",
         "candidates-rejected": "Candidates Rejected",
-        "submitted-to-recruiter": "Submitted to Recruiter",
+        "submitted-to-recruiter": "Submitted To Recruiter",
         "success-notice": "The recruitment team has been notified and will proceed with the next steps based on your decisions.",
         "log-out": "Log Out"
       },
@@ -2131,14 +2131,14 @@
       "candidate-projects": {
         "create-title": "Create Project",
         "create-description": "Create a project for {name}.",
-        "project-name": "Project name",
+        "project-name": "Project Name",
         "project-name-placeholder": "Enter project name",
         "name-required": "Enter a project name.",
         "name-too-long": "Project name must be 100 characters or fewer.",
         "create-submit": "Create Project",
         "creating": "Creating...",
         "created-toast": "{project} was created.",
-        "link-title": "Add Candidate to Project",
+        "link-title": "Add Candidate To Project",
         "link-description": "Choose projects to add {name} to.",
         "search-projects": "Search projects...",
         "projects-list": "Projects",
@@ -2178,14 +2178,14 @@
     "roles": {
       "title": "Roles",
       "roleName": "Role Name",
-      "members": "Number of Members",
+      "members": "Number Of Members",
       "actions": "Actions",
       "showPermissions": "Show Permissions",
       "permissions": {
-        "title": "Role permissions",
+        "title": "Role Permissions",
         "description": "Review the permissions assigned to this role.",
-        "viewBadge": "Permission view",
-        "groups": "Permission groups",
+        "viewBadge": "Permission View",
+        "groups": "Permission Groups",
         "groupCount": "{count, plural, one {# group} other {# groups}}",
         "readOnly": "Permissions cannot be changed in this view.",
         "close": "Close",
@@ -2224,7 +2224,7 @@
       },
       "assessment": {
         "title": "Assessment",
-        "link-label": "Link Assessment to this Job",
+        "link-label": "Link Assessment To This Job",
         "locked-hint": "The assessment can't be changed after the job has been created.",
         "library-label": "Assessment Library",
         "library-joocare": "JooCare Library",
@@ -2272,7 +2272,7 @@
           "title": "Job Location"
         },
         "education": {
-          "title": "Education & Certifications section"
+          "title": "Education & Certifications Section"
         },
         "availability": {
           "title": "Availability"
@@ -2284,15 +2284,15 @@
           "placeholder": "ex: Cardiac surgeon"
         },
         "otherJobTitle": {
-          "label": "Other job title",
+          "label": "Other Job Title",
           "placeholder": "Enter job title"
         },
         "professionalLicense": {
           "label": "Professional License",
           "placeholder": "ex: Without Medical license",
           "options": {
-            "withMedicalLicense": "With medical license",
-            "withoutMedicalLicense": "Without medical license"
+            "withMedicalLicense": "With Medical License",
+            "withoutMedicalLicense": "Without Medical License"
           }
         },
         "salaryType": {
@@ -2312,7 +2312,7 @@
           "placeholder": "ex: Cardiology"
         },
         "otherCategory": {
-          "label": "Other category",
+          "label": "Other Category",
           "placeholder": "Enter category"
         },
         "employmentType": {
@@ -2336,10 +2336,10 @@
           "placeholder": "ex: Dubai"
         },
         "yearsOfExperience": {
-          "label": "Years of Experience"
+          "label": "Years Of Experience"
         },
         "otherYearsOfExperience": {
-          "label": "Other years of experience",
+          "label": "Other Years Of Experience",
           "placeholder": "Enter years of experience"
         },
         "educationLevel": {
@@ -2349,14 +2349,14 @@
           "label": "Mandatory Certifications"
         },
         "addNewCertification": {
-          "label": "Add new certification",
+          "label": "Add New Certification",
           "placeholder": "Type a certification title"
         },
         "availability": {
           "label": "Availability"
         },
         "otherAvailability": {
-          "label": "Other availability",
+          "label": "Other Availability",
           "placeholder": "Enter availability"
         },
         "jobDescription": {
@@ -2387,7 +2387,7 @@
         "salary": "Salary",
         "jobLocation": "Job Location",
         "jobOverview": "Job Overview",
-        "educationSectionTitle": "Education & Certifications section",
+        "educationSectionTitle": "Education & Certifications Section",
         "fields": {
           "experience": "Experience",
           "jobCategory": "Job Category",
@@ -2507,7 +2507,7 @@
           "education": "Education",
           "professional-license": "Professional License",
           "medical-license": "Medical License",
-          "years-experience": "Years of Experience",
+          "years-experience": "Years Of Experience",
           "board-certification": "Board Certification",
           "specialty": "Specialty",
           "hospital-experience": "Hospital Experience",
@@ -2584,7 +2584,7 @@
         "total-job-views": "Total Job Views",
         "weekly-activity": "Weekly Presentation Activity",
         "chart-description": "Number of jobs posted on each day of the week.",
-        "jobs-posted": "Jobs posted",
+        "jobs-posted": "Jobs Posted",
         "no-activity": "No jobs posted yet",
         "error-title": "Couldn’t load job statistics",
         "error-description": "Please try again to view your active jobs overview."
@@ -2599,7 +2599,7 @@
         "total-application-volume": {
           "title": "Total Application Volume",
           "description": "Total applications received",
-          "this-week": "This week"
+          "this-week": "This Week"
         },
         "latest-activity": {
           "title": "Latest Activity",
@@ -2627,7 +2627,7 @@
         "title": "Recruitment Overview",
         "reports-title": "Reports & Data Export",
         "reports-description": "Export your full dashboard data (jobs, applications, hiring alerts and recruiter activity) as Excel reports for any period.",
-        "coming-soon": "Coming soon",
+        "coming-soon": "Coming Soon",
         "export-report": "Export Report",
         "exporting-report": "Exporting...",
         "export-failed": "Unable to export the report. Please try again.",
@@ -2637,7 +2637,7 @@
         "applications-description": "Total applications across all jobs",
         "activity-title": "Recent Activity",
         "application-unit": "Application",
-        "time-title": "Time to Fill",
+        "time-title": "Time To Fill",
         "time-description": "Average number of days from publishing a job until it is closed.",
         "time-days": "{days} days",
         "average-time-close": "avg. time to close",
@@ -2646,10 +2646,10 @@
         "fill-scale-max": "45+ days",
         "reach-title": "Employer Brand Reach",
         "reach-description": "Unique viewers of your company profile during the selected period.",
-        "unique-profile-viewers": "Unique profile viewers",
+        "unique-profile-viewers": "Unique Profile Viewers",
         "intake-title": "Talent Intake",
         "intake-description": "CVs downloaded during the selected period.",
-        "cvs-downloaded": "CVs downloaded",
+        "cvs-downloaded": "CVs Downloaded",
         "versus-period": "vs {period}",
         "period-for": "Period for {widget}",
         "category-title": "Category Breakdown",
@@ -2670,10 +2670,10 @@
         "jobs-error": "Couldn’t load your jobs.",
         "no-jobs": "No job listings yet",
         "no-jobs-description": "Your published jobs will appear here.",
-        "recruiters-title": "Jobs Posted by Recruiter",
+        "recruiters-title": "Jobs Posted By Recruiter",
         "recruiters-description": "Number of jobs posted by each recruiter during the selected period.",
         "recruiters-chart-description": "Recruiters ranked by the number of jobs they posted.",
-        "jobs-posted": "Jobs posted",
+        "jobs-posted": "Jobs Posted",
         "showing-recruiters": "Showing top {count} of {total} recruiters",
         "view-all-recruiters": "View all recruiters",
         "error-title": "Couldn’t load your dashboard",
@@ -2693,9 +2693,9 @@
       "images": {
         "change-cover": "Change cover image",
         "change-logo": "Change company logo",
-        "cover-crop-title": "Crop your cover image",
+        "cover-crop-title": "Crop Your Cover Image",
         "cover-crop-description": "Drag the image and zoom to choose the part that appears on your company profile.",
-        "logo-crop-title": "Crop your logo",
+        "logo-crop-title": "Crop Your Logo",
         "logo-crop-description": "Drag the logo and zoom to choose the part that appears on your company profile.",
         "cover-updated": "Cover updated successfully",
         "logo-updated": "Logo updated successfully",
@@ -2874,8 +2874,8 @@
         "unpin-job": "Unpin job"
       },
       "attachments": {
-        "title": "Screening questions & assessment attached to this job",
-        "questions": "Screening questions",
+        "title": "Screening Questions & Assessment Attached To This Job",
+        "questions": "Screening Questions",
         "questions-count": "{total} questions · {required} required",
         "view-questions": "View questions",
         "assessment": "Assessment",
@@ -2885,10 +2885,10 @@
         "required": "Required"
       },
       "postedBy": {
-        "label": "Posted by",
-        "created-on": "Created on",
-        "published-on": "Published on",
-        "draft-created-on": "Draft created on"
+        "label": "Posted By",
+        "created-on": "Created On",
+        "published-on": "Published On",
+        "draft-created-on": "Draft Created On"
       }
     },
     "candidates": {
@@ -2948,11 +2948,11 @@
         "no-matches-description": "Try changing or clearing your filters.",
         "message-success": "{count, plural, one {Message sent to # candidate successfully} other {Message sent to # candidates successfully}}",
         "chips": {
-          "label": "Active filters:",
+          "label": "Active Filters:",
           "chip": "{name}: {value}",
           "remove": "Remove {filter}",
           "clear-all": "Clear all",
-          "starred": "Starred candidates only",
+          "starred": "Starred Candidates Only",
           "range": "{min}–{max}",
           "names": {
             "name": "Name",
@@ -2962,12 +2962,12 @@
             "medical_license": "License",
             "recruiter_id": "Recruiter",
             "only_pinned": "Starred",
-            "min_ai_score": "AI match score",
-            "max_ai_score": "AI match score",
-            "assessment_status": "Assessment status",
+            "min_ai_score": "AI Match Score",
+            "max_ai_score": "AI Match Score",
+            "assessment_status": "Assessment Status",
             "assessment_id": "Assessment",
-            "min_score_percent": "Assessment score",
-            "max_score_percent": "Assessment score"
+            "min_score_percent": "Assessment Score",
+            "max_score_percent": "Assessment Score"
           }
         }
       },
@@ -2985,7 +2985,7 @@
         "title": "Filter Candidates",
         "description": "Narrow down the {count} applicants for {job}. Applied filters appear above the list.",
         "unknown-job": "this job",
-        "candidate-details": "Candidate details",
+        "candidate-details": "Candidate Details",
         "name": "Name",
         "email": "Email",
         "country": "Country (Location)",
@@ -2999,20 +2999,20 @@
         "select-nationality": "Select nationality",
         "select-license-status": "Select license status",
         "select-recruiter": "Select recruiter",
-        "starred-only": "Show starred candidates only",
+        "starred-only": "Show Starred Candidates Only",
         "ai-match-score": "AI Match Score",
         "score-description": "Show candidates whose AI match score is within this range",
-        "min-score": "Min score (%)",
-        "max-score": "Max score (%)",
+        "min-score": "Min Score (%)",
+        "max-score": "Max Score (%)",
         "score-min-placeholder": "e.g. 60",
         "score-max-placeholder": "e.g. 100",
         "assessment": "Assessment",
         "assessment-status": "Assessment Status",
         "assessment-name": "Assessment",
-        "all-assessment-statuses": "All statuses",
-        "all-assessments": "All assessments",
-        "min-assessment-score": "Min assessment score (%)",
-        "max-assessment-score": "Max assessment score (%)",
+        "all-assessment-statuses": "All Statuses",
+        "all-assessments": "All Assessments",
+        "min-assessment-score": "Min Assessment Score (%)",
+        "max-assessment-score": "Max Assessment Score (%)",
         "assessment-min-placeholder": "e.g. 50",
         "assessment-max-placeholder": "e.g. 100",
         "reset-all": "Reset All",
@@ -3022,7 +3022,7 @@
           "failed": "Failed",
           "absent": "Absent",
           "pending": "Pending",
-          "under_review": "Under review"
+          "under_review": "Under Review"
         },
         "licenses": {
           "with_medical_license": "With Medical License",
@@ -3049,8 +3049,8 @@
         "untitled-job": "Untitled Job",
         "option-yes": "Yes",
         "option-no": "No",
-        "candidate-answer": "Candidate answer",
-        "correct-answer": "Correct answer",
+        "candidate-answer": "Candidate Answer",
+        "correct-answer": "Correct Answer",
         "missing-note-optional": "(Optional) question — the candidate did not answer it",
         "missing-note-mandatory": "Mandatory question — the candidate did not answer it"
       }
@@ -3091,7 +3091,7 @@
             "label": "Current Location"
           },
           "date-of-establishment": {
-            "label": "Date of Establishment",
+            "label": "Date Of Establishment",
             "placeholder": "Select date"
           }
         }
@@ -3122,7 +3122,7 @@
           },
           "commercial-registration-image": {
             "label": "Commercial Registration Image",
-            "existing-label": "Current commercial registration image"
+            "existing-label": "Current Commercial Registration Image"
           },
           "employer-type": {
             "label": "Employer Type",
@@ -3150,7 +3150,7 @@
           },
           "medical-license-image": {
             "label": "Medical License Image",
-            "existing-label": "Current medical license image"
+            "existing-label": "Current Medical License Image"
           }
         }
       },
@@ -3299,7 +3299,7 @@
         "delete-question": "Delete question {number}",
         "view-question": "View question {number}",
         "question-type": "Type",
-        "question-score": "Question score",
+        "question-score": "Question Score",
         "score-placeholder": "Enter score",
         "question-text": "Question",
         "question-placeholder": "Your Question",
@@ -3330,7 +3330,7 @@
         "image-details": "{size} KB · shown above the question",
         "replace-image": "Replace image",
         "remove-image": "Remove",
-        "total-score": "total score",
+        "total-score": "Total Score",
         "questions-count": "Questions {count}",
         "review-title": "Assessment Review",
         "review-description": "Review and confirm your assessment before publishing.",
@@ -3455,7 +3455,7 @@
         "loading-candidates": "Loading candidates…",
         "load-more": "Load more candidates",
         "add-email-title": "Add Email Address",
-        "email-label": "Email address",
+        "email-label": "Email Address",
         "email-placeholder": "example@email.com",
         "invalid-email": "Enter a valid email address.",
         "add": "Add",
@@ -3466,7 +3466,7 @@
         "candidate-notified-description": "An invitation has been sent to the candidate.",
         "assessment-assigned": "Assessment Assigned",
         "assessment-assigned-description": "The assessment is now active for this candidate.",
-        "ready": "Ready for Completion",
+        "ready": "Ready For Completion",
         "ready-description": "You can track progress from your dashboard.",
         "assign-another": "Assign Another Candidate",
         "view-status": "View Assessment Status",
@@ -3484,9 +3484,9 @@
         "more-count": "+{count} more",
         "assessment": "Assessment",
         "assessment-description": "Candidates will receive an invitation to complete this assessment.",
-        "selected-assessment": "Selected assessment",
+        "selected-assessment": "Selected Assessment",
         "assignment-note": "An invitation will be sent to each selected candidate.",
-        "email-title": "Invite Candidates by Email",
+        "email-title": "Invite Candidates By Email",
         "email-description": "Send invitations to candidates outside your organization. Invited candidates will be asked to create an account before accessing the assessment.",
         "add-email": "Add Email",
         "email-entry-placeholder": "Add an email address",
@@ -3511,11 +3511,11 @@
         "subtitle": "{assessment} – Related Candidates",
         "all-statuses": "All Statuses",
         "all-projects": "All Projects",
-        "min-score": "Min score %",
-        "max-score": "Max score %",
+        "min-score": "Min Score %",
+        "max-score": "Max Score %",
         "total": "Total Candidates",
         "pending-summary": "Pending (72h)",
-        "invitation-pending": "Invitation pending",
+        "invitation-pending": "Invitation Pending",
         "passed": "Passed",
         "failed": "Failed",
         "pending": "Pending",
@@ -3536,7 +3536,7 @@
         "no-results-description": "Try adjusting the search, status, project or score filters.",
         "back": "Back to assessments",
         "invite": "Assign Assessment",
-        "sent-invitations": "Sent invitations",
+        "sent-invitations": "Sent Invitations",
         "invitation-count": "{count} invitations sent",
         "search": "Search by name or email",
         "candidate": "Candidate",
@@ -3550,10 +3550,10 @@
       "answers": {
         "back-to-results": "Back to Results",
         "assessment": "Assessment",
-        "sent-on": "Sent on",
-        "started-on": "Started on",
-        "finished-on": "Finished on",
-        "time-taken": "Time taken",
+        "sent-on": "Sent On",
+        "started-on": "Started On",
+        "finished-on": "Finished On",
+        "time-taken": "Time Taken",
         "duration": "{minutes}m {seconds}s",
         "score": "Score",
         "correct": "Correct",
@@ -3562,7 +3562,7 @@
         "questions-summary": "{total} questions · {skipped} (Optional) questions skipped, scored 0",
         "notes-title": "Notes ({count})",
         "notes-description": "Add notes or comments about this candidate’s assessment. Only your hiring team can see them.",
-        "note-label": "Assessment note",
+        "note-label": "Assessment Note",
         "note-placeholder": "Write a note about this assessment…",
         "note-required": "Write a note before saving.",
         "add-note": "Add Note",
@@ -3579,8 +3579,8 @@
         "expand-all": "Expand all",
         "question-number": "Q{number}",
         "includes-image": "Includes image",
-        "candidate-answer": "Candidate answer",
-        "correct-answer": "Correct answer",
+        "candidate-answer": "Candidate Answer",
+        "correct-answer": "Correct Answer",
         "skipped-optional": "The candidate skipped this (Optional) question — no answer was submitted, so it scores 0 / {points}.",
         "skipped-question": "The candidate did not answer this question, so it scores 0 / {points}.",
         "not-found": "Assessment result not found",
@@ -3597,7 +3597,7 @@
       "results": {
         "title": "Assessment Results",
         "description": "Track assessment outcomes, review candidate performance, and make informed hiring decisions.",
-        "category-label": "Assessment category",
+        "category-label": "Assessment Category",
         "assessment-label": "Assessment",
         "select-category": "Select category",
         "select-assessment": "Select assessment",
@@ -3609,14 +3609,14 @@
         "search-projects": "Search projects by name...",
         "link-job": "Link to Job",
         "link-project": "Link to Project",
-        "link-job-title": "Link Candidate to Job",
-        "link-project-title": "Link Candidate to Project",
-        "already-applied": "Already applied",
-        "already-in-project": "Already in project",
+        "link-job-title": "Link Candidate To Job",
+        "link-project-title": "Link Candidate To Project",
+        "already-applied": "Already Applied",
+        "already-in-project": "Already In Project",
         "applicants-count": "{count} applicants",
         "candidates-count": "{count} candidates",
         "no-link-targets": "No matching jobs or projects found.",
-        "how-linking-works": "How linking works",
+        "how-linking-works": "How Linking Works",
         "job-link-explanation": "Only jobs with status Open are listed. {candidate} will appear with the job’s applicants, tagged “Added by {recruiter}” instead of an application date. If the candidate already applied to the job, this assessment result is added to their assessments on that application.",
         "project-link-explanation": "The candidate is added to the selected project with this assessment result attached, tagged “Added by {recruiter}”. If they’re already in the project, the result is added to their existing assessments.",
         "candidate": "Candidate",
@@ -3628,7 +3628,7 @@
           "passed": "Passed",
           "failed": "Failed",
           "pending": "Pending",
-          "invitation-pending": "Invitation pending",
+          "invitation-pending": "Invitation Pending",
           "absent": "Absent"
         },
         "summary": {
@@ -3661,8 +3661,8 @@
         "candidate": "Candidate",
         "assessments-count": "Assessments ({count})",
         "source": {
-          "job": "Attached to this job",
-          "manual": "Shared manually"
+          "job": "Attached To This Job",
+          "manual": "Shared Manually"
         },
         "sent": "Sent {date}",
         "view-result": "View result",
@@ -3681,7 +3681,7 @@
         "assessment-required": "Select an assessment.",
         "choose-category-first": "Choose a category first",
         "assessment-option": "{title} · {questions} questions · {minutes} min",
-        "how-it-works": "How it works",
+        "how-it-works": "How It Works",
         "how-it-works-description": "The assessment will be shared with {name}.",
         "send": "Share Assessment",
         "sending": "Sharing...",
@@ -3689,10 +3689,10 @@
           "passed": "Passed",
           "failed": "Failed",
           "absent": "Absent",
-          "grace-period": "In grace period",
-          "not-assigned": "Not assigned",
+          "grace-period": "In Grace Period",
+          "not-assigned": "Not Assigned",
           "pending": "Pending",
-          "under-review": "Under review"
+          "under-review": "Under Review"
         },
         "assigned-success": "Assessment sent to {name} successfully"
       },
@@ -3779,8 +3779,8 @@
       "today": "Today",
       "yesterday": "Yesterday",
       "you": "You",
-      "contacted-by": "Contacted by",
-      "chat-closed": "Chat closed",
+      "contacted-by": "Contacted By",
+      "chat-closed": "Chat Closed",
       "back-to-conversations": "Back to conversations",
       "chat-actions": "Chat actions",
       "close-chat": "Close Chat",
@@ -3840,8 +3840,8 @@
     "about-joocare": "About Joocare",
     "data-privacy-security": "Data Privacy & Security",
     "terms-conditions": "Terms & Conditions",
-    "get-in-touch": "Get in Touch",
-    "contact-us": "Contact us"
+    "get-in-touch": "Get In Touch",
+    "contact-us": "Contact Us"
   },
   "completeAccount": {
     "actions": {
@@ -3859,12 +3859,12 @@
       "cover-and-logo-required": "Cover and logo are required"
     },
     "stepThree": {
-      "organization-official-phone": "Organization official phone number",
+      "organization-official-phone": "Organization Official Phone Number",
       "about-organization": {
-        "label": "About the Organization",
+        "label": "About The Organization",
         "placeholder": "Write about the Organization..."
       },
-      "online-profile": "Online profile",
+      "online-profile": "Online Profile",
       "social": {
         "linkedin": "LinkedIn",
         "facebook": "Facebook",

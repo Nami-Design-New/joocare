@@ -88,7 +88,7 @@ export default function StepOne() {
       <InputField
         id="person_name"
         type="text"
-        label="Contact person _ full name "
+        label="Contact Person Full Name"
         placeholder="ex: John Doe"
         disabled={true}
         {...register('person_name')}

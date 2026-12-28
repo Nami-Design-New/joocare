@@ -113,7 +113,7 @@ export default function StepTwo() {
               <SelectInputField
                 withSearchInput={true}
                 id="issuingCountryLicense"
-                label="Issuing country of the license"
+                label="Issuing Country Of The License"
                 placeholder="Select"
                 className="bg-white hover:bg-transparent"
                 {...field}
@@ -251,7 +251,7 @@ export default function StepTwo() {
           render={({ field }) => (
             <SelectInputField
               id="employerType"
-              label="Employer type"
+              label="Employer Type"
               placeholder="ex: Full-time"
               className="bg-white"
               {...field}
