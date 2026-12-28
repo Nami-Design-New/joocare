@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import { Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
 import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/lib/utils';
 
@@ -10,7 +9,7 @@ type PipelineToolbarProps = {
   total: number;
   allTotal: number;
   activeFiltersCount: number;
-  filtersHref: string;
+  onOpenFilters: () => void;
   onQuickMessage: () => void;
 };
 
@@ -19,7 +18,7 @@ export default function PipelineToolbar({
   total,
   allTotal,
   activeFiltersCount,
-  filtersHref,
+  onOpenFilters,
   onQuickMessage,
 }: PipelineToolbarProps) {
   const t = useTranslations('companyPage.candidates.pipeline');
@@ -49,27 +48,27 @@ export default function PipelineToolbar({
             : t('count', { count: total })}
         </p>
         <Button
-          asChild
+          type="button"
           variant="outline"
+          onClick={onOpenFilters}
+          aria-haspopup="dialog"
           className={cn(
             'h-12 gap-2 rounded-full bg-card px-5 text-base',
             hasFilters && 'border-primary text-primary',
           )}
         >
-          <Link href={filtersHref}>
-            <Filter aria-hidden className="size-5" />
-            {t('filters')}
-            {hasFilters && (
-              <span
-                aria-label={t('active-filters-count', {
-                  count: activeFiltersCount,
-                })}
-                className="flex size-6 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
-              >
-                {activeFiltersCount}
-              </span>
-            )}
-          </Link>
+          <Filter aria-hidden className="size-5" />
+          {t('filters')}
+          {hasFilters && (
+            <span
+              aria-label={t('active-filters-count', {
+                count: activeFiltersCount,
+              })}
+              className="flex size-6 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
+            >
+              {activeFiltersCount}
+            </span>
+          )}
         </Button>
       </div>
     </div>

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { getCompanyChatHref } from '@/features/chat/utils/company-chat-href';
 import { useTranslations } from 'next-intl';
 import CandidateAssessmentModals from '@/features/company-assessments/components/candidate-assessments/CandidateAssessmentModals';
@@ -20,10 +19,10 @@ import { JOB_CANDIDATES_PAGE_SIZE } from '../../constants';
 import { useGetCompanyJob } from '../../hooks/useGetCompanyJob';
 import { usePipelineCandidates } from '../../hooks/usePipelineCandidates';
 import type { PipelineCandidate } from '../../types/job-candidates.types';
-import { getPipelineFiltersHref } from '../../utils';
 import CvFileModal from '@/shared/components/modals/CvFileModal';
 import PipelineActiveFilters from './PipelineActiveFilters';
 import PipelineCandidatesTable from './PipelineCandidatesTable';
+import PipelineFiltersModal from './PipelineFiltersModal';
 import PipelineToolbar from './PipelineToolbar';
 import JobCandidatesTabs from './JobCandidatesTabs';
 import CandidateAnswersModal from './answers/CandidateAnswersModal';
@@ -48,9 +47,9 @@ export default function PipelineCandidatesTab({
   const t = useTranslations('companyPage.candidates');
   const tJob = useTranslations('companyPage.jobDetails');
   const router = useRouter();
-  const searchParams = useSearchParams();
   const pipeline = usePipelineCandidates(jobId);
   const { data: job } = useGetCompanyJob(jobId);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   // The applicant whose screening answers are open (opened from their CV).
   const [answersCandidate, setAnswersCandidate] =
     useState<PipelineCandidate | null>(null);
@@ -69,7 +68,7 @@ export default function PipelineCandidatesTab({
           total={pipeline.total}
           allTotal={pipeline.allTotal}
           activeFiltersCount={pipeline.chips.length}
-          filtersHref={getPipelineFiltersHref(jobId, searchParams.toString())}
+          onOpenFilters={() => setFiltersOpen(true)}
           onQuickMessage={() => pipeline.setMessageOpen(true)}
         />
         <PipelineActiveFilters
@@ -158,6 +157,13 @@ export default function PipelineCandidatesTab({
         />
       )}
 
+      {filtersOpen && (
+        <PipelineFiltersModal
+          applicantsCount={pipeline.allTotal}
+          jobTitle={job?.title ?? job?.job_title?.title}
+          onClose={() => setFiltersOpen(false)}
+        />
+      )}
       {pipeline.messageOpen && (
         <TalentMessageDialog
           candidates={pipeline.selected}

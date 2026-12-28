@@ -10,7 +10,7 @@ import {
   MEDICAL_LICENSE_VALUES,
 } from '../constants';
 
-// Select options for the pipeline filters page. Nationality uses the country list (nationality_id is a country id).
+// Select options for the pipeline filters popup. Nationality uses the country list (nationality_id is a country id).
 export function usePipelineFilterOptions() {
   const t = useTranslations('companyPage.candidates.filters-page');
   const countryQuery = useGetCountries();

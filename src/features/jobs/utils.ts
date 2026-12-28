@@ -297,10 +297,6 @@ export function getAiTalentMatchHref(jobId: string | number) {
   return `${getJobCandidatesHref(jobId)}?tab=ai-match`;
 }
 
-export function getPipelineFiltersHref(jobId: string | number, query = '') {
-  return `${getJobCandidatesHref(jobId)}/filters${query ? `?${query}` : ''}`;
-}
-
 // The date the "Posted by" card shows: publication for open jobs, creation
 // otherwise. An open job gets its status record when it is published.
 export function getJobPostedByDate(

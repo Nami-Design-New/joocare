@@ -1,6 +1,6 @@
 # 1. Job pipeline: applicant review
 
-Route: `/company/job/candidates/[slug]` (+ `/filters`). Feature: `src/features/jobs/components/pipeline`.
+Route: `/company/job/candidates/[slug]` (filters open in a popup). Feature: `src/features/jobs/components/pipeline`.
 
 ## Company side
 

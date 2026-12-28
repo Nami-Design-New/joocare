@@ -2982,9 +2982,8 @@
         }
       },
       "filters-page": {
-        "back": "Back to Pipeline Candidates",
         "title": "Filter Candidates",
-        "description": "Narrow down the {count} applicants for {job}. Applied filters appear on the candidates page.",
+        "description": "Narrow down the {count} applicants for {job}. Applied filters appear above the list.",
         "unknown-job": "this job",
         "candidate-details": "Candidate details",
         "name": "Name",
