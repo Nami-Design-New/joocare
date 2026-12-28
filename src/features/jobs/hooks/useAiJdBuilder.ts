@@ -23,7 +23,7 @@ type PendingFile = { file: File; attachment: AiChatAttachment };
 type OpeningStatus = 'requested' | 'unavailable';
 
 // Lives outside the panel (which unmounts on close) so each job sends the
-// opening request once per page load, and reopening keeps its result.
+// opening request once per language and page load, and reopening keeps its result.
 const openingStatusByJob = new Map<string, OpeningStatus>();
 
 // AI JD Builder chat of one job: saved history + generating a new description.
@@ -39,7 +39,7 @@ export function useAiJdBuilder(jobId: number | string | null) {
   const [draft, setDraftValue] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
-  const jobKey = jobId === null ? null : String(jobId);
+  const jobKey = jobId === null ? null : `${locale}:${jobId}`;
   const [aiUnavailable, setAiUnavailableState] = useState(
     () => jobKey !== null && openingStatusByJob.get(jobKey) === 'unavailable',
   );
@@ -131,9 +131,9 @@ export function useAiJdBuilder(jobId: number | string | null) {
         if (html) appendAssistantMessage(html);
       })
       .catch(() => setAiUnavailable(true));
-    // Runs once per job (guarded by the map); the helpers are recreated each render.
+    // Runs once per job and language (guarded by the map); the helpers are recreated each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jobId, isHistoryReady]);
+  }, [jobKey, isHistoryReady]);
 
   const send = async () => {
     const text = draft.trim();
