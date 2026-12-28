@@ -37,11 +37,6 @@ export default function CvExperience({
                   {experience.description}
                 </p>
               )}
-              {experience.strengthsTitle && experience.strengths.length > 0 && (
-                <h5 className="mt-4 text-sm font-semibold text-foreground">
-                  {experience.strengthsTitle}
-                </h5>
-              )}
               <ul className="mt-2 flex list-disc flex-col gap-1 ps-4">
                 {experience.strengths.map((strength) => (
                   <li

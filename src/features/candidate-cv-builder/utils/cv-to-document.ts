@@ -29,7 +29,6 @@ export type CvDocumentLabels = {
   present: string;
   freshGraduate: string;
   professionalProfile: string;
-  professionalStrengths: string;
   specialty: (value: string) => string;
   subspecialty: (value: string) => string;
   /** Full name of a language code (`en` → English); the code when unknown. */
@@ -96,7 +95,6 @@ function toExperiences(
         id: 'fresh-graduate',
         label: labels.freshGraduate,
         title: labels.professionalProfile,
-        strengthsTitle: labels.professionalStrengths,
         ...parseFreshGraduateProfile(experience.profile),
       },
     ];
@@ -117,7 +115,6 @@ function toExperiences(
       ),
       title: experienceTitle(item),
       description: join([item.organization, item.employmentTypeLabel], ' · '),
-      strengthsTitle: '',
       strengths: item.responsibilities
         .map(({ value }) => value)
         .filter(Boolean),

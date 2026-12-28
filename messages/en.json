@@ -1231,7 +1231,7 @@
         "other": "Other",
         "other-job-title": "Job Title",
         "other-job-title-placeholder": "Specify your job title",
-        "license-name": "License Name",
+        "license-name": "License Title",
         "license-name-placeholder": "ex: DOH - Abu Dhabi"
       },
       "summary": {
@@ -1370,7 +1370,6 @@
         "present": "Present",
         "fresh-graduate": "Fresh Graduate",
         "professional-profile": "Professional Profile",
-        "professional-strengths": "Professional Strengths",
         "years-of-experience": "{value} Experience",
         "specialty": "Specialty: {value}",
         "subspecialty": "Subspecialty: {value}",

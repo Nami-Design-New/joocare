@@ -11,7 +11,6 @@ import {
 
 export const FRESH_GRADUATE_PROFILE = `Ambitious and highly motivated professional at the beginning of my career, eager to contribute to organizational success through continuous learning, adaptability, collaboration, and a strong commitment to quality and professional excellence.
 
-Professional Strengths:
 - Demonstrates a strong willingness to learn, develop new skills, and continuously improve performance.
 - Adapts effectively to new environments, responsibilities, and organizational requirements.
 - Works collaboratively with colleagues and cross-functional teams to achieve shared objectives.

@@ -1231,7 +1231,7 @@
         "other": "أخرى",
         "other-job-title": "المسمى الوظيفي",
         "other-job-title-placeholder": "اكتب مسماك الوظيفي",
-        "license-name": "اسم الترخيص",
+        "license-name": "مسمى الترخيص",
         "license-name-placeholder": "مثال: DOH - أبوظبي"
       },
       "summary": {
@@ -1370,7 +1370,6 @@
         "present": "حتى الآن",
         "fresh-graduate": "حديث التخرج",
         "professional-profile": "الملف المهني",
-        "professional-strengths": "نقاط القوة المهنية",
         "years-of-experience": "خبرة {value}",
         "specialty": "التخصص: {value}",
         "subspecialty": "التخصص الدقيق: {value}",

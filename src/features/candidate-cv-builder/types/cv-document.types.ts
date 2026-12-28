@@ -10,7 +10,6 @@ export type CandidateCvExperience = {
   label: string;
   title: string;
   description: string;
-  strengthsTitle: string;
   strengths: string[];
 };
 
