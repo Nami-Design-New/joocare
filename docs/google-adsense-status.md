@@ -20,7 +20,7 @@
 | متغير `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | `.env.example` |
 | component الإعلان `AdSlot`: ارتفاع ثابت، وlabel "إعلان"، ويختفي لو مفيش إعلان، وفيه خاصية `desktopOnly` | `src/shared/components/AdSlot.tsx` |
 | hook لحجم الشاشة، عشان إعلانات الديسكتوب ما تترسمش على الموبايل | `src/shared/hooks/useMediaQuery.ts` |
-| أرقام الأماكن `AD_SLOTS` (فاضية لسه) | `src/shared/constants/index.ts` |
+| أرقام الأماكن `AD_SLOTS` | `src/shared/constants/index.ts` |
 | الترجمة `common.ads.label` | `messages/en.json`، `messages/ar.json` |
 | ملف `ads.txt` بالـ Publisher ID | `public/ads.txt` |
 | وضع الاختبار `data-adtest="on"` على أي دومين غير `joocare.com` | `AdSlot.tsx`، و`ADSENSE_LIVE_HOSTS` في `src/shared/constants/index.ts` |
@@ -45,10 +45,10 @@
 
 **1. التجربة على `joocare.cloud`**
 - [x] Request review (الحالة: Getting ready)
-- [ ] الـ DevOps: إضافة `NEXT_PUBLIC_ADSENSE_CLIENT_ID="ca-pub-7886270893927077"` على سيرفر التيست، وبعدين **build جديد** (مش restart بس)
-- [ ] التأكد إن السكريبت ظاهر في الموقع
-- [ ] إنشاء الـ 3 Ad units من Ads ← By ad unit ← Display ads، بالأسماء اللي في جدول الأماكن في [ملف الخطة](google-adsense-plan.md)
-- [ ] حط الـ 3 Slot IDs في `AD_SLOTS` في `src/shared/constants/index.ts` (نفس الأرقام للدومينين)
+- [x] الـ DevOps: إضافة `NEXT_PUBLIC_ADSENSE_CLIENT_ID="ca-pub-7886270893927077"` على سيرفر التيست، وبعدين **build جديد** (مش restart بس)
+- [x] التأكد إن السكريبت ظاهر في الموقع
+- [x] إنشاء الـ 3 Ad units من Ads ← By ad unit ← Display ads، بالأسماء اللي في جدول الأماكن في [ملف الخطة](google-adsense-plan.md)
+- [x] حط الـ 3 Slot IDs في `AD_SLOTS` في `src/shared/constants/index.ts` (نفس الأرقام للدومينين)
 - [ ] بعد ما الحالة تبقى Ready: الإعلانات بتظهر، والمكان بيختفي لو مفيش إعلان، وإعلان السايدبار مش بيظهر على الموبايل
 - [ ] الفريق ما يضغطش على الإعلانات، حتى في وضع الاختبار
 
