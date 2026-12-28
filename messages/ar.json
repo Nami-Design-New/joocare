@@ -2887,7 +2887,9 @@
       },
       "postedBy": {
         "label": "نُشر بواسطة",
-        "created-on": "تاريخ الإنشاء"
+        "created-on": "تاريخ الإنشاء",
+        "published-on": "تاريخ النشر",
+        "draft-created-on": "تاريخ إنشاء المسودة"
       }
     },
     "candidates": {

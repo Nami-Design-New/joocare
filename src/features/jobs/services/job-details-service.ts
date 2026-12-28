@@ -6,7 +6,11 @@ import { getTranslations } from 'next-intl/server';
 import { getCompanyApiUrl, getUserApiUrl } from '@/shared/lib/api-endpoints';
 import { apiFetch } from '@/shared/lib/fetch-manager';
 import { createHttpStatusError } from '@/shared/lib/http-error';
-import { JobDetailsResponse } from '../types/jobs.types';
+import {
+  JobAdminApiItem,
+  JobCreator,
+  JobDetailsResponse,
+} from '../types/jobs.types';
 import { mapCandidateJobQuestions } from '../utils/candidate-job-questions-mapper';
 
 export const JOB_DETAILS_REVALIDATE = 300;
@@ -58,6 +62,12 @@ function normalizeJobDetailsPayload(
       ? jobDetails.similar_jobs
       : [],
   };
+}
+
+function toJobCreator(admin?: JobAdminApiItem | null): JobCreator | null {
+  if (!admin) return null;
+
+  return { name: admin.name, email: admin.email, role: admin.display_role };
 }
 
 async function fetchJobDetailsWithOptions({
@@ -148,11 +158,17 @@ export async function getCompanyJobDetails(
 }> {
   const session = await getServerSession(authOptions);
 
-  return fetchJobDetailsWithOptions({
+  const jobDetails = await fetchJobDetailsWithOptions({
     url: `${getCompanyApiUrl()}/jobs/${slug}`,
     locale,
     token: session?.accessToken,
     cache: 'no-store',
     includeApplicationQuestions: false,
   });
+  const { job } = jobDetails;
+
+  return {
+    ...jobDetails,
+    job: { ...job, created_by: job.created_by ?? toJobCreator(job.admin) },
+  };
 }

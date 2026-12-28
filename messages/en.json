@@ -2887,7 +2887,9 @@
       },
       "postedBy": {
         "label": "Posted by",
-        "created-on": "Created on"
+        "created-on": "Created on",
+        "published-on": "Published on",
+        "draft-created-on": "Draft created on"
       }
     },
     "candidates": {

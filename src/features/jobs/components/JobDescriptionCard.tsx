@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { mapJobQuestions } from '../services/screening-questions-mapper';
 import { JobDetails } from '../types/jobs.types';
+import { getJobPostedByDate } from '../utils';
 import DescriptionSection from './DescriptionSection';
 import ItemList from './ItemList';
 import JobAttachmentsCard from './JobAttachmentsCard';
@@ -16,6 +17,7 @@ export default async function JobDescriptionCard({
   showEmployerDetails = true,
 }: JobDescriptionCardProps) {
   const t = await getTranslations();
+  const postedByDate = getJobPostedByDate(job);
 
   return (
     <div className="card col-span-2 rounded-2xl bg-body-bg p-2 font-noto-sans text-foreground md:p-7">
@@ -53,7 +55,8 @@ export default async function JobDescriptionCard({
           {job.created_by ? (
             <JobPostedByCard
               creator={job.created_by}
-              createdAt={job.created_at}
+              dateLabelKey={postedByDate.labelKey}
+              date={postedByDate.date}
             />
           ) : null}
         </div>

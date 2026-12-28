@@ -265,6 +265,8 @@ export type JobDetails = {
   // Candidate apply flow only; the company job response returns `assessment_id`.
   assessment?: JobLinkedAssessment | null;
   created_by?: JobCreator | null;
+  // Company job response: the team member who posted the job.
+  admin?: JobAdminApiItem | null;
 };
 
 export type JobQuestionAnswerApiItem = {
@@ -296,6 +298,12 @@ export type JobLinkedAssessment = {
   id: number | string;
   title: string;
   category_id: number | string;
+};
+
+export type JobAdminApiItem = {
+  name: string;
+  email: string;
+  display_role: string;
 };
 
 export type JobCreator = {

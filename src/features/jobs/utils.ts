@@ -301,6 +301,26 @@ export function getPipelineFiltersHref(jobId: string | number, query = '') {
   return `${getJobCandidatesHref(jobId)}/filters${query ? `?${query}` : ''}`;
 }
 
+// The date the "Posted by" card shows: publication for open jobs, creation
+// otherwise. An open job gets its status record when it is published.
+export function getJobPostedByDate(
+  job: Pick<JobDetails, 'status' | 'current_status' | 'created_at'>,
+) {
+  const status = normalizeJobStatus(job.current_status?.status ?? job.status);
+
+  if (status === 'open' && job.current_status) {
+    return {
+      labelKey: 'published-on',
+      date: job.current_status.created_at,
+    } as const;
+  }
+
+  return {
+    labelKey: status === 'draft' ? 'draft-created-on' : 'created-on',
+    date: job.created_at,
+  } as const;
+}
+
 // "21 December 2026, 4:00 AM" in the active locale; returns '' for missing/invalid dates.
 export function formatJobDateTime(
   value: string | null | undefined,

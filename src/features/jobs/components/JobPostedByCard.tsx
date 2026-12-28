@@ -5,17 +5,20 @@ import { formatJobDateTime, getInitials } from '../utils';
 
 type JobPostedByCardProps = {
   creator: JobCreator;
-  createdAt?: string | null;
+  dateLabelKey: 'published-on' | 'draft-created-on' | 'created-on';
+  date?: string | null;
 };
 
 // "Posted by" card (Figma 11531:102954).
 export default function JobPostedByCard({
   creator,
-  createdAt,
+  dateLabelKey,
+  date,
 }: JobPostedByCardProps) {
   const t = useTranslations('companyPage.jobs.postedBy');
   const locale = useLocale();
-  const created = formatJobDateTime(createdAt, locale);
+  // Arabic responses send dates as ready-made text, which cannot be parsed.
+  const formattedDate = formatJobDateTime(date, locale) || date;
 
   return (
     <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card px-5 py-4">
@@ -32,7 +35,7 @@ export default function JobPostedByCard({
           {getInitials(creator.name)}
         </span>
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 basis-52 flex-col gap-0.5">
         <p className="text-foreground">
           {t('label')} <strong className="font-semibold">{creator.name}</strong>
         </p>
@@ -40,12 +43,14 @@ export default function JobPostedByCard({
           {creator.role} · <bdi>{creator.email}</bdi>
         </p>
       </div>
-      {created ? (
-        <div className="flex flex-col gap-0.5 text-end">
+      {formattedDate ? (
+        <div className="ms-auto flex flex-col gap-0.5 text-end">
           <span className="text-xs text-muted-foreground">
-            {t('created-on')}
+            {t(dateLabelKey)}
           </span>
-          <time className="text-sm font-medium text-foreground">{created}</time>
+          <time className="text-sm font-medium text-foreground">
+            {formattedDate}
+          </time>
         </div>
       ) : null}
     </section>
