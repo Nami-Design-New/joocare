@@ -1697,6 +1697,7 @@
     "current-password-required": "كلمة المرور الحالية مطلوبة.",
     "one-image-only": "يسمح بصورة واحدة فقط.",
     "image-jpg-png": "يجب أن تكون الصورة بصيغة JPG أو PNG.",
+    "image-not-uploaded": "لم يتم رفع الصورة. يرجى رفعها مرة أخرى.",
     "image-max-5mb": "يجب ألا يتجاوز حجم الصورة 5MB.",
     "image-max-2mb": "يجب ألا يتجاوز حجم الصورة 2MB.",
     "qualification-image-required": "صورة المؤهل مطلوبة.",

@@ -127,6 +127,7 @@ export function QualificationModal({
     useState<HTMLDivElement | null>(null);
   const [countrySearch, setCountrySearch] = useState('');
   const [storedImagePath, setStoredImagePath] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const [showExistingImage, setShowExistingImage] = useState(
     Boolean(qualification?.image),
   );
@@ -177,6 +178,17 @@ export function QualificationModal({
   }, []);
 
   const onSubmit: SubmitHandler<QualificationSchemaOutput> = (form) => {
+    const keepsSavedImage = Boolean(qualification?.image) && showExistingImage;
+
+    // The new image isn't on the server (upload cancelled or failed).
+    if (!keepsSavedImage && !storedImagePath) {
+      setError('image', {
+        type: 'manual',
+        message: t('candidateValidation.image-not-uploaded'),
+      });
+      return;
+    }
+
     const imagePayload = qualification?.id
       ? (storedImagePath ?? undefined)
       : (storedImagePath ??
@@ -307,6 +319,7 @@ export function QualificationModal({
                   field.onChange([]);
                 }}
                 error={errors.image?.message}
+                onUploadingChange={setIsUploading}
               />
             )}
           />
@@ -380,13 +393,15 @@ export function QualificationModal({
               className="w-1/3"
               size={'pill'}
               type="submit"
-              disabled={isPending}
+              disabled={isPending || isUploading}
             >
-              {isPending
-                ? t('candidatePage.common.saving')
-                : qualification?.id
-                  ? t('common.save')
-                  : t('candidatePage.common.add')}
+              {isUploading
+                ? t('common.uploading')
+                : isPending
+                  ? t('candidatePage.common.saving')
+                  : qualification?.id
+                    ? t('common.save')
+                    : t('candidatePage.common.add')}
             </Button>
           </DialogFooter>
         </form>

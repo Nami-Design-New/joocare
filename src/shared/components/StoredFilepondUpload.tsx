@@ -246,14 +246,17 @@ export function StoredFilepondUpload({
         fileSizeBase={1024}
         server={{
           process: processFile
-            ? async (
+            ? (
                 _fieldName,
                 file,
                 _metadata,
                 load,
                 serverError,
                 progress,
+                abort,
               ) => {
+                let isCancelled = false;
+                let isFinished = false;
                 const selectedFile =
                   file instanceof File
                     ? file
@@ -264,27 +267,45 @@ export function StoredFilepondUpload({
                   onUploadError?.(validationMessage);
                   onUploadingChange?.(false);
                   serverError(validationMessage);
-                  return;
+                  return { abort };
                 }
 
-                try {
-                  progress(true, 0, 1);
+                const upload = async () => {
+                  try {
+                    progress(true, 0, 1);
 
-                  const result = await processFile(selectedFile);
-                  onStoredPathChange?.(result.path);
-                  onUploadError?.(null);
-                  progress(true, 1, 1);
-                  load(result.path);
-                } catch (uploadError) {
-                  const message =
-                    uploadError instanceof Error
-                      ? uploadError.message
-                      : 'Failed to upload file.';
-                  onUploadError?.(message);
-                  onUploadingChange?.(false);
+                    const result = await processFile(selectedFile);
+                    // The user cancelled or removed the file meanwhile.
+                    if (isCancelled) return;
+                    isFinished = true;
+                    onStoredPathChange?.(result.path);
+                    onUploadError?.(null);
+                    progress(true, 1, 1);
+                    load(result.path);
+                  } catch (uploadError) {
+                    if (isCancelled) return;
+                    isFinished = true;
+                    const message =
+                      uploadError instanceof Error
+                        ? uploadError.message
+                        : 'Failed to upload file.';
+                    onUploadError?.(message);
+                    onUploadingChange?.(false);
 
-                  serverError(message);
-                }
+                    serverError(message);
+                  }
+                };
+
+                void upload();
+
+                return {
+                  abort: () => {
+                    if (isFinished) return;
+                    isCancelled = true;
+                    onUploadingChange?.(false);
+                    abort();
+                  },
+                };
               }
             : undefined,
           load: shouldShowExistingFile
@@ -344,16 +365,27 @@ export function StoredFilepondUpload({
 
           const validationMessage = validateFile(file as File);
           onUploadError?.(validationMessage);
+
+          // The upload itself starts a moment later, once the preview is ready.
+          if (
+            processFile &&
+            !validationMessage &&
+            fileItem.origin !== FileOrigin.LOCAL
+          ) {
+            onUploadingChange?.(true);
+          }
         }}
         onremovefile={(_error, fileItem) => {
           // onUploadError?.(null);
 
           if (fileItem?.origin !== FileOrigin.LOCAL) {
+            onUploadingChange?.(false);
             return;
           }
 
           onExistingFileRemove?.();
         }}
+        onprocessfileabort={() => onUploadingChange?.(false)}
         onprocessfilestart={() => onUploadingChange?.(true)}
         onprocessfile={() => onUploadingChange?.(false)}
         onprocessfiles={() => onUploadingChange?.(false)}

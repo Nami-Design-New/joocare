@@ -124,8 +124,7 @@ export function LicenseModal({
       }),
     [license?.image, showExistingImage, t],
   );
-  const [uploadingCount, setUploadingCount] = useState(0);
-  const isUploading = uploadingCount > 0;
+  const [isUploading, setIsUploading] = useState(false);
   const {
     register,
     control,
@@ -152,6 +151,17 @@ export function LicenseModal({
   }, []);
 
   const onSubmit: SubmitHandler<LicenseSchemaOutput> = (form) => {
+    const keepsSavedImage = Boolean(license?.image) && showExistingImage;
+
+    // The new image isn't on the server (upload cancelled or failed).
+    if (!keepsSavedImage && !storedImagePath) {
+      setError('image', {
+        type: 'manual',
+        message: t('candidateValidation.image-not-uploaded'),
+      });
+      return;
+    }
+
     const imagePayload = license?.id
       ? (storedImagePath ?? undefined)
       : (storedImagePath ??
@@ -332,11 +342,7 @@ export function LicenseModal({
                   field.onChange([]);
                 }}
                 error={errors.image?.message}
-                onUploadingChange={(isUploading) => {
-                  setUploadingCount((prev) =>
-                    isUploading ? prev + 1 : Math.max(0, prev - 1),
-                  );
-                }}
+                onUploadingChange={setIsUploading}
               />
             )}
           />
@@ -348,11 +354,13 @@ export function LicenseModal({
               type="submit"
               disabled={isPending || isLoading || isUploading}
             >
-              {isPending
-                ? t('candidatePage.common.saving')
-                : license?.id
-                  ? t('common.save')
-                  : t('candidatePage.common.add')}
+              {isUploading
+                ? t('common.uploading')
+                : isPending
+                  ? t('candidatePage.common.saving')
+                  : license?.id
+                    ? t('common.save')
+                    : t('candidatePage.common.add')}
             </Button>
           </DialogFooter>
         </form>

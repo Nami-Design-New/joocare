@@ -1697,6 +1697,7 @@
     "current-password-required": "Current password is required.",
     "one-image-only": "Only one image is allowed.",
     "image-jpg-png": "Image must be JPG or PNG.",
+    "image-not-uploaded": "The image was not uploaded. Please upload it again.",
     "image-max-5mb": "Image size must not exceed 5MB.",
     "image-max-2mb": "Image size must not exceed 2MB.",
     "qualification-image-required": "Qualification image is required.",

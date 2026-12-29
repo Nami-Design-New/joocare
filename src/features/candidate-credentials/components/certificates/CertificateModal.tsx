@@ -115,6 +115,7 @@ export function CertificateModal({
   const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
   const [storedImagePath, setStoredImagePath] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const [showExistingImage, setShowExistingImage] = useState(
     Boolean(certificate?.image),
   );
@@ -151,6 +152,17 @@ export function CertificateModal({
   });
 
   const onSubmit: SubmitHandler<CertificateSchemaOutput> = (form) => {
+    const keepsSavedImage = Boolean(certificate?.image) && showExistingImage;
+
+    // The new image isn't on the server (upload cancelled or failed).
+    if (!keepsSavedImage && !storedImagePath) {
+      setError('image', {
+        type: 'manual',
+        message: t('candidateValidation.image-not-uploaded'),
+      });
+      return;
+    }
+
     const imagePayload = certificate?.id
       ? (storedImagePath ?? undefined)
       : (storedImagePath ??
@@ -280,6 +292,7 @@ export function CertificateModal({
                   field.onChange([]);
                 }}
                 error={errors.image?.message}
+                onUploadingChange={setIsUploading}
               />
             )}
           />
@@ -328,13 +341,15 @@ export function CertificateModal({
               className="w-1/3"
               size="pill"
               type="submit"
-              disabled={isPending}
+              disabled={isPending || isUploading}
             >
-              {isPending
-                ? t('candidatePage.common.saving')
-                : certificate?.id
-                  ? t('common.save')
-                  : t('candidatePage.common.add')}
+              {isUploading
+                ? t('common.uploading')
+                : isPending
+                  ? t('candidatePage.common.saving')
+                  : certificate?.id
+                    ? t('common.save')
+                    : t('candidatePage.common.add')}
             </Button>
           </DialogFooter>
         </form>
