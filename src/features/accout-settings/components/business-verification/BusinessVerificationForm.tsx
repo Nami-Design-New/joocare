@@ -5,6 +5,7 @@ import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 
 import { storeUploadedFileAction } from '@/features/candidate-settings/actions/basic-info-actions';
 import useGetCompanyProfile from '@/features/company-profile/hooks/useGetCompanyProfile';
+import DateFormField from '@/shared/components/DateFormField';
 import { InputField } from '@/shared/components/InputField';
 import { SelectInputField } from '@/shared/components/SelectInputField';
 import { StoredFilepondUpload } from '@/shared/components/StoredFilepondUpload';
@@ -342,32 +343,26 @@ export default function BusinessVerificationForm() {
         </div>
 
         <div className="flex flex-col items-center justify-center gap-2 lg:flex-row">
-          <InputField
+          <DateFormField
             id="commercial_registration_issue_date"
             label={t(
               'companyPage.accountSettings.businessVerification.fields.commercial-issue-date.label',
             )}
-            type={'date'}
-            placeholder={t(
-              'companyPage.accountSettings.businessVerification.fields.commercial-issue-date.placeholder',
-            )}
             className="bg-white"
-            {...register('commercial_registration_issue_date')}
-            error={errors.commercial_registration_issue_date?.message?.toString()}
+            name="commercial_registration_issue_date"
+            control={control}
+            maxDate={new Date()}
           />
 
-          <InputField
+          <DateFormField
             id="commercial_registration_expiry_date"
             label={t(
               'companyPage.accountSettings.businessVerification.fields.commercial-expiry-date.label',
             )}
-            type={'date'}
-            placeholder={t(
-              'companyPage.accountSettings.businessVerification.fields.commercial-expiry-date.placeholder',
-            )}
             className="bg-white"
-            {...register('commercial_registration_expiry_date')}
-            error={errors.commercial_registration_expiry_date?.message?.toString()}
+            name="commercial_registration_expiry_date"
+            control={control}
+            minDate={new Date()}
           />
         </div>
 
@@ -541,32 +536,26 @@ export default function BusinessVerificationForm() {
                     )}
                 /> */}
         <div className="flex flex-col items-center justify-center gap-2 lg:flex-row">
-          <InputField
+          <DateFormField
             id="medical_license_issue_date"
             label={t(
               'companyPage.accountSettings.businessVerification.fields.medical-issue-date.label',
             )}
-            type={'date'}
-            placeholder={t(
-              'companyPage.accountSettings.businessVerification.fields.medical-issue-date.placeholder',
-            )}
             className="bg-white"
-            {...register('medical_license_issue_date')}
-            error={errors.medical_license_issue_date?.message?.toString()}
+            name="medical_license_issue_date"
+            control={control}
+            maxDate={new Date()}
           />
 
-          <InputField
+          <DateFormField
             id="medical_license_expiry_date"
             label={t(
               'companyPage.accountSettings.businessVerification.fields.medical-expiry-date.label',
             )}
-            type={'date'}
-            placeholder={t(
-              'companyPage.accountSettings.businessVerification.fields.medical-expiry-date.placeholder',
-            )}
             className="bg-white"
-            {...register('medical_license_expiry_date')}
-            error={errors.medical_license_expiry_date?.message?.toString()}
+            name="medical_license_expiry_date"
+            control={control}
+            minDate={new Date()}
           />
         </div>
         <Controller

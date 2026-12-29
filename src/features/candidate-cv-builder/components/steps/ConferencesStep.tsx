@@ -2,10 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { emptyConference } from '../../utils/cv-builder-defaults';
+import CvDateField from '../fields/CvDateField';
 import CvTextField from '../fields/CvTextField';
 import CvStepCard from '../wizard/CvStepCard';
 import CvSwitchEntries from '../wizard/CvSwitchEntries';
-import { getTodayIsoDate } from '../../utils/today';
 import ConferenceLocationFields from './ConferenceLocationFields';
 
 // Step 10: CPD programs and conferences attended (optional).
@@ -29,10 +29,9 @@ export default function ConferencesStep() {
               placeholder={t('name-placeholder')}
             />
             <ConferenceLocationFields index={index} />
-            <CvTextField
+            <CvDateField
               name={`conferences.items.${index}.date`}
-              type="date"
-              max={getTodayIsoDate()}
+              maxDate={new Date()}
               label={t('date')}
               className="bg-muted"
             />

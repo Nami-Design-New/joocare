@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
+import DateFormField from '@/shared/components/DateFormField';
 import { InputField } from '@/shared/components/InputField';
 import MonthInputField from '@/shared/components/MonthInputField';
 import {
@@ -92,6 +93,7 @@ export default function EducationFormModal({
     resolver: typedZodResolver(schema),
     defaultValues,
   });
+  const startDate = useWatch({ control, name: 'startDate' });
 
   useEffect(() => {
     if (open) reset(defaultValues);
@@ -201,13 +203,14 @@ export default function EducationFormModal({
                   )}
                 />
               ) : (
-                <InputField
+                <DateFormField
                   key={name}
                   id={id}
+                  name={name}
+                  control={control}
                   label={label}
-                  type="date"
-                  {...register(name)}
-                  error={errors[name]?.message}
+                  minDate={name === 'endDate' ? startDate : undefined}
+                  maxDate={name === 'startDate' ? new Date() : undefined}
                 />
               );
             })}

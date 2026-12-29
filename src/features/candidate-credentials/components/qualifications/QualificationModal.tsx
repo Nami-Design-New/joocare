@@ -3,11 +3,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState, useTransition } from 'react';
-import { Controller, type SubmitHandler, useForm } from 'react-hook-form';
+import {
+  Controller,
+  type SubmitHandler,
+  useForm,
+  useWatch,
+} from 'react-hook-form';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import useGetCountries from '@/shared/hooks/useGetCountries';
 import { toCountryOptions } from '@/shared/lib/country-options';
+import DateFormField from '@/shared/components/DateFormField';
 import { InputField } from '@/shared/components/InputField';
 import { SelectInputField } from '@/shared/components/SelectInputField';
 import { StoredFilepondUpload } from '@/shared/components/StoredFilepondUpload';
@@ -163,6 +169,7 @@ export function QualificationModal({
     resolver: zodResolver(qualificationFormSchema),
     defaultValues: toFormState(qualification),
   });
+  const startDate = useWatch({ control, name: 'startDate' });
   const {
     countries,
     isLoading,
@@ -371,20 +378,20 @@ export function QualificationModal({
           />
 
           <div className="flex items-center justify-between gap-2 max-md:flex-col">
-            <InputField
+            <DateFormField
               id="startDate"
               label={t('candidatePage.profile.start-date')}
-              type="date"
-              {...register('startDate')}
-              error={errors.startDate?.message}
+              name="startDate"
+              control={control}
+              maxDate={new Date()}
             />
 
-            <InputField
+            <DateFormField
               id="endDate"
               label={t('candidatePage.profile.end-date')}
-              type="date"
-              {...register('endDate')}
-              error={errors.endDate?.message}
+              name="endDate"
+              control={control}
+              minDate={startDate}
             />
           </div>
 

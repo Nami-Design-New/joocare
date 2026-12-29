@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { subYears } from 'date-fns';
 import { useTranslations } from 'next-intl';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import type { Option } from '@/shared/components/SelectInputField';
@@ -17,6 +18,8 @@ import type { CvBuilderValues } from '../../types/cv-builder.types';
 import { emptyLanguage } from '../../utils/cv-builder-defaults';
 import CvPhotoField from '../fields/CvPhotoField';
 import CvSelectField from '../fields/CvSelectField';
+import { MIN_AGE } from '../../validation/cv-builder-schema';
+import CvDateField from '../fields/CvDateField';
 import CvTextField from '../fields/CvTextField';
 import CvAddButton from '../wizard/CvAddButton';
 import CvStepCard from '../wizard/CvStepCard';
@@ -122,9 +125,9 @@ export default function PersonalDetailsStep() {
             hasNextPage={nationalities.hasNextPage}
             isFetchingNextPage={nationalities.isFetchingNextPage}
           />
-          <CvTextField
+          <CvDateField
             name="personal.yearOfBirth"
-            type="date"
+            maxDate={subYears(new Date(), MIN_AGE)}
             label={t('personal.year-of-birth')}
           />
         </div>

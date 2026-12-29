@@ -7,7 +7,7 @@ import { isMonthValue } from '@/shared/lib/month-value';
 import { hasValidNationalPhoneLength } from '@/shared/lib/phone';
 
 const URL_PATTERN = /^https?:\/\/\S+\.\S+$/;
-const MIN_AGE = 17;
+export const MIN_AGE = 17;
 
 // True when the birth date (`YYYY-MM-DD`) is at least MIN_AGE years before today.
 function isOldEnough(value: string) {

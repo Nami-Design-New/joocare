@@ -2,6 +2,7 @@
 
 import { StoredFilepondUpload } from '@/shared/components/StoredFilepondUpload';
 import { storeUploadedFileAction } from '@/features/candidate-settings/actions/basic-info-actions';
+import DateFormField from '@/shared/components/DateFormField';
 import { InputField } from '@/shared/components/InputField';
 import { SelectInputField } from '@/shared/components/SelectInputField';
 import { Controller, useFormContext } from 'react-hook-form';
@@ -163,24 +164,22 @@ export default function StepTwo() {
         </div>
 
         <div className="flex flex-col items-center justify-center gap-2 lg:flex-row">
-          <InputField
+          <DateFormField
             id="commercialRegistrationIssueDate"
             label="Commercial Registration Issue Date"
-            type={'date'}
-            placeholder="ex:Dec 2025"
             className="bg-white"
-            {...register('commercialRegistrationIssueDate')}
-            error={errors.commercialRegistrationIssueDate?.message?.toString()}
+            name="commercialRegistrationIssueDate"
+            control={control}
+            maxDate={new Date()}
           />
 
-          <InputField
+          <DateFormField
             id="commercialRegistrationExpiryDate"
             label="Commercial Registration Expiry Date"
-            type={'date'}
-            placeholder="ex:Dec 2025"
             className="bg-white"
-            {...register('commercialRegistrationExpiryDate')}
-            error={errors.commercialRegistrationExpiryDate?.message?.toString()}
+            name="commercialRegistrationExpiryDate"
+            control={control}
+            minDate={new Date()}
           />
         </div>
         <Controller
@@ -332,24 +331,22 @@ export default function StepTwo() {
         /> */}
 
         <div className="flex flex-col items-center justify-center gap-2 lg:flex-row">
-          <InputField
+          <DateFormField
             id="medicalRegistrationIssueDate"
             label="medical Registration Issue Date"
-            type={'date'}
-            placeholder="ex:Dec 2025"
             className="bg-white"
-            {...register('medicalRegistrationIssueDate')}
-            error={errors.medicalRegistrationIssueDate?.message?.toString()}
+            name="medicalRegistrationIssueDate"
+            control={control}
+            maxDate={new Date()}
           />
 
-          <InputField
+          <DateFormField
             id="medicalRegistrationExpiryDate"
             label="medical Registration Expiry Date"
-            type={'date'}
-            placeholder="ex:Dec 2025"
             className="bg-white"
-            {...register('medicalRegistrationExpiryDate')}
-            error={errors.medicalRegistrationExpiryDate?.message?.toString()}
+            name="medicalRegistrationExpiryDate"
+            control={control}
+            minDate={new Date()}
           />
         </div>
         <Controller

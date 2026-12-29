@@ -1,8 +1,8 @@
 'use client';
 
-import { format } from 'date-fns';
 import { useTranslations } from 'next-intl';
 import { Controller, useFormContext } from 'react-hook-form';
+import DateFormField from '@/shared/components/DateFormField';
 import { InputField } from '@/shared/components/InputField';
 import { TextareaField } from '@/shared/components/TextareaField';
 import type { SharedReviewCandidate } from '../../types/shared-review.types';
@@ -34,13 +34,12 @@ export default function ScheduleInterviewCard({
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <InputField
+          <DateFormField
             id={fieldId('date')}
-            type="date"
-            min={format(new Date(), 'yyyy-MM-dd')}
+            name={`interviews.${index}.date`}
+            control={control}
             label={t('date')}
-            {...register(`interviews.${index}.date`)}
-            error={fieldErrors?.date?.message}
+            minDate={new Date()}
           />
           <InputField
             id={fieldId('time')}

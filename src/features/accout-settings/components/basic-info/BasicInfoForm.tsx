@@ -14,7 +14,7 @@ import {
   getNationalPhoneValue,
   parsePhoneWithCode,
 } from '@/shared/lib/phone';
-import { YearPicker } from '@/shared/components/YearPicker';
+import YearPicker from '@/shared/components/YearPicker';
 import {
   createBasicInfoSchema,
   TBasicInfoSchema,
@@ -455,7 +455,7 @@ const BasicInfoForm = () => {
               value={field.value}
               onChange={field.onChange}
               onBlur={field.onBlur}
-              name={field.name}
+              ref={field.ref}
               error={errors.dateOfEstablishment?.message?.toString()}
             />
           )}

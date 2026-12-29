@@ -13,7 +13,7 @@ import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import CoverUploadImage from '../components/cover-upload-image';
 import Image from 'next/image';
 import { PhoneInputCode } from '@/shared/components/PhoneInputCode';
-import { YearPicker } from '@/shared/components/YearPicker';
+import YearPicker from '@/shared/components/YearPicker';
 import { useState } from 'react';
 import useGetCountries from '@/shared/hooks/useGetCountries';
 import { toCountryOptions } from '@/shared/lib/country-options';
@@ -195,7 +195,7 @@ export default function StepThree() {
               value={field.value}
               onChange={field.onChange}
               onBlur={field.onBlur}
-              name={field.name}
+              ref={field.ref}
               error={errors.dateOfEstablishment?.message?.toString()}
             />
           )}

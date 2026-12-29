@@ -42,6 +42,8 @@ function optionalFileArrayField({
     );
 }
 
+export const MIN_CANDIDATE_AGE = 18;
+
 function isAtLeast18YearsOld(value: string) {
   const birthDate = new Date(value);
 
@@ -51,7 +53,7 @@ function isAtLeast18YearsOld(value: string) {
 
   const today = new Date();
   const adultDate = new Date(
-    birthDate.getFullYear() + 18,
+    birthDate.getFullYear() + MIN_CANDIDATE_AGE,
     birthDate.getMonth(),
     birthDate.getDate(),
   );

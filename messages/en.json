@@ -82,6 +82,10 @@
       "title": "Saved Successfully!",
       "description": "The job has been added to your saved jobs. You can find it anytime under Job Applications › Saved."
     },
+    "date-picker": {
+      "placeholder": "Select date",
+      "clear": "Clear"
+    },
     "month-picker": {
       "previous-year": "Previous year",
       "next-year": "Next year",

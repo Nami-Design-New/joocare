@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
 import CharacterCount from '@/shared/components/CharacterCount';
+import DateFormField from '@/shared/components/DateFormField';
 import { InputField } from '@/shared/components/InputField';
 import MonthInputField from '@/shared/components/MonthInputField';
 import LabelCheckbox from '@/shared/components/LabelCheckbox';
@@ -113,6 +114,7 @@ export default function ExperienceFormModal({
     resolver: typedZodResolver(schema),
     defaultValues,
   });
+  const startDate = useWatch({ control, name: 'startDate' });
   const responsibilities = useFieldArray({ control, name: 'responsibilities' });
   const [jobTitle, otherJobTitle, currentlyWorking] = useWatch({
     control,
@@ -284,15 +286,16 @@ export default function ExperienceFormModal({
                   )}
                 />
               ) : (
-                <InputField
+                <DateFormField
                   key={name}
                   id={id}
+                  name={name}
+                  control={control}
                   label={label}
                   required={!isEnd}
-                  type="date"
                   disabled={disabled}
-                  {...register(name)}
-                  error={errors[name]?.message}
+                  minDate={isEnd ? startDate : undefined}
+                  maxDate={isEnd ? undefined : new Date()}
                 />
               );
             })}

@@ -1,5 +1,6 @@
 'use client';
 
+import DateFormField from '@/shared/components/DateFormField';
 import { InputField } from '@/shared/components/InputField';
 import { PhoneInputCode } from '@/shared/components/PhoneInputCode';
 import {
@@ -21,6 +22,7 @@ import {
 } from '@/shared/lib/phone';
 import { storeUploadedFile } from '@/shared/services/store-uploaded-file-service';
 import { typedZodResolver } from '@/shared/lib/typed-zod-resolver';
+import { subYears } from 'date-fns';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
 import { useRouter } from '@/i18n/navigation';
@@ -42,6 +44,7 @@ import type {
 } from '../../services/basic-info-service';
 import {
   createSettingBasicInfoSchema,
+  MIN_CANDIDATE_AGE,
   type TSettingBasicInfoSchema,
 } from '../../validation/basic-info-schema';
 import ProfileImage from './ProfileImage';
@@ -552,12 +555,12 @@ const BasicInfoForm = ({ profile }: BasicInfoFormProps) => {
         )}
       />
 
-      <InputField
+      <DateFormField
         id="dateOfBirth"
-        type="date"
         label={t('candidateSettingsPage.date-of-birth')}
-        {...register('dateOfBirth')}
-        error={errors.dateOfBirth?.message}
+        name="dateOfBirth"
+        control={control}
+        maxDate={subYears(new Date(), MIN_CANDIDATE_AGE)}
       />
 
       <ProfessionalInfoFields

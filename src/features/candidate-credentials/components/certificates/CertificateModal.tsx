@@ -3,9 +3,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState, useTransition } from 'react';
-import { Controller, type SubmitHandler, useForm } from 'react-hook-form';
+import {
+  Controller,
+  type SubmitHandler,
+  useForm,
+  useWatch,
+} from 'react-hook-form';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import DateFormField from '@/shared/components/DateFormField';
 import { InputField } from '@/shared/components/InputField';
 import { StoredFilepondUpload } from '@/shared/components/StoredFilepondUpload';
 import { Button } from '@/shared/components/ui/button';
@@ -150,6 +156,7 @@ export function CertificateModal({
     resolver: zodResolver(certificateFormSchema),
     defaultValues: toFormState(certificate),
   });
+  const startDate = useWatch({ control, name: 'startDate' });
 
   const onSubmit: SubmitHandler<CertificateSchemaOutput> = (form) => {
     const keepsSavedImage = Boolean(certificate?.image) && showExistingImage;
@@ -320,19 +327,19 @@ export function CertificateModal({
           />
 
           <div className="flex flex-col items-center justify-between gap-2 md:flex-row">
-            <InputField
+            <DateFormField
               id="startDate"
+              name="startDate"
+              control={control}
               label={t('candidatePage.profile.start-date')}
-              type="date"
-              {...register('startDate')}
-              error={errors.startDate?.message}
+              maxDate={new Date()}
             />
-            <InputField
+            <DateFormField
               id="endDate"
+              name="endDate"
+              control={control}
               label={t('candidatePage.profile.end-date')}
-              type="date"
-              {...register('endDate')}
-              error={errors.endDate?.message}
+              minDate={startDate}
             />
           </div>
 
