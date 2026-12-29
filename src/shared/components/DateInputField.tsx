@@ -49,7 +49,7 @@ function toDate(value?: Date | string) {
   return isValid(date) ? date : undefined;
 }
 
-// Kept outside the component, so the menus don't remount on every render.
+// Kept outside the component, so the menus don't remount on every render
 const CALENDAR_COMPONENTS = { Dropdown: CalendarDropdown };
 
 export default function DateInputField({
