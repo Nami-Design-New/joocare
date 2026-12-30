@@ -96,9 +96,7 @@ export default function AssessmentActions({
         open={assignOpen}
         onOpenChange={setAssignOpen}
         assessmentTitle={title}
-        statusHref={getAssessmentResultsHref(assessment.id, {
-          external: true,
-        })}
+        statusHref={getAssessmentResultsHref(assessment.id)}
       />
     </div>
   );
