@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/shared/components/ui/button';
+import { cn } from '@/shared/lib/utils';
 import {
   ASSESSMENT_MAX_ATTEMPTS,
   CANDIDATE_ASSESSMENT_ROUTES,
@@ -25,7 +26,7 @@ export default function AssessmentIntro({
 }: AssessmentIntroProps) {
   const t = useTranslations('candidatePage.assessment.intro');
   const api = useTranslations('candidatePage.assessment.api');
-  const questionCount = assessment.progress?.total ?? 0;
+  const questionCount = assessment.progress?.total || undefined;
 
   return (
     <AssessmentCard className="flex flex-col gap-8">
@@ -36,7 +37,7 @@ export default function AssessmentIntro({
         <p className="text-base text-muted-foreground">
           {t('sent-by')}{' '}
           <span className="font-medium text-assessment-primary">
-            {api('hiring-team')}
+            <bdi>{assessment.company?.name || api('hiring-team')}</bdi>
           </span>
         </p>
       </header>
@@ -53,15 +54,22 @@ export default function AssessmentIntro({
         passScore={assessment.assessment.passing_score}
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div
+        className={cn(
+          'grid gap-4',
+          questionCount === undefined ? 'sm:grid-cols-2' : 'sm:grid-cols-3',
+        )}
+      >
         <AssessmentFactCard
           label={t('time-limit')}
           value={t('minutes', { count: assessment.assessment.time_limit })}
         />
-        <AssessmentFactCard
-          label={t('total-questions')}
-          value={t('questions', { count: questionCount })}
-        />
+        {questionCount !== undefined ? (
+          <AssessmentFactCard
+            label={t('total-questions')}
+            value={t('questions', { count: questionCount })}
+          />
+        ) : null}
         <AssessmentFactCard
           label={t('max-attempts')}
           value={t('attempts', { count: ASSESSMENT_MAX_ATTEMPTS })}

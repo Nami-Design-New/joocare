@@ -6,6 +6,7 @@ import {
   assessmentAttemptSchema,
   assessmentAnswerSchema,
 } from '../validation/candidate-assessment-schema';
+import { getAttemptDeadline } from '../utils/assessment-format';
 import type {
   AssessmentAnswer,
   AssessmentRequestOptions,
@@ -37,6 +38,12 @@ async function requestAssessment(
   return result.data?.data;
 }
 
+function withDeadline<T extends { remaining_seconds?: number | null }>(
+  data: T,
+) {
+  return { ...data, deadline: getAttemptDeadline(data.remaining_seconds) };
+}
+
 export async function getCandidateAssessment(
   id: string,
   options: AssessmentRequestOptions,
@@ -45,7 +52,7 @@ export async function getCandidateAssessment(
     await requestAssessment(id, '', options),
   );
   if (!result.success) throw new Error();
-  return result.data;
+  return withDeadline(result.data);
 }
 
 export async function startCandidateAssessment(
@@ -56,7 +63,7 @@ export async function startCandidateAssessment(
     await requestAssessment(id, '/start', options),
   );
   if (!result.success) throw new Error();
-  return result.data;
+  return withDeadline(result.data);
 }
 
 export async function answerCandidateAssessment(
@@ -68,5 +75,5 @@ export async function answerCandidateAssessment(
     await requestAssessment(id, '/answer', options, answer),
   );
   if (!result.success) throw new Error();
-  return result.data;
+  return withDeadline(result.data);
 }

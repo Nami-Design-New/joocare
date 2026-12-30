@@ -1,6 +1,9 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { AssessmentDetails } from '../../types/assessment-api.types';
-import { splitDuration } from '../../utils/assessment-format';
+import {
+  formatApiDateTime,
+  splitDuration,
+} from '../../utils/assessment-format';
 import AssessmentFactCard from '../AssessmentFactCard';
 import AssessmentStatusCard from './AssessmentStatusCard';
 import AssessmentStatusIcon from './AssessmentStatusIcon';
@@ -12,6 +15,7 @@ type AssessmentTakenProps = {
 
 // Each assessment can be taken once; shows when it was submitted.
 export default function AssessmentTaken({ assessment }: AssessmentTakenProps) {
+  const locale = useLocale();
   const t = useTranslations('candidatePage.assessment.status.taken');
   const api = useTranslations('candidatePage.assessment.api');
 
@@ -27,7 +31,7 @@ export default function AssessmentTaken({ assessment }: AssessmentTakenProps) {
           {assessment.submitted_at ? (
             <AssessmentFactCard
               label={t('submitted-on')}
-              value={assessment.submitted_at}
+              value={formatApiDateTime(assessment.submitted_at, locale)}
             />
           ) : null}
           {assessment.time_taken_seconds != null ? (
@@ -42,7 +46,7 @@ export default function AssessmentTaken({ assessment }: AssessmentTakenProps) {
           <AssessmentFactCard
             label={t('status')}
             value={
-              assessment.is_taken_before
+              assessment.is_taken_before && assessment.status_label
                 ? assessment.status_label
                 : api('submitted')
             }

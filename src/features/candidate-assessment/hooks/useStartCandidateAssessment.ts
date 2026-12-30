@@ -8,6 +8,11 @@ export function useStartCandidateAssessment(id: string) {
   return useMutation({
     mutationFn: () => startCandidateAssessment(id, options),
     retry: false,
+    onSuccess: (result) => {
+      // Without a time left here, the countdown comes from the details.
+      if (result.deadline === null)
+        void client.invalidateQueries({ queryKey: ['candidate-assessment'] });
+    },
     onError: () => {
       void client.invalidateQueries({ queryKey: ['candidate-assessment'] });
     },

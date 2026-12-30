@@ -1,19 +1,33 @@
 import { Clock3, TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/shared/lib/utils';
-import { ASSESSMENT_TIMER_WARNING_SECONDS } from '../../constants';
+import {
+  ASSESSMENT_TIMER_WARNING_RATIO,
+  ASSESSMENT_TIMER_WARNING_SECONDS,
+} from '../../constants';
+import { useCountdown } from '../../hooks/useCountdown';
 import { formatCountdown } from '../../utils/assessment-format';
 
 type AssessmentTimerProps = {
-  remainingSeconds: number;
+  deadline: number;
+  timeLimitMinutes: number;
+  onElapsed: () => void;
 };
 
 // "70:12:05 remaining" pill; the last minutes switch to a warning (icon + text, not color only).
 export default function AssessmentTimer({
-  remainingSeconds,
+  deadline,
+  timeLimitMinutes,
+  onElapsed,
 }: AssessmentTimerProps) {
   const t = useTranslations('candidatePage.assessment.question');
-  const isWarning = remainingSeconds <= ASSESSMENT_TIMER_WARNING_SECONDS;
+  const remainingSeconds = useCountdown(deadline, onElapsed) ?? 0;
+  const isWarning =
+    remainingSeconds <=
+    Math.min(
+      ASSESSMENT_TIMER_WARNING_SECONDS,
+      timeLimitMinutes * 60 * ASSESSMENT_TIMER_WARNING_RATIO,
+    );
   const Icon = isWarning ? TriangleAlert : Clock3;
 
   return (

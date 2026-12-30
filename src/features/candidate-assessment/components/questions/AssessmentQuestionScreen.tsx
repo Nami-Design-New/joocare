@@ -15,8 +15,9 @@ type AssessmentQuestionScreenProps = {
   questionNumber: number;
   total: number;
   progress: number;
-  remainingSeconds: number | null;
-  timeLimitMinutes?: number;
+  deadline: number | null;
+  timeLimitMinutes: number;
+  onTimeElapsed: () => void;
   selectedOptionIds: string[];
   isLastQuestion: boolean;
   onToggleOption: (optionId: string) => void;
@@ -31,8 +32,9 @@ export default function AssessmentQuestionScreen({
   questionNumber,
   total,
   progress,
-  remainingSeconds,
+  deadline,
   timeLimitMinutes,
+  onTimeElapsed,
   selectedOptionIds,
   isLastQuestion,
   onToggleOption,
@@ -53,15 +55,19 @@ export default function AssessmentQuestionScreen({
         total={total}
         progress={progress}
       />
-      {remainingSeconds !== null ? (
-        <AssessmentTimer remainingSeconds={remainingSeconds} />
-      ) : timeLimitMinutes ? (
+      {deadline !== null ? (
+        <AssessmentTimer
+          deadline={deadline}
+          timeLimitMinutes={timeLimitMinutes}
+          onElapsed={onTimeElapsed}
+        />
+      ) : (
         <div className="flex justify-center rounded-xl border border-border bg-card p-5">
           <p className="rounded-full bg-muted px-4 py-2 text-center text-base font-semibold text-assessment-primary">
             {api('server-timer', { minutes: timeLimitMinutes })}
           </p>
         </div>
-      ) : null}
+      )}
 
       <AssessmentCard className="flex flex-col gap-6 lg:p-8">
         <QuestionHeading

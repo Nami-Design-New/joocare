@@ -5,8 +5,10 @@ import type { CandidateAssessmentState } from '../types/candidate-assessment.typ
 export const ASSESSMENT_LINK_VALIDITY_HOURS = 72;
 export const ASSESSMENT_MAX_ATTEMPTS = 1;
 
-// The timer turns into a warning in the last 5 minutes.
+// The timer turns into a warning in the last 5 minutes, or in the last fifth of
+// a short assessment.
 export const ASSESSMENT_TIMER_WARNING_SECONDS = 5 * 60;
+export const ASSESSMENT_TIMER_WARNING_RATIO = 0.2;
 
 export const CANDIDATE_ASSESSMENT_ROUTES = {
   take: (id: string) =>

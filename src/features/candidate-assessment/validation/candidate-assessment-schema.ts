@@ -2,25 +2,26 @@ import { z } from 'zod';
 
 const progressSchema = z.object({
   answered: z.number().int().nonnegative(),
-  total: z.number().int().positive(),
+  total: z.number().int().nonnegative(),
 });
 
+// The API only always returns the flags, dates and `assessment`; the optional
+// fields depend on the attempt, so a missing one must not fail the page.
 export const assessmentDetailsSchema = z.object({
   is_expired: z.boolean(),
   is_taken_before: z.boolean(),
   is_paused: z.boolean().default(false),
-  invited_at: z.string().nullish(),
+  email_sent_at: z.string().nullish(),
   expires_at: z.string().nullish(),
-  started_at: z.string().nullable(),
-  status: z.string(),
-  status_label: z.string(),
-  can_start: z.boolean().default(false),
-  progress: progressSchema.optional(),
+  status: z.string().nullish(),
+  status_label: z.string().nullish(),
+  can_start: z.boolean().default(true),
+  progress: progressSchema.nullish(),
   submitted_at: z.string().nullish(),
+  remaining_seconds: z.number().nullish(),
   time_taken_seconds: z.number().nonnegative().nullish(),
-  time_taken_formatted: z.string().nullish(),
   score: z.number().nullish(),
-  is_passed: z.boolean().nullish(),
+  company: z.object({ name: z.string() }).nullish(),
   assessment: z.object({
     id: z.number().int().positive(),
     name: z.string(),
@@ -52,7 +53,8 @@ export const assessmentAttemptSchema = z
     is_submitted: z.boolean(),
     next_question: questionSchema.nullish(),
     is_last_question: z.boolean().optional(),
-    progress: progressSchema.optional(),
+    progress: progressSchema.nullish(),
+    remaining_seconds: z.number().nullish(),
   })
   .refine((value) => value.is_submitted || Boolean(value.next_question));
 

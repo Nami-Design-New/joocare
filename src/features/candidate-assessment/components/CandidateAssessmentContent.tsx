@@ -60,8 +60,13 @@ export default function CandidateAssessmentContent({
             })}
             questionNumber={progress.answered + 1}
             total={progress.total}
-            progress={Math.round((progress.answered / progress.total) * 100)}
-            remainingSeconds={null}
+            progress={
+              progress.total
+                ? Math.round((progress.answered / progress.total) * 100)
+                : 0
+            }
+            deadline={attempt.attempt?.deadline ?? details.deadline}
+            onTimeElapsed={attempt.refreshDetails}
             timeLimitMinutes={details.assessment.time_limit}
             selectedOptionIds={attempt.selectedIds.map(String)}
             isLastQuestion={Boolean(attempt.attempt?.is_last_question)}

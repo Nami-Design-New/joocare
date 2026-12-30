@@ -25,6 +25,22 @@ export function formatAssessmentDateTime(value: string | Date, locale: string) {
   return `${part('day')} ${part('month')} ${part('year')}, ${part('hour')}:${part('minute')} ${part('dayPeriod')}`;
 }
 
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T/;
+
+// Formats ISO dates; text the API already formatted is shown as it is.
+export function formatApiDateTime(value: string, locale: string) {
+  if (!ISO_DATE_TIME.test(value) || Number.isNaN(Date.parse(value))) {
+    return value;
+  }
+  return formatAssessmentDateTime(value, locale);
+}
+
+// When the running attempt ends, from the seconds the API says are left.
+export function getAttemptDeadline(remainingSeconds?: number | null) {
+  if (!remainingSeconds || remainingSeconds <= 0) return null;
+  return Date.now() + remainingSeconds * 1000;
+}
+
 // When a link emailed at `sentAt` stops working.
 export function getAssessmentLinkExpiry(sentAt: Date) {
   return new Date(sentAt.getTime() + ASSESSMENT_LINK_VALIDITY_HOURS * HOUR_MS);

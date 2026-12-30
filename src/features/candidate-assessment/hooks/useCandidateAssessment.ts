@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { getHttpErrorMessage } from '@/shared/lib/http-error';
@@ -10,6 +11,7 @@ import { useAnswerCandidateAssessment } from './useAnswerCandidateAssessment';
 
 export function useCandidateAssessment(id: string) {
   const t = useTranslations('candidatePage.assessment.api');
+  const client = useQueryClient();
   const startMutation = useStartCandidateAssessment(id);
   const answerMutation = useAnswerCandidateAssessment(id);
   const [attempt, setAttempt] = useState<AssessmentAttempt | null>(null);
@@ -18,6 +20,9 @@ export function useCandidateAssessment(id: string) {
   const [submittedModalOpen, setSubmittedModalOpen] = useState(false);
   const locked = useRef(false);
   const question = attempt?.next_question;
+  // The server decides what happens when the time is up.
+  const refreshDetails = () =>
+    void client.invalidateQueries({ queryKey: ['candidate-assessment'] });
   const start = async () => {
     if (locked.current) return;
     locked.current = true;
@@ -71,6 +76,7 @@ export function useCandidateAssessment(id: string) {
     start,
     next,
     toggleOption,
+    refreshDetails,
     hasError,
     submittedModalOpen,
     setSubmittedModalOpen,
