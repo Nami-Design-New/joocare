@@ -41,13 +41,13 @@ importScripts("https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"
 importScripts("https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js");
 
 firebase.initializeApp({
-  apiKey: "AIzaSyBmk2V514sINB6UOPaBsYSw4HRk1LytePI",
-  authDomain: "joocare.firebaseapp.com",
-  projectId: "joocare",
-  storageBucket: "joocare.firebasestorage.app",
-  messagingSenderId: "1031322767837",
-  appId: "1:1031322767837:web:39886384ea5f7761a5e634",
-  measurementId: "G-YLZXKCQVNT",
+  apiKey: "AIzaSyBktChqFA1fZx6J1EigG7bSvKOcq1V_PWo",
+  authDomain: "joocare-9ebb8.firebaseapp.com",
+  projectId: "joocare-9ebb8",
+  storageBucket: "joocare-9ebb8.firebasestorage.app",
+  messagingSenderId: "416543321656",
+  appId: "1:416543321656:web:77cc78e7feede703aa40cd",
+  measurementId: "G-VFW8MCD4FM",
 });
 
 const messaging = firebase.messaging();

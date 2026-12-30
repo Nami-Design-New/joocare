@@ -1,7 +1,7 @@
 import { getFirebaseMessaging } from '@/shared/lib/firebase';
 
 const vapidKey =
-  'BLZpduvGv1XFGZegMfGxGAHquj-pp3C-eyEJJXqURVzKSQWakGiz8i3oejcsP2RKrqdnj4mGxoijIcAYWlMkMVI';
+  'BN6QG0Zje657Mj1OlWNjCOjD2kHBlcSt8KgtYsDQc91rlt3WSbRPojssPHNMj6UvAN8VKhDF9mN-XHHXoQcFsO4';
 const PROMPTED_SESSION_KEY = 'notification-permission-prompted';
 const SERVICE_WORKER_PATH = '/firebase-messaging-sw.js';
 
@@ -58,6 +58,24 @@ async function registerMessagingServiceWorker() {
   return serviceWorker.register(SERVICE_WORKER_PATH, {
     scope: '/',
   });
+}
+
+// Firebase reuses the browser's push subscription even when it was made with
+// another VAPID key, and pushes then never arrive. Dropping it makes getToken
+// subscribe again with the current key.
+async function removeOutdatedPushSubscription(
+  registration: ServiceWorkerRegistration,
+) {
+  const subscription = await registration.pushManager.getSubscription();
+  const subscribedKey = subscription?.options.applicationServerKey;
+  if (!subscription || !subscribedKey) return;
+
+  const encodedKey = btoa(String.fromCharCode(...new Uint8Array(subscribedKey)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+  if (encodedKey !== vapidKey) await subscription.unsubscribe();
 }
 
 type RequestNotificationPermissionOptions = {
@@ -149,6 +167,8 @@ async function runPermissionFlow(
   console.info('[Notifications] Service worker ready.', {
     scope: serviceWorkerRegistration.scope,
   });
+
+  await removeOutdatedPushSubscription(serviceWorkerRegistration);
 
   const { getToken } = await import('firebase/messaging');
   const token = await getToken(messaging, {
