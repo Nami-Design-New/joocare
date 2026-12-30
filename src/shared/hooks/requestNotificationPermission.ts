@@ -30,6 +30,28 @@ function canUseBrowserNotifications() {
   );
 }
 
+// On a first visit the worker is still installing right after `register`, and
+// subscribing to push before it is active throws an `AbortError`.
+function waitForActiveWorker(registration: ServiceWorkerRegistration) {
+  const worker = registration.installing ?? registration.waiting;
+  if (registration.active || !worker) return Promise.resolve();
+
+  return new Promise<void>((resolve, reject) => {
+    const checkState = () => {
+      if (worker.state === 'activated') {
+        worker.removeEventListener('statechange', checkState);
+        resolve();
+      } else if (worker.state === 'redundant') {
+        worker.removeEventListener('statechange', checkState);
+        reject(new Error('Service worker installation failed.'));
+      }
+    };
+
+    worker.addEventListener('statechange', checkState);
+    checkState();
+  });
+}
+
 async function registerMessagingServiceWorker() {
   console.info(
     '[Notifications] Checking service worker registration:',
@@ -164,6 +186,7 @@ async function runPermissionFlow(
   }
 
   const serviceWorkerRegistration = await registerMessagingServiceWorker();
+  await waitForActiveWorker(serviceWorkerRegistration);
   console.info('[Notifications] Service worker ready.', {
     scope: serviceWorkerRegistration.scope,
   });
