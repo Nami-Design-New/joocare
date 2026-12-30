@@ -10,6 +10,7 @@ import { listenForMessages } from '@/shared/util/firebase-notifications';
 import { notificationsQueryKey } from '../hooks/useGetAllNotifications';
 import { useOpenPushedNotification } from '../hooks/useOpenPushedNotification';
 import type { PushedNotification } from '../utils/notification-destination';
+import { showSystemNotification } from '../utils/show-system-notification';
 import {
   refreshUnreadCount,
   updateCachedUnreadCount,
@@ -55,7 +56,8 @@ type NotificationsPushListenerProps = {
 };
 
 // Handles pushes for a signed-in user: updates the bell and the list, shows a
-// toast while the tab is visible, and opens the page of a clicked notification.
+// toast and a system notification while the tab is visible, and opens the page
+// of a clicked notification.
 export default function NotificationsPushListener({
   role,
   onOpenNotifications,
@@ -83,6 +85,9 @@ export default function NotificationsPushListener({
         queryKey: notificationsQueryKey(role),
       });
 
+      const title = pushed.title || t('new-notification');
+      void showSystemNotification({ ...pushed, title }, payload.messageId);
+
       // The button covers the whole toast, so a click anywhere opens it.
       const toastId = toast(
         <button
@@ -93,7 +98,7 @@ export default function NotificationsPushListener({
             void openOrShowList(pushed);
           }}
         >
-          {pushed.title || t('new-notification')}
+          {title}
         </button>,
         {
           description: pushed.body || undefined,
