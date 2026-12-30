@@ -10,7 +10,6 @@ import {
   findPushedNotification,
   getListNotificationTarget,
   getNotificationDestination,
-  type NotificationTarget,
   type PushedNotification,
 } from '../utils/notification-destination';
 import { useMarkAsRead } from './useMarkAsRead';
@@ -21,8 +20,8 @@ type OpenOptions = {
 };
 
 // Opens the page of a pushed notification and marks it read. The route comes
-// from the push's `action`/`jobId`, or from the matching list item when the
-// push has none. Resolves to `true` when it navigated, so callers can fall back.
+// from the push's `action`/`jobId`, or from the matching list item when those
+// are not enough. Resolves to `true` when it navigated, so callers can fall back.
 export function useOpenPushedNotification() {
   const locale = useLocale();
   const router = useRouter();
@@ -51,14 +50,20 @@ export function useOpenPushedNotification() {
         await markAsReadAsync(notification.id).catch(() => undefined);
       }
 
-      const target: NotificationTarget | null = pushed.action
-        ? { action: pushed.action, jobId: pushed.jobId }
-        : notification
-          ? getListNotificationTarget(notification)
-          : null;
-      const destination = target
-        ? getNotificationDestination(role, target)
+      const pushedDestination = pushed.action
+        ? getNotificationDestination(role, {
+            action: pushed.action,
+            jobId: pushed.jobId,
+          })
         : null;
+      const destination =
+        pushedDestination ??
+        (notification
+          ? getNotificationDestination(
+              role,
+              getListNotificationTarget(notification),
+            )
+          : null);
       if (!destination) return false;
 
       if (destination !== pathname) {

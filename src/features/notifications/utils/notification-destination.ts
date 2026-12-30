@@ -8,25 +8,32 @@ const BUSINESS_VERIFICATION_ACTIONS = new Set([
   'expired_license',
   'rejected_profile',
 ]);
+const CANDIDATE_ASSESSMENT_PATH = '/candidate/assessment';
 const NUMERIC_ID = /^\d+$/;
 
 // What routing needs from a notification, whether it comes from the list API
-// (`action`, `data.job_id`) or from a push's `data` (`action`, `job_id`).
+// (`action`, `data.job_id`, `data.assessment_id`) or from a push's `data`
+// (`action`, `job_id`).
 export type NotificationTarget = {
   action: string;
   jobId?: string | number | null;
+  assessmentId?: string | number | null;
 };
 
 // The page a notification opens, without the locale, or `null` when it has
 // none. Shared by the drawer, the in-app toast and the system notification.
 export function getNotificationDestination(
   role: AuthApiRole,
-  { action: rawAction, jobId: rawJobId }: NotificationTarget,
+  { action: rawAction, jobId: rawJobId, assessmentId }: NotificationTarget,
 ): string | null {
-  // Candidate notifications have no page yet.
-  if (role !== 'employer') return null;
-
   const action = rawAction.trim().toLowerCase();
+
+  if (role === 'candidate') {
+    const id = String(assessmentId ?? '').trim();
+    return action === 'assessment_assigned' && NUMERIC_ID.test(id)
+      ? `${CANDIDATE_ASSESSMENT_PATH}/${id}`
+      : null;
+  }
 
   if (BUSINESS_VERIFICATION_ACTIONS.has(action)) {
     return BUSINESS_VERIFICATION_PATH;
@@ -43,7 +50,11 @@ export function getNotificationDestination(
 export function getListNotificationTarget(
   notification: Notification,
 ): NotificationTarget {
-  return { action: notification.action, jobId: notification.data?.job_id };
+  return {
+    action: notification.action,
+    jobId: notification.data?.job_id,
+    assessmentId: notification.data?.assessment_id,
+  };
 }
 
 // A push as the app receives it. `action` and `jobId` come from the push's

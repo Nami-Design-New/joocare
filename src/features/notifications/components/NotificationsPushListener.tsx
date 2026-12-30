@@ -83,13 +83,23 @@ export default function NotificationsPushListener({
         queryKey: notificationsQueryKey(role),
       });
 
-      toast(pushed.title || t('new-notification'), {
-        description: pushed.body || undefined,
-        action: {
-          label: t('open-notification'),
-          onClick: () => void openOrShowList(pushed),
+      // The button covers the whole toast, so a click anywhere opens it.
+      const toastId = toast(
+        <button
+          type="button"
+          className="text-start outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-ring"
+          onClick={() => {
+            toast.dismiss(toastId);
+            void openOrShowList(pushed);
+          }}
+        >
+          {pushed.title || t('new-notification')}
+        </button>,
+        {
+          description: pushed.body || undefined,
+          position: 'top-center',
         },
-      });
+      );
     });
 
     const serviceWorker =

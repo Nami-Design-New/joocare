@@ -24,6 +24,7 @@ export type Notification = {
   updated_at: string;
   data: Record<string, unknown> & {
     job_id?: number;
+    assessment_id?: number;
   };
 };
 
