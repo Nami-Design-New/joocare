@@ -257,7 +257,7 @@ const UploadCvSection = ({
         </Button>
       ) : (
         // ================= HAS CV =================
-        <section className="flex flex-col gap-2 bg-[#09760A05] p-6">
+        <section className="flex flex-col gap-2 bg-primary/2 p-6">
           {/* File Info */}
           <div className="flex items-center justify-center gap-2 rounded-[8px] bg-white p-5 shadow">
             <Image

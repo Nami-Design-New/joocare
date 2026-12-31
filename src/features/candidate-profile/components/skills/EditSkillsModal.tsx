@@ -94,7 +94,7 @@ export function EditSkillsModal({
           <label className="font-semibold">
             {t('candidatePage.profile.skill-label')}
           </label>
-          <div className="flex min-h-[60px] flex-wrap gap-2 rounded-xl bg-[#09760A08] p-3">
+          <div className="flex min-h-[60px] flex-wrap gap-2 rounded-xl bg-primary/3 p-3">
             {profileSkills.map((skill) => {
               const isSelected = current.some((item) => item.id === skill.id);
 

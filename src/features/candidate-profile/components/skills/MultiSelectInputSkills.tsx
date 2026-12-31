@@ -199,7 +199,7 @@ export function MultiSelectInputSkills({
           {filtered.map((skill) => (
             <li
               key={skill.id}
-              className="cursor-pointer px-4 py-2 text-xs text-secondary transition hover:bg-[#09760A10] hover:text-primary md:text-sm"
+              className="cursor-pointer px-4 py-2 text-xs text-secondary transition hover:bg-primary/6 hover:text-primary md:text-sm"
               onMouseDown={(event) => {
                 event.preventDefault();
                 handleSelect(skill.id);

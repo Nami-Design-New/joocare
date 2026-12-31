@@ -27,11 +27,11 @@ export default async function WhySection({
               />
             </div>
 
-            <h2 className="my-4 text-2xl font-bold text-[#1C2628] sm:my-5 md:text-5xl">
+            <h2 className="my-4 text-2xl font-bold text-secondary sm:my-5 md:text-5xl">
               {title}
             </h2>
 
-            <p className="mb-8 text-sm text-[#1C2628] sm:text-base md:text-xl lg:text-justify">
+            <p className="mb-8 text-sm text-secondary sm:text-base md:text-xl lg:text-justify">
               {description}
             </p>
 

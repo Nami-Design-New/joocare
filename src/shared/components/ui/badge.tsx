@@ -11,7 +11,7 @@ const badgeVariants = cva(
       variant: {
         default: 'bg-primary text-primary-foreground [a&]:hover:bg-primary/90',
         open: 'bg-accent text-primary [a&]:hover:bg-primary/90',
-        closed: 'bg-[#0A346314] text-secondary [a&]:hover:bg-secondary/90',
+        closed: 'bg-secondary-08 text-secondary [a&]:hover:bg-secondary/90',
         paused: 'bg-[#DC262614] text-destructive [a&]:hover:bg-destructive/90',
         draft: 'bg-[#D1D0D0] text-muted-foreground [a&]:hover:bg-primary/90',
         secondary:

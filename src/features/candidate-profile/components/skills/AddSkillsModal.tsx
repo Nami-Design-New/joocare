@@ -201,7 +201,7 @@ export function AddSkillsModal({
           <p className="text-xs md:text-sm">
             {t('candidatePage.profile.suggested-skills-title')}
           </p>
-          <div className="flex flex-wrap gap-2 rounded-xl bg-[#09760A05] p-3">
+          <div className="flex flex-wrap gap-2 rounded-xl bg-primary/2 p-3">
             {suggestionSkills.map((skill) => {
               const isSelected = selected.includes(skill.id);
               return (
