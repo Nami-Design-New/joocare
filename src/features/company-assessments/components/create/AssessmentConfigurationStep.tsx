@@ -43,6 +43,7 @@ export default function AssessmentConfigurationStep() {
           <InputField
             id="assessment-pass-score"
             label={t('passing-score')}
+            placeholder={t('passing-score-placeholder')}
             type="number"
             min={1}
             max={100}
@@ -53,6 +54,7 @@ export default function AssessmentConfigurationStep() {
           <InputField
             id="assessment-duration"
             label={t('time-limit')}
+            placeholder={t('time-limit-placeholder')}
             type="number"
             min={1}
             step={1}

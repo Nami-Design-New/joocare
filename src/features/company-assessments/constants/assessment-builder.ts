@@ -31,8 +31,8 @@ export const API_TO_QUESTION_TYPE: Record<string, QuestionType> = {
 export const CONFIGURATION_DEFAULTS: AssessmentConfiguration = {
   title: '',
   description: '',
-  passScore: '70',
-  durationMinutes: '25',
+  passScore: '',
+  durationMinutes: '',
 };
 
 export function createEmptyOptions(): QuestionOption[] {
