@@ -97,6 +97,7 @@ export default function AssessmentBuilder(props: AssessmentBuilderProps) {
         <AssessmentQuestionModal
           key={builder.questionModal.question?.id ?? 'new-question'}
           question={builder.questionModal.question}
+          maxScore={builder.maxQuestionScore}
           onClose={() => builder.setQuestionModal(null)}
           onSave={builder.saveQuestion}
         />

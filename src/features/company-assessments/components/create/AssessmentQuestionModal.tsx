@@ -14,7 +14,10 @@ import {
   DialogContent,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
-import { QUESTION_TYPES } from '../../constants/assessment-builder';
+import {
+  QUESTION_TYPES,
+  REQUIRED_TOTAL_SCORE,
+} from '../../constants/assessment-builder';
 import { useAssessmentQuestionForm } from '../../hooks/useAssessmentQuestionForm';
 import { useGetQuestionTypes } from '../../hooks/useGetQuestionTypes';
 import type {
@@ -27,6 +30,8 @@ import QuestionPreview from './QuestionPreview';
 
 type AssessmentQuestionModalProps = {
   question: BuilderQuestion | null;
+  /** Highest score this question can take without the total passing 100%. */
+  maxScore?: number;
   readOnly?: boolean;
   isLoading?: boolean;
   isError?: boolean;
@@ -36,6 +41,7 @@ type AssessmentQuestionModalProps = {
 
 export default function AssessmentQuestionModal({
   question,
+  maxScore = REQUIRED_TOTAL_SCORE,
   readOnly = false,
   isLoading = false,
   isError = false,
@@ -44,7 +50,7 @@ export default function AssessmentQuestionModal({
 }: AssessmentQuestionModalProps) {
   const t = useTranslations('companyPage.assessments.builder');
   const locale = useLocale();
-  const questionForm = useAssessmentQuestionForm(question);
+  const questionForm = useAssessmentQuestionForm(question, maxScore);
   const {
     form,
     type,
@@ -153,8 +159,10 @@ export default function AssessmentQuestionModal({
                   placeholder={t('score-placeholder')}
                   type="number"
                   min={1}
-                  max={100}
-                  {...form.register('score')}
+                  max={maxScore}
+                  {...form.register('score', {
+                    onChange: () => void form.trigger('score'),
+                  })}
                   error={errors.score?.message}
                   className="bg-transparent pe-10 shadow-none"
                 />

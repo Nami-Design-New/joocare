@@ -92,6 +92,13 @@ export function useAssessmentBuilder({
   const canReview =
     questionCount >= MIN_ASSESSMENT_QUESTIONS &&
     totalScore === REQUIRED_TOTAL_SCORE;
+  // What is left of the 100% for the open question. An edited question can always
+  // keep its own score, so assessments saved above 100% stay editable.
+  const editedScore = Number(questionModal?.question?.score ?? 0);
+  const maxQuestionScore = Math.max(
+    editedScore,
+    Number((REQUIRED_TOTAL_SCORE - totalScore + editedScore).toFixed(2)),
+  );
 
   async function saveConfiguration() {
     const configuration = form.getValues();
@@ -171,6 +178,7 @@ export function useAssessmentBuilder({
     setQuestionsPage,
     questionCount,
     totalScore,
+    maxQuestionScore,
     canReview,
     isSavingConfiguration: saveAssessment.isPending,
     questionModal,

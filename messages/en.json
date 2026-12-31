@@ -3367,6 +3367,8 @@
         "validation": {
           "required": "This field is required.",
           "percentage": "Enter a score greater than 0 and up to 100.",
+          "score-limit": "The total can't go over 100%. The highest score you can enter is {remaining}%.",
+          "score-full": "Question scores already add up to 100%. Lower or delete another question first.",
           "duration": "Enter a positive whole number of minutes.",
           "options": "Enter between 2 and 5 non-empty answer options.",
           "answer": "Select a valid correct answer.",

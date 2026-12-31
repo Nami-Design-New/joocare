@@ -11,19 +11,29 @@ import type {
   QuestionFormValues,
 } from '../types/assessment-builder.types';
 
-export function useAssessmentQuestionForm(question: BuilderQuestion | null) {
+export function useAssessmentQuestionForm(
+  question: BuilderQuestion | null,
+  maxScore: number,
+) {
   const t = useTranslations('companyPage.assessments.builder');
   const schema = useMemo(
     () =>
-      createAssessmentQuestionSchema({
-        required: t('validation.required'),
-        percentage: t('validation.percentage'),
-        duration: t('validation.duration'),
-        options: t('validation.options'),
-        answer: t('validation.answer'),
-        attachment: t('validation.attachment'),
-      }),
-    [t],
+      createAssessmentQuestionSchema(
+        {
+          required: t('validation.required'),
+          percentage: t('validation.percentage'),
+          duration: t('validation.duration'),
+          options: t('validation.options'),
+          answer: t('validation.answer'),
+          attachment: t('validation.attachment'),
+          scoreLimit:
+            maxScore > 0
+              ? t('validation.score-limit', { remaining: maxScore })
+              : t('validation.score-full'),
+        },
+        maxScore,
+      ),
+    [t, maxScore],
   );
   const form = useForm<QuestionFormValues>({
     resolver: zodResolver(schema),

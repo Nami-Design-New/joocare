@@ -42,7 +42,8 @@ export function createAssessmentConfigurationSchema(
 }
 
 export function createAssessmentQuestionSchema(
-  messages: BuilderValidationMessages,
+  messages: BuilderValidationMessages & { scoreLimit: string },
+  maxScore: number,
 ) {
   return z
     .object({
@@ -56,7 +57,8 @@ export function createAssessmentQuestionSchema(
             Number(value) > 0 &&
             Number(value) <= 100,
           messages.percentage,
-        ),
+        )
+        .refine((value) => Number(value) <= maxScore, messages.scoreLimit),
       questionText: z.string().trim().min(1, messages.required),
       options: z.array(z.object({ id: z.string(), text: z.string() })),
       correctAnswers: z.array(z.string()),
