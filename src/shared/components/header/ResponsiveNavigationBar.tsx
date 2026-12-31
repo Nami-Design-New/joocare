@@ -2,11 +2,11 @@
 
 import { Link } from '@/i18n/navigation';
 import { X } from 'lucide-react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { createPortal } from 'react-dom';
 import { Button } from '../ui/button';
+import SiteLogo from './SiteLogo';
 import UserProfileCard from './UserProfileCard';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -42,12 +42,7 @@ export default function ResponsiveNavigationBar({
   return createPortal(
     <section className="fixed inset-0 z-50 no-scrollbar flex h-dvh flex-col gap-6 bg-white px-4 py-6 lg:hidden">
       <header className="flex w-full items-center justify-between">
-        <Image
-          src="/assets/new-logo-dot.svg"
-          width={70}
-          height={30}
-          alt="Logo"
-        />
+        <SiteLogo width={70} height={30} alt="Logo" />
         <button
           className="cursor-pointer"
           onClick={() => setToggleSideMenu(false)}

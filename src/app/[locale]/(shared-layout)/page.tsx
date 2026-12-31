@@ -9,6 +9,7 @@ import {
 } from '@/features/home/services/home-service';
 import { Testimonials } from '@/features/home/components/Testimonials';
 import TopEmployers from '@/features/home/components/TopEmployers';
+import WhyIntro from '@/features/home/components/WhyIntro';
 import WhyUs from '@/features/home/components/WhyUs';
 import AdSlot from '@/shared/components/AdSlot';
 import HttpStatusState from '@/shared/components/HttpStatusState';
@@ -64,6 +65,7 @@ export default async function Home({
         title={homeData.howItWorks.title}
         steps={homeData.howItWorks.steps}
       />
+      <WhyIntro />
       <WhyUs
         title={homeData.whyJoocare.title}
         legacyModelTitle={homeData.whyJoocare.legacyModelTitle}

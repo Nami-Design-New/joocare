@@ -2,11 +2,11 @@
 
 import { Link, usePathname } from '@/i18n/navigation';
 import { Menu } from 'lucide-react';
-import Image from 'next/image';
 import { useSession } from 'next-auth/react';
 import { useState } from 'react';
 import HeaderActionsButtons from './HeaderActionsButtons';
 import ResponsiveNavigationBar from './ResponsiveNavigationBar';
+import SiteLogo from './SiteLogo';
 import { useTranslations } from 'next-intl';
 
 const Header = () => {
@@ -39,16 +39,14 @@ const Header = () => {
               className="flex items-center justify-center gap-2"
               aria-label="Go to homepage"
             >
-              <Image
-                src="/assets/new-logo-dot.svg"
+              <SiteLogo
                 alt="Joo Care Logo"
                 width={70}
                 height={30}
                 priority
                 className="block lg:hidden"
               />
-              <Image
-                src="/assets/new-logo-dot.svg"
+              <SiteLogo
                 alt="Joo Care Logo"
                 width={125}
                 height={100}
