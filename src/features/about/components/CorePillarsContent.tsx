@@ -6,6 +6,7 @@ import { buttonVariants } from '@/shared/components/ui/button';
 import { cn } from '@/shared/lib/utils';
 import { useState } from 'react';
 import type { AboutPillar } from '../types/about.types';
+import BrandHighlight from './BrandHighlight';
 import CorePillarsAccordionItem from './CorePillarsAccordionItem';
 import { useTranslations } from 'next-intl';
 
@@ -29,7 +30,7 @@ export default function CorePillarsContent({
       </div>
 
       <h2 className="mb-6 text-xl leading-tight font-bold text-secondary sm:mb-8 sm:text-4xl lg:text-5xl">
-        {title}
+        <BrandHighlight text={title} />
       </h2>
 
       <div className="space-y-6">
