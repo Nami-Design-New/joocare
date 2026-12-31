@@ -8,7 +8,7 @@ export default function WhyIntro() {
     <section className="bg-white">
       <div className="layout-shell pb-10 text-center">
         <div className="layout-content">
-          <div className="mx-auto flex max-w-108 flex-col items-center justify-center gap-4 leading-tight">
+          <div className="mx-auto flex max-w-130 flex-col items-center justify-center gap-4 leading-tight">
             <SectionTitle sectionTitle={t('why-joocare')} />
             <h2>{t('why-title')}</h2>
           </div>
