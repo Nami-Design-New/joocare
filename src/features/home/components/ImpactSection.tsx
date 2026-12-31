@@ -23,10 +23,10 @@ export const ImpactSection = ({
     <section className="bg-background py-10 md:py-20">
       <div className="layout-shell">
         <div className="layout-content grid gap-8 px-1 lg:grid-cols-2 lg:gap-12">
-          {/* On lg the block is pulled up so the title lines up with the first row of numbers in the cards. */}
-          <div className="flex flex-col justify-center lg:-mt-5.5 lg:justify-start">
+          {/* On lg the badge sits above the cards and the title lines up with their first row of numbers. */}
+          <div className="flex flex-col justify-center lg:-mt-13.5 lg:justify-start">
             <SectionTitle sectionTitle={t('home.proven-hiring-impact')} />
-            <h2 className="mt-4 mb-8 text-foreground">{title}</h2>
+            <h2 className="mt-4 mb-8 text-foreground lg:mt-12">{title}</h2>
             <p className="mb-8 max-w-132 text-sm text-muted-foreground md:text-xl">
               {description}
             </p>
